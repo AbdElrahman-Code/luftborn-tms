@@ -7,12 +7,10 @@ import {
   withInterceptors,
 } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { importProvidersFrom } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HttpClientInMemoryWebApiModule } from 'angular-in-memory-web-api';
 import { firstValueFrom, of, throwError } from 'rxjs';
 
-import { InMemoryDataService, MOCK_API_CONFIG } from '../mock-api/in-memory-data.service';
+import { provideMockApi } from '../mock-api/provide-mock-api';
 import { AppError, AppErrorKind } from './app-error';
 import { errorInterceptor } from './error.interceptor';
 
@@ -161,12 +159,7 @@ describe('errorInterceptor with the in-memory web API', () => {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([errorInterceptor])),
-        importProvidersFrom(
-          HttpClientInMemoryWebApiModule.forRoot(InMemoryDataService, {
-            ...MOCK_API_CONFIG,
-            delay: 0,
-          }),
-        ),
+        provideMockApi({ delay: 0 }),
       ],
     });
   });

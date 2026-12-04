@@ -1,15 +1,11 @@
 import { HttpClient, provideHttpClient } from '@angular/common/http';
-import { importProvidersFrom } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HttpClientInMemoryWebApiModule, InMemoryDbService } from 'angular-in-memory-web-api';
+import { InMemoryDbService } from 'angular-in-memory-web-api';
 import { firstValueFrom } from 'rxjs';
 
 import { Assignee, Statistic, Task, TaskDraft } from '../../models/task.model';
-import {
-  InMemoryDataService,
-  MOCK_API_CONFIG,
-  MOCK_DB_STORAGE_KEY,
-} from './in-memory-data.service';
+import { InMemoryDataService, MOCK_DB_STORAGE_KEY } from './in-memory-data.service';
+import { provideMockApi } from './provide-mock-api';
 import { STATISTICS_SEED, TASKS_SEED } from './seed-data';
 
 const SEEDED_TASK_COUNT = TASKS_SEED.tasks.length;
@@ -190,15 +186,7 @@ describe('InMemoryDataService over HttpClient', () => {
 
   function configure(): void {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        importProvidersFrom(
-          HttpClientInMemoryWebApiModule.forRoot(InMemoryDataService, {
-            ...MOCK_API_CONFIG,
-            delay: 0,
-          }),
-        ),
-      ],
+      providers: [provideHttpClient(), provideMockApi({ delay: 0 })],
     });
     http = TestBed.inject(HttpClient);
   }

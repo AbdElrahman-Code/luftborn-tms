@@ -1,20 +1,14 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import {
-  ApplicationConfig,
-  importProvidersFrom,
-  isDevMode,
-  provideBrowserGlobalErrorListeners,
-} from '@angular/core';
+import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
-import { HttpClientInMemoryWebApiModule } from 'angular-in-memory-web-api';
 
 import { routes } from './app.routes';
 import { cacheInterceptor } from './core/http/cache.interceptor';
 import { errorInterceptor } from './core/http/error.interceptor';
 import { retryInterceptor } from './core/http/retry.interceptor';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
-import { InMemoryDataService, MOCK_API_CONFIG } from './core/mock-api/in-memory-data.service';
+import { provideMockApi } from './core/mock-api/provide-mock-api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,11 +20,9 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([errorInterceptor, cacheInterceptor, retryInterceptor]),
     ),
-    // Order matters: the module replaces HttpBackend and the last provider for a token wins, so
+    // Order matters: the mock API replaces HttpBackend and the last provider for a token wins, so
     // it has to come after provideHttpClient().
-    importProvidersFrom(
-      HttpClientInMemoryWebApiModule.forRoot(InMemoryDataService, MOCK_API_CONFIG),
-    ),
+    provideMockApi(),
     provideTransloco({
       config: {
         availableLangs: ['en', 'ar'],
