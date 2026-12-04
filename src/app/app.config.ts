@@ -1,16 +1,28 @@
-import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  importProvidersFrom,
+  isDevMode,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
+import { HttpClientInMemoryWebApiModule } from 'angular-in-memory-web-api';
 
 import { routes } from './app.routes';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
+import { InMemoryDataService, MOCK_API_CONFIG } from './core/mock-api/in-memory-data.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withFetch()),
+    // Order matters: the module replaces HttpBackend and the last provider for a token wins, so
+    // it has to come after provideHttpClient().
+    importProvidersFrom(
+      HttpClientInMemoryWebApiModule.forRoot(InMemoryDataService, MOCK_API_CONFIG),
+    ),
     provideTransloco({
       config: {
         availableLangs: ['en', 'ar'],

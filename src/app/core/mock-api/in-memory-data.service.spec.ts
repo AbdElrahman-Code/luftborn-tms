@@ -1,0 +1,417 @@
+import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { importProvidersFrom } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { HttpClientInMemoryWebApiModule, InMemoryDbService } from 'angular-in-memory-web-api';
+import { firstValueFrom } from 'rxjs';
+
+import { Assignee, Statistic, Task, TaskDraft } from '../../models/task.model';
+import {
+  InMemoryDataService,
+  MOCK_API_CONFIG,
+  MOCK_DB_STORAGE_KEY,
+} from './in-memory-data.service';
+import { STATISTICS_SEED, TASKS_SEED } from './seed-data';
+
+const SEEDED_TASK_COUNT = TASKS_SEED.tasks.length;
+
+function storedTasks(): Task[] {
+  const raw = localStorage.getItem(MOCK_DB_STORAGE_KEY);
+  return raw === null ? [] : (JSON.parse(raw) as { tasks: Task[] }).tasks;
+}
+
+describe('InMemoryDataService', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  describe('createDb', () => {
+    it('seeds tasks from tasks.json', () => {
+      const { tasks } = new InMemoryDataService().createDb();
+
+      expect(tasks).toHaveLength(SEEDED_TASK_COUNT);
+      expect(tasks.map((task) => task.id)).toEqual(TASKS_SEED.tasks.map((task) => task.id));
+    });
+
+    it('derives users as the distinct assignees of the seeded tasks, in first-seen order', () => {
+      const { users } = new InMemoryDataService().createDb();
+
+      expect(users.map((user) => user.id)).toEqual([
+        'user-001',
+        'user-002',
+        'user-003',
+        'user-004',
+      ]);
+      expect(users[0]).toMatchObject({ name: 'John Doe', email: 'john.doe@company.com' });
+    });
+
+    it('seeds statistics from statistics.json', () => {
+      const { statistics } = new InMemoryDataService().createDb();
+
+      expect(statistics).toEqual(STATISTICS_SEED.statistics);
+    });
+
+    it('returns independent copies, so mutating one db never leaks into the seed or the next db', () => {
+      const service = new InMemoryDataService();
+      const first = service.createDb();
+      first.tasks.pop();
+      first.tasks[0].title = 'changed';
+
+      const second = service.createDb();
+
+      expect(second.tasks).toHaveLength(SEEDED_TASK_COUNT);
+      expect(second.tasks[0].title).toBe(TASKS_SEED.tasks[0].title);
+      expect(TASKS_SEED.tasks[0].title).not.toBe('changed');
+    });
+  });
+
+  describe('persistence', () => {
+    const persistedTask = { ...TASKS_SEED.tasks[0], id: 'task-099', title: 'Persisted' };
+
+    it('loads tasks from localStorage when present', () => {
+      localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify({ tasks: [persistedTask] }));
+
+      const { tasks } = new InMemoryDataService().createDb();
+
+      expect(tasks).toEqual([persistedTask]);
+    });
+
+    it('keeps users and statistics from the seed when tasks are persisted', () => {
+      localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify({ tasks: [persistedTask] }));
+
+      const { users, statistics } = new InMemoryDataService().createDb();
+
+      expect(users).toHaveLength(4);
+      expect(statistics).toHaveLength(STATISTICS_SEED.statistics.length);
+    });
+
+    it('treats an empty persisted list as valid, because deleting every task is a real state', () => {
+      localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify({ tasks: [] }));
+
+      expect(new InMemoryDataService().createDb().tasks).toEqual([]);
+    });
+
+    it('falls back to the seed and warns when the stored JSON is corrupt', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      localStorage.setItem(MOCK_DB_STORAGE_KEY, '{not json');
+
+      expect(new InMemoryDataService().createDb().tasks).toHaveLength(SEEDED_TASK_COUNT);
+      expect(warn).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+      ['an array instead of an object', '[]'],
+      ['a missing tasks key', '{}'],
+      ['tasks that are not an array', '{"tasks":"nope"}'],
+      ['tasks without string ids', '{"tasks":[{"id":1}]}'],
+    ])('falls back to the seed for %s', (_label, stored) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      localStorage.setItem(MOCK_DB_STORAGE_KEY, stored);
+
+      expect(new InMemoryDataService().createDb().tasks).toHaveLength(SEEDED_TASK_COUNT);
+    });
+
+    it('falls back to the seed when localStorage is not readable', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new DOMException('denied', 'SecurityError');
+      });
+
+      expect(new InMemoryDataService().createDb().tasks).toHaveLength(SEEDED_TASK_COUNT);
+    });
+  });
+
+  describe('resetDb', () => {
+    it('clears the persisted database', () => {
+      localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify({ tasks: [] }));
+
+      new InMemoryDataService().resetDb();
+
+      expect(localStorage.getItem(MOCK_DB_STORAGE_KEY)).toBeNull();
+    });
+
+    it('restores the seed in the live database in place', () => {
+      const service = new InMemoryDataService();
+      const { tasks } = service.createDb();
+      tasks.length = 0;
+
+      service.resetDb();
+
+      expect(tasks).toHaveLength(SEEDED_TASK_COUNT);
+    });
+
+    it('does not throw when localStorage is unavailable', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+        throw new DOMException('denied', 'SecurityError');
+      });
+
+      expect(() => new InMemoryDataService().resetDb()).not.toThrow();
+    });
+  });
+
+  describe('genId', () => {
+    const service = new InMemoryDataService();
+
+    it('continues after the highest existing number, zero padded', () => {
+      expect(service.genId(TASKS_SEED.tasks, 'tasks')).toBe('task-018');
+    });
+
+    it('never fills gaps', () => {
+      expect(service.genId([{ id: 'task-001' }, { id: 'task-009' }], 'tasks')).toBe('task-010');
+    });
+
+    it('starts at 001 for an empty collection', () => {
+      expect(service.genId([], 'tasks')).toBe('task-001');
+    });
+
+    it('ignores ids that do not follow the prefix-number pattern', () => {
+      expect(
+        service.genId([{ id: 'legacy' }, { id: 'task-004' }, { id: 'user-050' }], 'tasks'),
+      ).toBe('task-005');
+    });
+
+    it('uses a prefix per collection', () => {
+      expect(service.genId([{ id: 'user-004' }], 'users')).toBe('user-005');
+    });
+  });
+});
+
+describe('InMemoryDataService over HttpClient', () => {
+  const draft: TaskDraft = {
+    title: 'Write the README',
+    description: 'Document the architecture decisions',
+    status: 'todo',
+    priority: 'medium',
+    dueDate: '2026-12-31',
+    assignee: TASKS_SEED.tasks[0].assignee,
+    tags: ['Docs'],
+  };
+
+  let http: HttpClient;
+
+  function configure(): void {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        importProvidersFrom(
+          HttpClientInMemoryWebApiModule.forRoot(InMemoryDataService, {
+            ...MOCK_API_CONFIG,
+            delay: 0,
+          }),
+        ),
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ now: new Date('2026-12-04T10:00:00.000Z'), toFake: ['Date'] });
+    configure();
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('serves the three collections', async () => {
+    const tasks = await firstValueFrom(http.get<Task[]>('api/tasks'));
+    const users = await firstValueFrom(http.get<Assignee[]>('api/users'));
+    const statistics = await firstValueFrom(http.get<Statistic[]>('api/statistics'));
+
+    expect(tasks).toHaveLength(SEEDED_TASK_COUNT);
+    expect(users).toHaveLength(4);
+    expect(statistics).toHaveLength(4);
+  });
+
+  it('serves one task by id', async () => {
+    const task = await firstValueFrom(http.get<Task>('api/tasks/task-005'));
+
+    expect(task.title).toBe('Implement user authentication');
+  });
+
+  it('answers 404 for an unknown task', async () => {
+    await expect(firstValueFrom(http.get('api/tasks/task-999'))).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
+  describe('POST', () => {
+    it('creates a task with a server-assigned id and timestamps', async () => {
+      const created = await firstValueFrom(http.post<Task>('api/tasks', draft));
+
+      expect(created).toMatchObject({
+        ...draft,
+        id: 'task-018',
+        createdAt: '2026-12-04T10:00:00.000Z',
+        updatedAt: '2026-12-04T10:00:00.000Z',
+      });
+      const all = await firstValueFrom(http.get<Task[]>('api/tasks'));
+      expect(all).toHaveLength(SEEDED_TASK_COUNT + 1);
+    });
+
+    it('ignores client-supplied server fields', async () => {
+      const created = await firstValueFrom(
+        http.post<Task>('api/tasks', { ...draft, createdAt: '1999-01-01T00:00:00.000Z' }),
+      );
+
+      expect(created.createdAt).toBe('2026-12-04T10:00:00.000Z');
+    });
+
+    it('persists the new task to localStorage', async () => {
+      await firstValueFrom(http.post<Task>('api/tasks', draft));
+
+      expect(storedTasks()).toHaveLength(SEEDED_TASK_COUNT + 1);
+      expect(storedTasks().at(-1)?.id).toBe('task-018');
+    });
+
+    it('rejects a body that is not a JSON object', async () => {
+      await expect(firstValueFrom(http.post('api/tasks', 'oops'))).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(localStorage.getItem(MOCK_DB_STORAGE_KEY)).toBeNull();
+    });
+  });
+
+  describe('PUT', () => {
+    it('replaces the task but keeps id and createdAt, and refreshes updatedAt', async () => {
+      const original = await firstValueFrom(http.get<Task>('api/tasks/task-001'));
+      vi.setSystemTime(new Date('2026-12-05T08:30:00.000Z'));
+
+      const replaced = await firstValueFrom(
+        http.put<Task>('api/tasks/task-001', {
+          ...draft,
+          id: 'task-001',
+          createdAt: '1999-01-01T00:00:00.000Z',
+        }),
+      );
+
+      expect(replaced).toMatchObject({
+        ...draft,
+        id: 'task-001',
+        createdAt: original.createdAt,
+        updatedAt: '2026-12-05T08:30:00.000Z',
+      });
+      expect(storedTasks().find((task) => task.id === 'task-001')?.title).toBe(draft.title);
+    });
+
+    it('drops fields that are missing from the replacement', async () => {
+      const done = {
+        ...draft,
+        id: 'task-009',
+        status: 'done',
+        completedAt: '2026-12-01T00:00:00Z',
+      };
+      await firstValueFrom(http.put<Task>('api/tasks/task-009', done));
+
+      const reopened = await firstValueFrom(
+        http.put<Task>('api/tasks/task-009', { ...draft, id: 'task-009' }),
+      );
+
+      expect(reopened.completedAt).toBeUndefined();
+    });
+
+    it('answers 404 for an unknown task instead of creating it', async () => {
+      await expect(
+        firstValueFrom(http.put('api/tasks/task-999', { ...draft, id: 'task-999' })),
+      ).rejects.toMatchObject({ status: 404 });
+    });
+
+    it('answers 400 when the body id contradicts the URL', async () => {
+      await expect(
+        firstValueFrom(http.put('api/tasks/task-001', { ...draft, id: 'task-002' })),
+      ).rejects.toMatchObject({ status: 400 });
+    });
+  });
+
+  describe('PATCH', () => {
+    it('merges the changes, keeps everything else, and refreshes updatedAt', async () => {
+      const original = await firstValueFrom(http.get<Task>('api/tasks/task-001'));
+      vi.setSystemTime(new Date('2026-12-05T08:30:00.000Z'));
+
+      const patched = await firstValueFrom(
+        http.patch<Task>('api/tasks/task-001', { status: 'done', id: 'task-001' }),
+      );
+
+      expect(patched).toEqual({
+        ...original,
+        status: 'done',
+        updatedAt: '2026-12-05T08:30:00.000Z',
+      });
+    });
+
+    it('cannot change createdAt', async () => {
+      const original = await firstValueFrom(http.get<Task>('api/tasks/task-001'));
+
+      const patched = await firstValueFrom(
+        http.patch<Task>('api/tasks/task-001', { createdAt: '1999-01-01T00:00:00.000Z' }),
+      );
+
+      expect(patched.createdAt).toBe(original.createdAt);
+    });
+
+    it('persists the change to localStorage', async () => {
+      await firstValueFrom(http.patch<Task>('api/tasks/task-001', { title: 'Renamed' }));
+
+      expect(storedTasks().find((task) => task.id === 'task-001')?.title).toBe('Renamed');
+    });
+
+    it('answers 404 for an unknown task', async () => {
+      await expect(
+        firstValueFrom(http.patch('api/tasks/task-999', { title: 'x' })),
+      ).rejects.toMatchObject({ status: 404 });
+    });
+
+    it('answers 405 for collections that are read-only (library default)', async () => {
+      await expect(
+        firstValueFrom(http.patch('api/users/user-001', { name: 'x' })),
+      ).rejects.toMatchObject({ status: 405 });
+    });
+  });
+
+  describe('DELETE', () => {
+    it('removes the task and persists the removal', async () => {
+      await firstValueFrom(http.delete('api/tasks/task-001'));
+
+      const all = await firstValueFrom(http.get<Task[]>('api/tasks'));
+      expect(all.map((task) => task.id)).not.toContain('task-001');
+      expect(storedTasks()).toHaveLength(SEEDED_TASK_COUNT - 1);
+    });
+
+    it('answers 404 for an unknown task', async () => {
+      await expect(firstValueFrom(http.delete('api/tasks/task-999'))).rejects.toMatchObject({
+        status: 404,
+      });
+    });
+
+    it('does not reuse the id of a deleted task that is not the newest', async () => {
+      await firstValueFrom(http.delete('api/tasks/task-003'));
+
+      const created = await firstValueFrom(http.post<Task>('api/tasks', draft));
+
+      expect(created.id).toBe('task-018');
+    });
+  });
+
+  describe('across a page refresh', () => {
+    it('serves the persisted changes from a freshly created backend', async () => {
+      await firstValueFrom(http.post<Task>('api/tasks', draft));
+      await firstValueFrom(http.delete('api/tasks/task-002'));
+
+      TestBed.resetTestingModule();
+      configure();
+
+      const all = await firstValueFrom(http.get<Task[]>('api/tasks'));
+      expect(all).toHaveLength(SEEDED_TASK_COUNT);
+      expect(all.map((task) => task.id)).toContain('task-018');
+      expect(all.map((task) => task.id)).not.toContain('task-002');
+    });
+
+    it('goes back to the seed after resetDb', async () => {
+      await firstValueFrom(http.post<Task>('api/tasks', draft));
+
+      (TestBed.inject(InMemoryDbService) as InMemoryDataService).resetDb();
+
+      const all = await firstValueFrom(http.get<Task[]>('api/tasks'));
+      expect(all).toHaveLength(SEEDED_TASK_COUNT);
+      expect(localStorage.getItem(MOCK_DB_STORAGE_KEY)).toBeNull();
+    });
+  });
+});
