@@ -49,7 +49,8 @@ const ID_PREFIXES: Partial<Record<string, string>> = {
  *
  * - `GET api/tasks|users|statistics[/:id]` use the library's collection handling.
  * - `POST|PUT|PATCH|DELETE api/tasks[/:id]` are implemented here: the library has no PATCH, and the
- *   server owns `id`, `createdAt` and `updatedAt`.
+ *   server owns `id`, `createdAt`, `updatedAt` and `completedAt` (stamped when a task becomes
+ *   `done`, removed when it leaves `done`).
  * - Every successful task mutation is written to localStorage, so a reviewer's edits survive a
  *   refresh. Call {@link InMemoryDataService.resetDb} to go back to the seed.
  *
@@ -149,17 +150,25 @@ export class InMemoryDataService implements InMemoryDbService {
     }
 
     const now = new Date().toISOString();
-    const task: Task = {
-      ...(draft as TaskDraft),
-      id: this.genId(collection, 'tasks'),
-      createdAt: now,
-      updatedAt: now,
-    };
+    const task = withCompletedAt(
+      {
+        ...(draft as TaskDraft),
+        id: this.genId(collection, 'tasks'),
+        createdAt: now,
+        updatedAt: now,
+      },
+      undefined,
+      now,
+    );
     collection.push(task);
     return { status: STATUS.CREATED, headers, body: structuredClone(task) };
   }
 
-  /** PUT replaces the stored task, PATCH merges into it. Neither can change `id` or `createdAt`. */
+  /**
+   * PUT replaces the stored task, PATCH merges into it. Neither can change `id` or `createdAt`;
+   * both refresh `updatedAt` and keep `completedAt` in step with `status` (see
+   * {@link withCompletedAt}).
+   */
   private updateTask(
     { collection, headers, id, req, utils }: RequestInfo,
     mode: 'replace' | 'merge',
@@ -179,13 +188,18 @@ export class InMemoryDataService implements InMemoryDbService {
     }
 
     const current = tasks[index];
-    const updated: Task = {
-      ...(mode === 'merge' ? current : {}),
-      ...changes,
-      id: current.id,
-      createdAt: current.createdAt,
-      updatedAt: new Date().toISOString(),
-    } as Task;
+    const now = new Date().toISOString();
+    const updated = withCompletedAt(
+      {
+        ...(mode === 'merge' ? current : {}),
+        ...changes,
+        id: current.id,
+        createdAt: current.createdAt,
+        updatedAt: now,
+      } as Task,
+      current,
+      now,
+    );
     tasks[index] = updated;
     return { status: STATUS.OK, headers, body: structuredClone(updated) };
   }
@@ -230,6 +244,30 @@ export class InMemoryDataService implements InMemoryDbService {
       console.warn('[mock-api] could not persist the database', error);
     }
   }
+}
+
+/**
+ * Applies the server-owned `completedAt` rule to a task about to be stored; whatever `completedAt`
+ * the client sent is ignored, exactly like `createdAt`.
+ *
+ * - Not done: `completedAt` is removed, so reopening a task clears it.
+ * - Done and already done before (with a timestamp): the earlier `completedAt` is kept, so editing
+ *   a finished task does not move its completion date.
+ * - Done, but it was not done before (it was just completed, or created done), or it has no
+ *   timestamp to keep: `completedAt` is `now`, which keeps "done implies completedAt" true.
+ *
+ * @param task The task as it is about to be stored.
+ * @param previous The stored task it replaces, or `undefined` for a new task.
+ * @param now The ISO timestamp of the request.
+ */
+function withCompletedAt(task: Task, previous: Task | undefined, now: string): Task {
+  const result: Task = { ...task };
+  delete result.completedAt;
+  if (task.status === 'done') {
+    result.completedAt =
+      previous?.status === 'done' && previous.completedAt ? previous.completedAt : now;
+  }
+  return result;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

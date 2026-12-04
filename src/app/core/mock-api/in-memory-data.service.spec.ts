@@ -396,12 +396,12 @@ describe('InMemoryDataService over HttpClient', () => {
       vi.setSystemTime(new Date('2026-12-05T08:30:00.000Z'));
 
       const patched = await firstValueFrom(
-        http.patch<Task>('api/tasks/task-001', { status: 'done', id: 'task-001' }),
+        http.patch<Task>('api/tasks/task-001', { status: 'in_progress', id: 'task-001' }),
       );
 
       expect(patched).toEqual({
         ...original,
-        status: 'done',
+        status: 'in_progress',
         updatedAt: '2026-12-05T08:30:00.000Z',
       });
     });
@@ -456,6 +456,173 @@ describe('InMemoryDataService over HttpClient', () => {
       const created = await firstValueFrom(http.post<Task>('api/tasks', draft));
 
       expect(created.id).toBe('task-018');
+    });
+  });
+
+  describe('completedAt', () => {
+    const CREATED_AT = '2026-12-04T10:00:00.000Z';
+    const LATER = '2026-12-05T08:30:00.000Z';
+
+    /** Seeded: `task-001` is to do, `task-009` is done and has a completedAt. */
+    const get = (id: string) => firstValueFrom(http.get<Task>(`api/tasks/${id}`));
+
+    describe('on create', () => {
+      it('is absent for a task that is not done', async () => {
+        const created = await firstValueFrom(http.post<Task>('api/tasks', draft));
+
+        expect(created.completedAt).toBeUndefined();
+        expect('completedAt' in created).toBe(false);
+      });
+
+      it('is now for a task created as done', async () => {
+        const created = await firstValueFrom(
+          http.post<Task>('api/tasks', { ...draft, status: 'done' }),
+        );
+
+        expect(created.completedAt).toBe(CREATED_AT);
+      });
+
+      it('is owned by the server: a client-supplied value is ignored, done or not', async () => {
+        const stale = '1999-01-01T00:00:00.000Z';
+
+        const open = await firstValueFrom(
+          http.post<Task>('api/tasks', { ...draft, completedAt: stale }),
+        );
+        const done = await firstValueFrom(
+          http.post<Task>('api/tasks', { ...draft, status: 'done', completedAt: stale }),
+        );
+
+        expect(open.completedAt).toBeUndefined();
+        expect(done.completedAt).toBe(CREATED_AT);
+      });
+    });
+
+    describe('when the status changes', () => {
+      it('is stamped with now when a task becomes done (PATCH)', async () => {
+        vi.setSystemTime(new Date(LATER));
+
+        const patched = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-001', { status: 'done' }),
+        );
+
+        expect(patched.completedAt).toBe(LATER);
+        expect(patched.updatedAt).toBe(LATER);
+        expect((await get('task-001')).completedAt).toBe(LATER);
+        expect(storedTasks().find((task) => task.id === 'task-001')?.completedAt).toBe(LATER);
+      });
+
+      it('is stamped with now when a task becomes done (PUT)', async () => {
+        vi.setSystemTime(new Date(LATER));
+
+        const replaced = await firstValueFrom(
+          http.put<Task>('api/tasks/task-001', { ...draft, id: 'task-001', status: 'done' }),
+        );
+
+        expect(replaced.completedAt).toBe(LATER);
+      });
+
+      it('is removed when a done task is reopened (PATCH)', async () => {
+        expect((await get('task-009')).completedAt).toBeDefined();
+
+        const patched = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-009', { status: 'in_progress' }),
+        );
+
+        expect('completedAt' in patched).toBe(false);
+        expect('completedAt' in (await get('task-009'))).toBe(false);
+        expect(storedTasks().find((task) => task.id === 'task-009')).not.toHaveProperty(
+          'completedAt',
+        );
+      });
+
+      it('is removed when a done task is reopened (PUT)', async () => {
+        const reopened = await firstValueFrom(
+          http.put<Task>('api/tasks/task-009', { ...draft, id: 'task-009', status: 'todo' }),
+        );
+
+        expect('completedAt' in reopened).toBe(false);
+      });
+
+      it('is stamped again, with the new time, when a reopened task is completed once more', async () => {
+        await firstValueFrom(http.patch('api/tasks/task-009', { status: 'todo' }));
+        vi.setSystemTime(new Date(LATER));
+
+        const completedAgain = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-009', { status: 'done' }),
+        );
+
+        expect(completedAgain.completedAt).toBe(LATER);
+      });
+    });
+
+    describe('while a task stays done', () => {
+      it('is kept when an unrelated field changes, while updatedAt moves on', async () => {
+        const before = await get('task-009');
+        vi.setSystemTime(new Date(LATER));
+
+        const patched = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-009', { title: 'Renamed' }),
+        );
+
+        expect(patched.completedAt).toBe(before.completedAt);
+        expect(patched.updatedAt).toBe(LATER);
+      });
+
+      it('is kept when "done" is sent again', async () => {
+        const before = await get('task-009');
+        vi.setSystemTime(new Date(LATER));
+
+        const patched = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-009', { status: 'done' }),
+        );
+
+        expect(patched.completedAt).toBe(before.completedAt);
+      });
+
+      it('is kept by a PUT that leaves it out, although PUT replaces everything else', async () => {
+        const before = await get('task-009');
+
+        const replaced = await firstValueFrom(
+          http.put<Task>('api/tasks/task-009', { ...draft, id: 'task-009', status: 'done' }),
+        );
+
+        expect(replaced.completedAt).toBe(before.completedAt);
+      });
+
+      it('cannot be rewritten by the client', async () => {
+        const before = await get('task-009');
+
+        const patched = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-009', { completedAt: '1999-01-01T00:00:00.000Z' }),
+        );
+
+        expect(patched.completedAt).toBe(before.completedAt);
+      });
+
+      it('is stamped on a done task that has none, so that "done implies completedAt" holds', async () => {
+        const withoutTimestamp: Partial<Task> = await get('task-009');
+        delete withoutTimestamp.completedAt;
+        localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify({ tasks: [withoutTimestamp] }));
+        TestBed.resetTestingModule();
+        configure();
+        vi.setSystemTime(new Date(LATER));
+
+        const patched = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-009', { title: 'Renamed' }),
+        );
+
+        expect(patched.completedAt).toBe(LATER);
+      });
+    });
+
+    describe('on a task that is not done', () => {
+      it('stays absent, and a client-supplied value is ignored', async () => {
+        const patched = await firstValueFrom(
+          http.patch<Task>('api/tasks/task-001', { completedAt: '1999-01-01T00:00:00.000Z' }),
+        );
+
+        expect('completedAt' in patched).toBe(false);
+      });
     });
   });
 
