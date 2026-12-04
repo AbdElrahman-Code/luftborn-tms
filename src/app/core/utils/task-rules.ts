@@ -1,6 +1,7 @@
 import { Task } from '../../models/task.model';
 
-/* eslint-disable @typescript-eslint/no-unused-vars -- stub: remove this directive with the TODO */
+/** Matches a date-only `YYYY-MM-DD` string and captures its parts. */
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
  * Whether a task is overdue.
@@ -16,8 +17,20 @@ import { Task } from '../../models/task.model';
  * @param today The reference "now". Injectable so tests do not depend on the real clock.
  */
 export function isOverdue(task: Pick<Task, 'dueDate' | 'status'>, today = new Date()): boolean {
-  // TODO(user): implement the rule documented above.
-  return false;
-}
+  if (task.status === 'done') {
+    return false;
+  }
 
-/* eslint-enable @typescript-eslint/no-unused-vars */
+  const match = DATE_ONLY.exec(task.dueDate);
+  if (!match) {
+    // A missing or malformed date cannot be late; flagging it would be a false alarm.
+    return false;
+  }
+
+  // Build both dates from calendar parts, so both are local midnight and comparable.
+  const [, year, month, day] = match.map(Number);
+  const dueDay = new Date(year, month - 1, day);
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+  return dueDay.getTime() < startOfToday.getTime();
+}
