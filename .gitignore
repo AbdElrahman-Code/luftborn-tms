@@ -18,6 +18,7 @@ pnpm-debug.log*
 
 # Tests and coverage
 /coverage/
+__screenshots__/
 
 # Environment and secrets
 .env
