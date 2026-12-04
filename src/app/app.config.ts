@@ -9,6 +9,7 @@ import { errorInterceptor } from './core/http/error.interceptor';
 import { retryInterceptor } from './core/http/retry.interceptor';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
 import { provideMockApi } from './core/mock-api/provide-mock-api';
+import { provideMaterialDefaults } from './core/theme/provide-material-defaults';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,6 +24,7 @@ export const appConfig: ApplicationConfig = {
     // Order matters: the mock API replaces HttpBackend and the last provider for a token wins, so
     // it has to come after provideHttpClient().
     provideMockApi(),
+    provideMaterialDefaults(),
     provideTransloco({
       config: {
         availableLangs: ['en', 'ar'],

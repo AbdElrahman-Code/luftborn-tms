@@ -1,0 +1,121 @@
+// Design tokens from docs/DESIGN.md (Figma file 593BAMXq6Te5OJCq2AnHJ0) with the section 8 rulings
+// applied. The colours are mirrored in src/app/core/theme/tokens.ts, and its spec reads this file,
+// so a value changed here without changing it there fails the build.
+//
+// Rules of thumb:
+// - Text uses the `-text` and `-muted-strong` colours below; the plain accent colours (`success`,
+//   `danger`, `warning`) are for borders, shadows and fills only. They keep Figma's values, which
+//   do not reach 4.5:1 as text.
+// - Sizes of text are in rem so that the browser's font size setting still applies.
+// - Everything is measured in logical terms by the components that use it (inline/block), so the
+//   same tokens serve LTR and RTL.
+
+:root {
+  // 1.1 Colour: brand, surfaces, borders (Figma values)
+  --tms-color-primary: #1976d2;
+  --tms-color-primary-hover: #1565c0;
+  --tms-color-surface: #ffffff;
+  --tms-color-page-bg: #f5f7fa;
+  --tms-color-border: #e0e0e0;
+  --tms-color-black: #000000;
+  --tms-color-hover-overlay: rgba(0, 0, 0, 0.05);
+  --tms-color-danger-bg: #ffebee;
+  --tms-color-warning-bg: #fff3e0;
+  --tms-color-orange-strong: #ff6f00;
+
+  // 1.1 Colour: accents. Figma's values; not for text (success 4.12:1 on white, danger 4.36:1 on
+  // the overdue card, warning 2.47:1 on its badge).
+  --tms-color-success: #388e3c;
+  --tms-color-danger: #d32f2f;
+  --tms-color-warning: #f57c00;
+
+  // 1.1 Colour: text (8.1 contrast rulings; the Figma value is noted where it moved)
+  --tms-color-text: #212121;
+  --tms-color-text-muted: #757575; // 4.61:1, only on --tms-color-surface
+  --tms-color-text-muted-strong: #616161; // Figma #757575 is 4.03:1 on the overdue card
+  --tms-color-success-text: #2e7d32; // Figma #388E3C
+  --tms-color-danger-text: #c62828; // Figma #D32F2F
+  --tms-color-warning-text: #ae5700; // Figma #F57C00; 8.1 proposed #B35A00, which is 4.37:1
+  --tms-color-success-bg: #e8f5e9; // Low badge fill; Figma reused the Medium fill
+  --tms-color-danger-strong: #b71c1c; // hover of destructive buttons, text on the error container
+
+  // 1.2 Typography (8.3 scale: nothing below 11px, 11px for bold uppercase badges only)
+  --tms-font-family:
+    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial,
+    sans-serif;
+  // Inter has no Arabic glyphs. Noto Sans Arabic is listed first and only has Arabic, so Latin
+  // letters and digits fall through to Inter. base.scss swaps this in for `html:lang(ar)`.
+  --tms-font-family-ar:
+    'Noto Sans Arabic', 'Inter Variable', Inter, system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
+  --tms-font-weight-regular: 400;
+  --tms-font-weight-medium: 500;
+  --tms-font-weight-bold: 700;
+  --tms-font-size-11: 0.6875rem; // 11px
+  --tms-font-size-12: 0.75rem; // 12px: meta, tags, counts
+  --tms-font-size-13: 0.8125rem; // 13px: chips, nav, buttons
+  --tms-font-size-14: 0.875rem; // 14px: body, card description
+  --tms-font-size-15: 0.9375rem; // 15px: card title
+  --tms-font-size-18: 1.125rem; // 18px
+  --tms-font-size-24: 1.5rem; // 24px: logo, page title
+  --tms-font-size-32: 2rem; // 32px: stat value
+  // Unitless, no fixed-height text boxes. Figma's px line heights are all 1.6 times the font size.
+  --tms-line-height-tight: 1.25;
+  --tms-line-height-base: 1.6;
+  --tms-line-height-control: normal; // buttons, chips, the search input
+  --tms-letter-spacing-wide: 0.5px; // column titles only; base.scss zeroes it for Arabic
+
+  // 1.3 Spacing
+  --tms-space-3: 3px;
+  --tms-space-4: 4px;
+  --tms-space-8: 8px;
+  --tms-space-16: 16px;
+  --tms-space-24: 24px;
+  --tms-space-32: 32px;
+  --tms-space-52: 52px;
+
+  // 1.4 Radius
+  --tms-radius-sm: 4px;
+  --tms-radius-md: 8px;
+  --tms-radius-pill: 12px;
+  --tms-radius-circle: 20px;
+
+  // 1.5 Border width
+  --tms-border-width: 1px;
+  --tms-border-width-header: 2px;
+  --tms-border-width-accent: 4px;
+
+  // 1.6 Shadow
+  --tms-shadow-panel: 0 2px 2px rgba(0, 0, 0, 0.08);
+  --tms-shadow-stat: 0 4px 4px rgba(0, 0, 0, 0.12);
+  --tms-shadow-hover-primary: 0 8px 10px rgba(25, 118, 210, 0.25);
+  --tms-shadow-hover-orange: 0 8px 10px rgba(255, 111, 0, 0.25);
+  --tms-shadow-hover-success: 0 8px 10px rgba(56, 142, 60, 0.25);
+  --tms-shadow-hover-danger: 0 8px 10px rgba(211, 47, 47, 0.3);
+
+  // 2 Layout
+  --tms-header-height: 64px;
+  --tms-sidenav-width: 240px;
+  --tms-content-max-width: 1680px;
+
+  // 8.4 Hit targets: 24px everywhere (WCAG 2.2 AA), 44px for coarse pointers
+  --tms-hit-target-min: 24px;
+  --tms-hit-target-touch: 44px;
+
+  // 8.5 States the design leaves out
+  --tms-focus-ring-width: 2px;
+  --tms-focus-ring-offset: 2px;
+  --tms-opacity-disabled: 0.38;
+  --tms-scale-pressed: 0.97;
+
+  // 8.8 Motion
+  --tms-duration-hover: 150ms;
+  --tms-duration-enter: 200ms;
+  --tms-duration-leave: 140ms;
+  --tms-stagger: 30ms;
+  --tms-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --tms-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  // Stacking: the header sits above the body (Figma: z-index 2 and 1)
+  --tms-z-header: 2;
+  --tms-z-body: 1;
+}

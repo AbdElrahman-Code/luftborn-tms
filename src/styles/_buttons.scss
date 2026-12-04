@@ -1,0 +1,102 @@
+// Buttons as Figma draws them (3.3, 3.6, 3.10), with the states the design leaves out (8.4, 8.5):
+// hover is a fill change only, pressed is a 0.97 scale, disabled is 0.38 opacity, and coarse
+// pointers get 44px targets. Hover is limited to devices that can hover, so a tap on a phone does
+// not leave a control looking hovered.
+
+.tms-btn,
+.tms-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--tms-border-width) solid transparent;
+  background-color: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--tms-duration-hover) var(--tms-ease-out),
+    border-color var(--tms-duration-hover) var(--tms-ease-out),
+    transform var(--tms-duration-hover) var(--tms-ease-out),
+    opacity var(--tms-duration-hover) var(--tms-ease-out);
+
+  &:active {
+    transform: scale(var(--tms-scale-pressed));
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: var(--tms-opacity-disabled);
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+// Text button: 32px high, 4px radius, 13px medium label.
+.tms-btn {
+  gap: var(--tms-space-8);
+  min-block-size: 32px;
+  padding: var(--tms-space-8) var(--tms-space-16);
+  border-radius: var(--tms-radius-sm);
+  font-size: var(--tms-font-size-13);
+  font-weight: var(--tms-font-weight-medium);
+  line-height: var(--tms-line-height-control);
+  white-space: nowrap;
+
+  .mat-icon {
+    inline-size: 18px;
+    block-size: 18px;
+    font-size: 18px;
+  }
+}
+
+.tms-btn--primary {
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+}
+
+.tms-btn--outline {
+  border-color: var(--tms-color-border);
+  background-color: var(--tms-color-surface);
+  color: var(--tms-color-text);
+}
+
+// Destructive confirmation. The text-safe red keeps white labels at 5.6:1.
+.tms-btn--danger {
+  background-color: var(--tms-color-danger-text);
+  color: var(--tms-color-surface);
+}
+
+// Icon button: 40px circle, glyph in the text colour, hover is the 5% overlay.
+.tms-icon-btn {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border-radius: var(--tms-radius-circle);
+  color: var(--tms-color-black);
+}
+
+@media (hover: hover) {
+  .tms-btn--primary:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: var(--tms-color-primary-hover);
+  }
+
+  .tms-btn--outline:hover:not(:disabled, [aria-disabled='true']),
+  .tms-icon-btn:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: var(--tms-color-hover-overlay);
+  }
+
+  .tms-btn--danger:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: var(--tms-color-danger-strong);
+  }
+}
+
+@media (pointer: coarse) {
+  .tms-btn {
+    min-block-size: var(--tms-hit-target-touch);
+  }
+
+  .tms-icon-btn {
+    inline-size: var(--tms-hit-target-touch);
+    block-size: var(--tms-hit-target-touch);
+  }
+}

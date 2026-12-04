@@ -1,0 +1,112 @@
+// Global base: reset, page defaults, the focus ring, reduced motion and the Arabic font stack.
+// Logical properties only (inline/block, start/end), so nothing here needs an RTL twin.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  // The header is sticky, so anything scrolled or focused into view stops below it (8.5).
+  scroll-padding-top: var(--tms-header-height);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+// Arabic (8.9): Noto Sans Arabic first, and no letter-spacing, which would break the joined script.
+html:lang(ar) {
+  --tms-font-family: var(--tms-font-family-ar);
+  --tms-letter-spacing-wide: 0;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background-color: var(--tms-color-page-bg);
+  color: var(--tms-color-text);
+  font: var(--tms-font-weight-regular) var(--tms-font-size-14) / var(--tms-line-height-base)
+    var(--tms-font-family);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--tms-font-size-24);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-line-height-tight);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+// Focus (8.5): a 2px primary outline with a 2px offset on every control. It is never removed.
+:focus-visible {
+  outline: var(--tms-focus-ring-width) solid var(--tms-color-primary);
+  outline-offset: var(--tms-focus-ring-offset);
+}
+
+// Motion (8.8): every duration drops to nearly zero. Not zero, so that `transitionend` and
+// `animationend` still fire for the code that waits for them.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Text that is read out but not shown, for icon-only controls that also need a visible label for
+// speech input and for the logo at narrow widths.
+.tms-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// First stop of the tab order: it jumps past the header and the navigation. Off screen until it
+// has focus, hidden with a transform so that it never takes part in layout.
+.tms-skip-link {
+  position: absolute;
+  inset-block-start: var(--tms-space-8);
+  inset-inline-start: var(--tms-space-8);
+  z-index: calc(var(--tms-z-header) + 1);
+  padding: var(--tms-space-8) var(--tms-space-16);
+  border-radius: var(--tms-radius-sm);
+  background-color: var(--tms-color-surface);
+  color: var(--tms-color-primary);
+  font-size: var(--tms-font-size-13);
+  font-weight: var(--tms-font-weight-medium);
+  box-shadow: var(--tms-shadow-hover-primary);
+  transform: translateY(-300%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+// Icons that point somewhere (a "back" arrow) turn around in right-to-left layouts (8.9).
+[dir='rtl'] .tms-mirror-rtl {
+  transform: scaleX(-1);
+}

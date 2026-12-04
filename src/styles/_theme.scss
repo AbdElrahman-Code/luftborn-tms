@@ -1,0 +1,98 @@
+// Angular Material (M3) theme: Figma's blue, Figma's flat white surfaces, and Inter.
+//
+// `mat.theme` turns the palette into `--mat-sys-*` variables, which every Material component
+// reads. The block of `mat.theme-overrides` below it then points the roles Figma specifies
+// (surfaces, borders, error) at the `--tms-*` tokens, so there is one place that owns each colour.
+
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+// M3 takes the primary colour from tone 40, so tone 40 here is Figma's #1976D2 itself, and tone 35
+// is Figma's hover colour #1565C0. The other tones continue the Material 2 blue ramp those two
+// colours come from (Blue 900 at tone 30 down to Blue 50 at tone 95). The remaining roles use the
+// neutral and secondary tones of the stock Azure palette.
+$tms-primary: (
+  0: #000000,
+  10: #001b3f,
+  20: #002f65,
+  25: #063b83,
+  30: #0d47a1,
+  35: #1565c0,
+  40: #1976d2,
+  50: #1e88e5,
+  60: #42a5f5,
+  70: #64b5f6,
+  80: #90caf9,
+  90: #bbdefb,
+  95: #e3f2fd,
+  98: #f5faff,
+  99: #fafcff,
+  100: #ffffff,
+  secondary: map.get(mat.$azure-palette, secondary),
+  neutral: map.get(mat.$azure-palette, neutral),
+  neutral-variant: map.get(mat.$azure-palette, neutral-variant),
+  error: map.get(mat.$azure-palette, error),
+);
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: $tms-primary,
+        // The design has no dark mode.
+        theme-type: light,
+      ),
+      // The families are the tokens themselves, so `html:lang(ar)` switches Material to Noto Sans
+      // Arabic together with the rest of the app.
+      typography: (
+        plain-family: var(--tms-font-family),
+        brand-family: var(--tms-font-family),
+        bold-weight: 700,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      // Page and panels: Figma draws flat white panels on a #F5F7FA page and signals depth with
+      // its own panel shadow, so every surface level is white and only the page differs.
+      background: var(--tms-color-page-bg),
+      on-background: var(--tms-color-text),
+      surface: var(--tms-color-surface),
+      on-surface: var(--tms-color-text),
+      on-surface-variant: var(--tms-color-text-muted-strong),
+      surface-container-lowest: var(--tms-color-surface),
+      surface-container-low: var(--tms-color-surface),
+      surface-container: var(--tms-color-surface),
+      surface-container-high: var(--tms-color-surface),
+      surface-container-highest: var(--tms-color-page-bg),
+      surface-variant: var(--tms-color-page-bg),
+      // Borders: Figma's #E0E0E0 is the divider (`outline-variant`). The stronger `outline` that
+      // form fields use for their border is Figma's muted grey, which is 4.6:1 on white, because
+      // a field boundary needs 3:1 (WCAG 1.4.11) and #E0E0E0 is 1.3:1.
+      outline: var(--tms-color-text-muted),
+      outline-variant: var(--tms-color-border),
+      // Error: Figma's danger red, in the darker text shade from DESIGN 8.1.
+      error: var(--tms-color-danger-text),
+      on-error: var(--tms-color-surface),
+      error-container: var(--tms-color-danger-bg),
+      on-error-container: var(--tms-color-danger-strong),
+      // Shape: Figma's radii are 4px for controls and 8px for panels, so dialogs follow the panels.
+      corner-extra-large: var(--tms-radius-md),
+      corner-extra-large-top: (
+        8px 8px 0 0,
+      ),
+      // State: Figma's hover is a 5% black overlay.
+      hover-state-layer-opacity: 0.05,
+    )
+  );
+
+  // The sidenav is a flat 240px panel with Figma's panel shadow, not the 360px rounded drawer.
+  --mat-sidenav-container-width: var(--tms-sidenav-width);
+  --mat-sidenav-container-shape: 0;
+  --mat-sidenav-container-elevation-shadow: var(--tms-shadow-panel);
+  --mat-sidenav-container-divider-color: transparent;
+}

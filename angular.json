@@ -31,7 +31,14 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "@fontsource-variable/inter/index.css",
+              "@fontsource/noto-sans-arabic/arabic-400.css",
+              "@fontsource/noto-sans-arabic/arabic-500.css",
+              "@fontsource/noto-sans-arabic/arabic-700.css",
+              "material-symbols/outlined.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
