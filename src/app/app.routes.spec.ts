@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import en from '../../public/i18n/en.json';
+import { provideTestTransloco } from '../testing/transloco';
+import { routes } from './app.routes';
+
+describe('routes', () => {
+  let harness: RouterTestingHarness;
+  let router: Router;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideTestTransloco()],
+    });
+    harness = await RouterTestingHarness.create();
+    router = TestBed.inject(Router);
+  });
+
+  it.each([
+    ['/dashboard', en.nav.dashboard],
+    ['/tasks', en.nav.tasks],
+    ['/users', en.nav.users],
+  ])('%s renders its page', async (url, heading) => {
+    await harness.navigateByUrl(url);
+
+    expect(router.url).toBe(url);
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(heading);
+  });
+
+  it.each([
+    ['the empty path', '/'],
+    ['an unknown URL', '/no/such/page'],
+    ['an unknown nested URL under a feature', '/tasks/task-001/edit'],
+  ])('sends %s to the dashboard', async (_label, url) => {
+    await harness.navigateByUrl(url);
+
+    expect(router.url).toBe('/dashboard');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(en.nav.dashboard);
+  });
+
+  it('loads every feature lazily, so none of them lands in the initial bundle', () => {
+    const features = routes.filter((route) =>
+      ['dashboard', 'tasks', 'users'].includes(route.path ?? ''),
+    );
+
+    expect(features).toHaveLength(3);
+    for (const route of features) {
+      expect(route.component).toBeUndefined();
+      expect(route.loadComponent).toBeTypeOf('function');
+    }
+  });
+});
