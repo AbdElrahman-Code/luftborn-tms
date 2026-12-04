@@ -11,5 +11,5 @@ package-lock.json
 # The assignment brief, its generator script and generated data are kept exactly as received.
 /senior-frontend-test
 
-# Locked planning document, kept as written.
-/docs/PLAN.md
+# Planning and design documents are authored outside this toolchain and kept exactly as written.
+/docs
