@@ -1,0 +1,10 @@
+{
+  "app": {
+    "title": "Task Management Dashboard"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "tasks": "Tasks",
+    "users": "Users"
+  }
+}
