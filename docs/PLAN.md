@@ -19,6 +19,20 @@ Decisions locked on 2026-12-04 after a grill session. Each one becomes a short A
 | 11 | i18n | **Transloco from Phase 0**; every label a key; logical CSS only (`margin-inline`, `inset-inline-*`) | RTL becomes almost free; Arabic text + RTL QA at the end |
 | 12 | Design | Figma **duplicated to the user's drafts** so the connector can read tokens and layouts | View-only file blocks the Figma connector |
 
+## Design → screens (Figma has one screen; the rest follow its style)
+
+| Nav item | Route | Content |
+|---|---|---|
+| Dashboard | `/dashboard` | As designed: 4 stat cards, filter bar (status chips + Priority + **Assignee** dropdown + New Task), 3-column board with drag-and-drop |
+| Tasks | `/tasks` | Sortable, paginated Material table of all tasks (list view), same filters + search |
+| Analytics | `/analytics` | Charts: tasks by status (doughnut), tasks by priority (bar), behind `@defer` |
+| Team | `/team` | User list with task counts for each user |
+| Calendar | — | Shown but disabled, with a "Coming soon" tooltip (out of scope, said honestly) |
+| Settings | `/settings` | Language EN/AR, Reset demo data |
+| 🔔 bell | drawer | **Recent activity feed** in a side panel; unread count badge |
+
+The header search filters tasks live everywhere. The design's column counts (42/25/89) are replaced with computed counts.
+
 ## Domain rules
 
 - **Overdue** = `dueDate < today (local)` AND `status !== 'done'`. Recomputed client-side; the API's `isOverdue` is ignored.
