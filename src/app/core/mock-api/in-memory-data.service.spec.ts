@@ -15,6 +15,23 @@ function storedTasks(): Task[] {
   return raw === null ? [] : (JSON.parse(raw) as { tasks: Task[] }).tasks;
 }
 
+/**
+ * Noon, `days` calendar days after the day the seed was generated. Built from local-time parts so
+ * the shift is exactly `days` in any time zone the tests run in.
+ */
+function daysAfterSeedDay(days: number): Date {
+  const seededOn = new Date(TASKS_SEED.meta.lastUpdated);
+  return new Date(seededOn.getFullYear(), seededOn.getMonth(), seededOn.getDate() + days, 12);
+}
+
+function seededTask(id: string): Task {
+  const task = TASKS_SEED.tasks.find((candidate) => candidate.id === id);
+  if (!task) {
+    throw new Error(`No seeded task ${id}`);
+  }
+  return task;
+}
+
 describe('InMemoryDataService', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => vi.restoreAllMocks());
@@ -56,6 +73,70 @@ describe('InMemoryDataService', () => {
       expect(second.tasks).toHaveLength(SEEDED_TASK_COUNT);
       expect(second.tasks[0].title).toBe(TASKS_SEED.tasks[0].title);
       expect(TASKS_SEED.tasks[0].title).not.toBe('changed');
+    });
+  });
+
+  describe('seed dates', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('moves the seeded dates onto today when the database is first seeded', () => {
+      vi.useFakeTimers({ now: daysAfterSeedDay(6), toFake: ['Date'] });
+
+      const { tasks } = new InMemoryDataService().createDb();
+
+      // task-001 is seeded as due 2026-12-06, two days after the seed was generated on 12-04.
+      expect(tasks.find((task) => task.id === 'task-001')?.dueDate).toBe('2026-12-12');
+    });
+
+    it('keeps the seeded distances: overdue tasks stay overdue and done tasks stay completed', () => {
+      vi.useFakeTimers({ now: daysAfterSeedDay(30), toFake: ['Date'] });
+
+      const { tasks } = new InMemoryDataService().createDb();
+
+      const overdue = tasks.find((task) => task.id === 'task-015');
+      const completed = tasks.find((task) => task.id === 'task-009');
+      expect(overdue?.dueDate).toBe('2027-01-01');
+      expect(new Date(completed?.completedAt as string).getTime()).toBeGreaterThan(
+        new Date(seededTask('task-009').completedAt as string).getTime(),
+      );
+    });
+
+    it('leaves the seed dates as generated when the app runs on the seeding day', () => {
+      vi.useFakeTimers({ now: daysAfterSeedDay(0), toFake: ['Date'] });
+
+      const { tasks } = new InMemoryDataService().createDb();
+
+      expect(tasks).toEqual(TASKS_SEED.tasks);
+    });
+
+    it('never touches the seed object itself', () => {
+      vi.useFakeTimers({ now: daysAfterSeedDay(10), toFake: ['Date'] });
+      const before = structuredClone(TASKS_SEED.tasks);
+
+      new InMemoryDataService().createDb();
+
+      expect(TASKS_SEED.tasks).toEqual(before);
+    });
+
+    it('does not rebase persisted tasks, because they are user data', () => {
+      const persisted = { ...seededTask('task-001'), title: 'Persisted', dueDate: '2026-12-06' };
+      localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify({ tasks: [persisted] }));
+      vi.useFakeTimers({ now: daysAfterSeedDay(20), toFake: ['Date'] });
+
+      const { tasks } = new InMemoryDataService().createDb();
+
+      expect(tasks).toEqual([persisted]);
+    });
+
+    it('rebases again when the demo data is reset, so "today" is the day of the reset', () => {
+      vi.useFakeTimers({ now: daysAfterSeedDay(0), toFake: ['Date'] });
+      const service = new InMemoryDataService();
+      const { tasks } = service.createDb();
+
+      vi.setSystemTime(daysAfterSeedDay(6));
+      service.resetDb();
+
+      expect(tasks.find((task) => task.id === 'task-001')?.dueDate).toBe('2026-12-12');
     });
   });
 

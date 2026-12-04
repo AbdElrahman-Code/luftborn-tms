@@ -10,7 +10,7 @@ import {
 import { Observable } from 'rxjs';
 
 import { Assignee, Statistic, Task, TaskDraft } from '../../models/task.model';
-import { STATISTICS_SEED, TASKS_SEED, USERS_SEED } from './seed-data';
+import { createSeedTasks, STATISTICS_SEED, USERS_SEED } from './seed-data';
 
 /** localStorage key holding the persisted tasks. Bump the suffix when the stored shape changes. */
 export const MOCK_DB_STORAGE_KEY = 'tms.db.v1';
@@ -65,12 +65,15 @@ export class InMemoryDataService implements InMemoryDbService {
    * Builds the database from the persisted tasks when there are any, otherwise from the seed.
    * Always returns fresh copies: the backend mutates the arrays and items in place.
    *
+   * The seeded tasks get their dates moved onto today (see {@link createSeedTasks}); persisted
+   * tasks are user data and are served exactly as stored.
+   *
    * Users are always derived from the seed, so deleting someone's last task never removes them
    * from the assignee list.
    */
   createDb(): MockDb {
     this.db = {
-      tasks: this.readPersistedTasks() ?? structuredClone(TASKS_SEED.tasks),
+      tasks: this.readPersistedTasks() ?? createSeedTasks(),
       users: structuredClone(USERS_SEED),
       statistics: structuredClone(STATISTICS_SEED.statistics),
     };
@@ -78,8 +81,9 @@ export class InMemoryDataService implements InMemoryDbService {
   }
 
   /**
-   * Forgets every persisted change and restores the seed in the live database. Callers that cache
-   * HTTP responses must clear their cache too, or they will keep serving the old list.
+   * Forgets every persisted change and restores the seed in the live database, with its dates
+   * moved onto today. Callers that cache HTTP responses must clear their cache too, or they will
+   * keep serving the old list.
    */
   resetDb(): void {
     try {
@@ -88,7 +92,7 @@ export class InMemoryDataService implements InMemoryDbService {
       console.warn('[mock-api] could not clear the persisted database', error);
     }
     if (this.db) {
-      this.db.tasks.splice(0, this.db.tasks.length, ...structuredClone(TASKS_SEED.tasks));
+      this.db.tasks.splice(0, this.db.tasks.length, ...createSeedTasks());
     }
   }
 
