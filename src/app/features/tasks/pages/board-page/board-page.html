@@ -12,29 +12,12 @@
 />
 
 <div class="content" [attr.aria-busy]="view.showSkeleton() ? 'true' : null">
-  @if (view.loadErrorKey(); as errorKey) {
-    <app-error-banner
-      [message]="'tasks.load.failed' | transloco: { reason: errorKey | transloco }"
-      [retryLabel]="'tasks.load.retry' | transloco"
-      (retry)="store.reload()"
-    />
+  @if (view.loadErrorKey(); as reasonKey) {
+    <app-task-load-error [reasonKey]="reasonKey" (retry)="store.reload()" />
   } @else if (view.showSkeleton()) {
     <app-task-board-skeleton />
   } @else if (view.noMatches()) {
-    <app-empty-state
-      icon="search_off"
-      [live]="true"
-      [heading]="
-        view.queryText()
-          ? ('tasks.empty.noMatchesQuery' | transloco: { query: view.queryText() })
-          : ('tasks.empty.noMatches' | transloco)
-      "
-      [hint]="'tasks.empty.hint' | transloco"
-    >
-      <button mat-button type="button" (click)="store.clearFilters()">
-        {{ 'tasks.empty.clear' | transloco }}
-      </button>
-    </app-empty-state>
+    <app-task-no-matches [query]="view.queryText()" (clear)="store.clearFilters()" />
   } @else if (!store.loading()) {
     <app-task-board
       [tasksByStatus]="store.byStatus()"

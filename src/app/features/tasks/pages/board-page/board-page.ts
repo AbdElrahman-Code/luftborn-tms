@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
-import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
-import { ErrorBanner } from '../../../../shared/ui/error-banner/error-banner';
 import { TaskStatus } from '../../domain/task';
 import { TaskBoard, TaskPlacement } from '../../ui/task-board/task-board';
 import { TaskBoardSkeleton } from '../../ui/task-board-skeleton/task-board-skeleton';
 import { TaskFilterBar } from '../../ui/task-filter-bar/task-filter-bar';
+import { TaskLoadError } from '../../ui/task-load-error/task-load-error';
+import { TaskNoMatches } from '../../ui/task-no-matches/task-no-matches';
 import { injectTaskView } from '../task-view';
 
 /**
@@ -20,16 +18,7 @@ import { injectTaskView } from '../task-view';
  */
 @Component({
   selector: 'app-board-page',
-  imports: [
-    EmptyState,
-    ErrorBanner,
-    MatButtonModule,
-    TaskBoard,
-    TaskBoardSkeleton,
-    TaskFilterBar,
-    TranslocoPipe,
-  ],
-  providers: [provideTranslocoScope('tasks')],
+  imports: [TaskBoard, TaskBoardSkeleton, TaskFilterBar, TaskLoadError, TaskNoMatches],
   templateUrl: './board-page.html',
   styleUrl: './board-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
