@@ -1,0 +1,26 @@
+# Production-like local run: `docker compose up --build`, then open http://localhost:8080
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: luftborn-tms
+    ports:
+      - '8080:80'
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:80/healthz']
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    # The image already runs nginx as an unprivileged user; these keep the container from gaining
+    # anything back.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      # Lets that unprivileged user bind :80. Docker Engine 20.10+ already allows it; stating it here
+      # keeps the file working on runtimes that do not.
+      net.ipv4.ip_unprivileged_port_start: 0
