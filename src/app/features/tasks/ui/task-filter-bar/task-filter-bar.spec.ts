@@ -26,6 +26,12 @@ describe('TaskFilterBar', () => {
   let host: HTMLElement;
   let events: string[];
 
+  // The filters sheet is loaded on demand. Loading it once up front keeps the first test that opens
+  // it from paying for a cold import, which takes seconds on a busy machine, inside its own timeout.
+  beforeAll(async () => {
+    await import('../task-filter-sheet/task-filter-sheet');
+  }, 30_000);
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideTasksTestTransloco(), provideNoMaterialAnimations()],

@@ -40,6 +40,12 @@ describe('TaskDialogService', () => {
   let store: TaskStore;
   let gateway: FakeTaskGateway;
 
+  // The form dialog is loaded on demand. Loading it once up front keeps the first test from paying
+  // for a cold import, which takes seconds on a busy machine, inside its own timeout.
+  beforeAll(async () => {
+    await import('./ui/task-form-dialog/task-form-dialog');
+  }, 30_000);
+
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
