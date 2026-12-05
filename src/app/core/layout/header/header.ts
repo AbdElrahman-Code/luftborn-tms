@@ -1,0 +1,87 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+
+import { LANGUAGES, LanguageCode } from '../../i18n/language.service';
+
+/**
+ * The bar at the top (DESIGN 3.1 to 3.4): the logo, the search box, the bell and the account menu,
+ * with the hamburger in front of them while the sidebar is a drawer.
+ *
+ * It only shows what it is given and says what the user did. The shell connects it to the search
+ * store, the language and the drawers.
+ *
+ * On a phone the search box does not fit next to the rest, so it becomes an icon that expands
+ * over the whole bar (8.7). The widths are chosen with CSS alone; the one thing that CSS cannot
+ * do is move the focus into the box and back, which this class does.
+ */
+@Component({
+  selector: 'app-header',
+  imports: [MatIconModule, MatMenuModule, RouterLink, TranslocoPipe],
+  templateUrl: './header.html',
+  styleUrl: './header.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Header {
+  /** The sidebar is a drawer, so the button that opens it is shown. */
+  readonly showMenuButton = input(false);
+  /** The drawer with the sidebar is open. */
+  readonly menuOpen = input(false);
+  /** The drawer with the recent activity is open. */
+  readonly activityOpen = input(false);
+  /** The text of the search box. */
+  readonly searchQuery = input('');
+  readonly language = input.required<LanguageCode>();
+  /** The letters in the avatar. */
+  readonly initials = input.required<string>();
+
+  readonly menuToggle = output<void>();
+  readonly activityToggle = output<void>();
+  /** The text of the search box after a keystroke. */
+  readonly searchChange = output<string>();
+  readonly languageChange = output<LanguageCode>();
+
+  protected readonly languages = LANGUAGES;
+
+  /** On a phone: the search box has taken over the bar. Wider screens always show the box. */
+  protected readonly searchOpen = signal(false);
+
+  private readonly injector = inject(Injector);
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly searchToggle = viewChild.required<ElementRef<HTMLButtonElement>>('searchToggle');
+
+  protected onSearchInput(event: Event): void {
+    this.searchChange.emit((event.target as HTMLInputElement).value);
+  }
+
+  protected openSearch(): void {
+    this.searchOpen.set(true);
+    // The box is hidden until the bar has been drawn again, and a hidden box cannot take focus.
+    afterNextRender(() => this.searchInput().nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected closeSearch(): void {
+    this.searchOpen.set(false);
+    afterNextRender(() => this.searchToggle().nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Escape leaves the expanded box. Where the box is always there, it has nothing to leave. */
+  protected onSearchEscape(): void {
+    if (this.searchOpen()) {
+      this.closeSearch();
+    }
+  }
+}

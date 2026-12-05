@@ -1,0 +1,243 @@
+// The bar of Figma (2, 3.1 to 3.4), 64px high on a white surface with the panel shadow. Widths
+// are derived from the desktop frame (8.7): the search box is 400px, 320px on a small desktop and
+// 280px on a tablet, and on a phone it is an icon that expands over the whole bar. Everything uses
+// logical properties, so the bar mirrors itself in right-to-left.
+
+:host {
+  // Sticky, and above the body (z-index 2 against 1 in Figma) so that its shadow falls on it.
+  display: block;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--tms-z-header);
+}
+
+.header {
+  --search-width: 400px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--tms-space-16);
+  min-block-size: var(--tms-header-height);
+  padding-inline: var(--tms-space-24);
+  background-color: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.start {
+  gap: var(--tms-space-8);
+}
+
+.end {
+  justify-content: flex-end;
+  gap: var(--tms-space-16);
+}
+
+// Logo: a 32px tile and the title, 8px apart (3.1).
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--tms-space-8);
+  min-block-size: var(--tms-hit-target-min);
+  border-radius: var(--tms-radius-sm);
+  color: var(--tms-color-primary);
+  text-decoration: none;
+}
+
+.logo-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+
+  mat-icon {
+    inline-size: 20px;
+    block-size: 20px;
+    font-size: 20px;
+  }
+}
+
+.logo-title {
+  font-size: var(--tms-font-size-24);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-line-height-tight);
+  white-space: nowrap;
+}
+
+// Search (3.2): the border is the muted grey and not Figma's #E0E0E0, which is 1.3:1 on white where
+// the edge of a field needs 3:1 (WCAG 1.4.11). The focus ring is the global one.
+.search-area {
+  inline-size: var(--search-width);
+}
+
+.search {
+  position: relative;
+
+  mat-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--tms-space-8);
+    margin-block: auto;
+    inline-size: 20px;
+    block-size: 20px;
+    font-size: 20px;
+    color: var(--tms-color-text-muted);
+    pointer-events: none;
+  }
+
+  input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 36px;
+    padding-block: 0;
+    padding-inline: 36px var(--tms-space-16);
+    border: var(--tms-border-width) solid var(--tms-color-text-muted);
+    border-radius: var(--tms-radius-sm);
+    background-color: var(--tms-color-surface);
+    color: var(--tms-color-text);
+    font-size: var(--tms-font-size-14);
+    line-height: var(--tms-line-height-control);
+
+    &::placeholder {
+      color: var(--tms-color-text-muted);
+      opacity: 1;
+    }
+  }
+}
+
+.search-toggle,
+.search-back {
+  display: none;
+}
+
+// Avatar (3.4): a 40px circle with the initials. Figma gives it no hover state.
+.avatar {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tms-radius-circle);
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+  font-size: var(--tms-font-size-15);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: 1;
+  cursor: pointer;
+}
+
+// Keeps the room of the check mark in the language that is not active, so the names line up.
+.menu-check--hidden {
+  visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  .avatar {
+    inline-size: var(--tms-hit-target-touch);
+    block-size: var(--tms-hit-target-touch);
+  }
+
+  .search input {
+    block-size: var(--tms-hit-target-touch);
+  }
+}
+
+@media (max-width: 1279.98px) {
+  .header {
+    --search-width: 320px;
+  }
+}
+
+@media (max-width: 959.98px) {
+  .header {
+    --search-width: 280px;
+  }
+}
+
+// Under 768px the title would crowd the search box. It stays in the page for screen readers.
+@media (max-width: 767.98px) {
+  .logo-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+// Phone: logo, a search icon, bell and avatar in one row; the icon expands the box over the row.
+@media (max-width: 599.98px) {
+  .header {
+    display: flex;
+    gap: var(--tms-space-8);
+    padding-inline: var(--tms-space-16);
+  }
+
+  .start {
+    flex: 1 1 auto;
+  }
+
+  .end {
+    gap: var(--tms-space-8);
+  }
+
+  .search-area {
+    flex: none;
+    inline-size: auto;
+  }
+
+  .search-toggle {
+    display: inline-flex;
+  }
+
+  .search-field {
+    display: none;
+  }
+
+  .search-toggle--filled {
+    color: var(--tms-color-primary);
+  }
+
+  .header--search-open {
+    .start,
+    .end,
+    .search-toggle {
+      display: none;
+    }
+
+    .search-area {
+      flex: 1 1 auto;
+    }
+
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: var(--tms-space-8);
+    }
+
+    .search-back {
+      display: inline-flex;
+    }
+
+    .search {
+      flex: 1 1 auto;
+    }
+
+    // iOS zooms into a field with text smaller than 16px when it takes focus.
+    .search input {
+      font-size: 1rem;
+    }
+  }
+}

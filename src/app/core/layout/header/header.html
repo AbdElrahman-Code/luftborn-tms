@@ -1,0 +1,105 @@
+<header class="header" [class.header--search-open]="searchOpen()">
+  <div class="start">
+    @if (showMenuButton()) {
+      <button
+        type="button"
+        class="tms-icon-btn"
+        aria-controls="app-sidenav"
+        [attr.aria-label]="'header.menu' | transloco"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuToggle.emit()"
+      >
+        <mat-icon aria-hidden="true">menu</mat-icon>
+      </button>
+    }
+    <a class="logo" routerLink="/dashboard">
+      <span class="logo-tile" aria-hidden="true"><mat-icon>assignment</mat-icon></span>
+      <span class="logo-title">{{ 'header.logo' | transloco }}</span>
+    </a>
+  </div>
+
+  <div class="search-area" role="search">
+    <!-- Phones only: the icon that expands the search box. -->
+    <button
+      #searchToggle
+      type="button"
+      class="tms-icon-btn search-toggle"
+      aria-controls="app-search"
+      [class.search-toggle--filled]="searchQuery() !== ''"
+      [attr.aria-label]="'header.search.open' | transloco"
+      [attr.aria-expanded]="searchOpen()"
+      (click)="openSearch()"
+    >
+      <mat-icon aria-hidden="true">search</mat-icon>
+    </button>
+
+    <div class="search-field">
+      <!-- Phones only: leaves the expanded search box. -->
+      <button
+        type="button"
+        class="tms-icon-btn search-back"
+        [attr.aria-label]="'header.search.close' | transloco"
+        (click)="closeSearch()"
+      >
+        <mat-icon aria-hidden="true" class="tms-mirror-rtl">arrow_back</mat-icon>
+      </button>
+
+      <div class="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          #searchInput
+          id="app-search"
+          type="search"
+          autocomplete="off"
+          [value]="searchQuery()"
+          [placeholder]="'header.search.placeholder' | transloco"
+          [attr.aria-label]="'header.search.label' | transloco"
+          (input)="onSearchInput($event)"
+          (keydown.escape)="onSearchEscape()"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="end">
+    <button
+      type="button"
+      class="tms-icon-btn"
+      aria-haspopup="dialog"
+      aria-controls="app-activity-drawer"
+      [attr.aria-label]="'header.activity' | transloco"
+      [attr.aria-expanded]="activityOpen()"
+      (click)="activityToggle.emit()"
+    >
+      <mat-icon aria-hidden="true">notifications</mat-icon>
+    </button>
+
+    <button
+      type="button"
+      class="avatar"
+      [matMenuTriggerFor]="accountMenu"
+      [attr.aria-label]="'header.accountMenu' | transloco: { initials: initials() }"
+    >
+      {{ initials() }}
+    </button>
+  </div>
+</header>
+
+<mat-menu #accountMenu="matMenu" xPosition="before">
+  <div role="group" [attr.aria-label]="'header.language' | transloco">
+    @for (item of languages; track item.code) {
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.lang]="item.code"
+        [attr.aria-checked]="item.code === language()"
+        (click)="languageChange.emit(item.code)"
+      >
+        <mat-icon aria-hidden="true" [class.menu-check--hidden]="item.code !== language()">
+          check
+        </mat-icon>
+        <span>{{ item.nativeName }}</span>
+      </button>
+    }
+  </div>
+</mat-menu>
