@@ -8,10 +8,12 @@ on:
 permissions:
   contents: read
 
-# A newer run for the same ref makes the older one pointless.
+# A newer run for the same ref makes the older one pointless, so it is cancelled. Not on main: the
+# older run there may be halfway through a deployment, and that has to finish. A new run on main
+# waits its turn instead, and only the newest waiting run is kept.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   # `npm ci` runs the `prepare` script, which installs Husky's git hooks. Not wanted in CI.
