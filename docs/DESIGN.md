@@ -478,3 +478,23 @@ Body text is never below 14px on phones. Use `100dvh`, not `100vh`. There must b
 ### 8.10 Charts
 - Status uses a doughnut (3 slices) and priority uses a bar chart. Every slice and bar has a direct label with its value and %.
 - Colours always come with text labels. Each chart has a visually hidden data table as a fallback for screen readers.
+
+---
+
+## 9. Decision 2026-12-06: pixel-exact Figma (supersedes the visual parts of §8)
+
+The project owner chose **pixel-exact fidelity with no visual deviations**. Where §8 and Figma disagree on anything visible, **Figma wins**:
+
+| §8 ruling | Now |
+|---|---|
+| 8.1 darker text colours | **Reverted.** Figma colours exactly (#F57C00 on #FFF3E0, #388E3C on #FFF3E0, #D32F2F on #FFEBEE, #757575 on #FFEBEE, #388E3C on white). Recorded in the README under "Known limitations": 5 colour pairs are below WCAG AA 4.5:1, a design decision kept on purpose. |
+| 8.2 Material Symbols instead of emoji | **Reverted.** The emoji glyphs from Figma (📋 🔍 📊 ✅ 📅 📈 👥 ⚙️ 🔔 ⚠️ 🔄 ⋮). Decorative emoji get `aria-hidden="true"`, and icon-only buttons keep an `aria-label`. The Material Symbols font (4 MB) is removed. Controls Figma doesn't show (hamburger, close, drag handle, phone search) use small inline SVGs drawn in the same visual weight. |
+| 8.3 rounded type scale, 24px logo | **Reverted.** Exact Figma sizes, weights and line heights per element (DESIGN §1/§3), including fractional px values (13.3px, 10.7px, 19.1px logo). |
+| Low badge #E8F5E9 | **Reverted.** #FFF3E0 as in Figma. |
+| 8.4 hit areas | Visual size stays exactly as Figma. Larger hit areas only through invisible padding or pseudo-elements, so nothing visible changes. |
+| Search height 36px, field borders #757575 | **Reverted.** 33px and #E0E0E0 as in Figma. |
+| Card heights | Figma heights as `min-height`, so text is never clipped; with the seed data the result matches Figma. |
+
+**Kept, because Figma doesn't show it** (it isn't a visual deviation): focus-visible rings, keyboard support, ARIA, the loading, empty and error states, the drag-and-drop keyboard alternative, hover states from the component sets, reduced motion, RTL mirroring, and the responsive layouts below 1280px (Figma has desktop only).
+
+**Acceptance test:** a 1920×1080 screenshot of `/dashboard` in English, with the seed data, overlaid on `docs/design/overview.png`. Layout boxes must line up within ±2px, and colours, font sizes and radii must equal the spec. The only allowed difference is data: the numbers on the stat cards and column badges are computed (see PLAN decision 4).
