@@ -82,28 +82,48 @@
   --mat-select-trigger-text-size: 14px;
   --mat-select-trigger-text-line-height: 1.2;
 
-  box-sizing: border-box;
+  display: block;
   inline-size: auto;
-  min-inline-size: 112px;
-  min-block-size: 33px;
-  padding-block: 4px;
-  padding-inline: 16px 8px;
-  border: 1px solid t.token('color-border');
+  // The list opens exactly as wide as the field, so the field is wide enough for its options
+  // ("All priorities", "Mike Johnson") to stay on one line.
+  min-inline-size: 120px;
   border-radius: t.token('radius-sm');
-  background: t.token('color-surface');
+
+  // Material opens the panel at the inner trigger and sizes it like the host. Padding and a border
+  // on the host would leave the panel pushed 17px sideways and overlapping the box, so the box is
+  // the trigger itself, and the host (which the focus ring follows) is exactly as big.
+  ::ng-deep .mat-mdc-select-trigger {
+    box-sizing: border-box;
+    min-block-size: 33px;
+    padding-block: 4px;
+    padding-inline: 16px 8px;
+    border: 1px solid t.token('color-border');
+    border-radius: t.token('radius-sm');
+    background: t.token('color-surface');
+
+    @include t.coarse-pointer {
+      min-block-size: 44px;
+    }
+  }
 
   &:focus-visible {
     @include t.focus-ring;
   }
+}
 
-  @include t.coarse-pointer {
-    min-block-size: 44px;
-  }
+.assignee {
+  min-inline-size: 140px;
 }
 
 // A filter that is set shows in the primary colour, so it reads as on without opening it.
-.dropdown--active {
+.dropdown--active ::ng-deep .mat-mdc-select-trigger {
   border-color: t.token('color-primary');
+}
+
+// What the select shows: the name of the filter, and its value once one is chosen. The room at the
+// end keeps a long value off the arrow.
+mat-select-trigger {
+  padding-inline-end: 8px;
 }
 
 .value {

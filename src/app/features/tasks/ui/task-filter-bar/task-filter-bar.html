@@ -17,6 +17,7 @@
     <mat-select
       class="dropdown priority"
       [class.dropdown--active]="priority() !== null"
+      [hideSingleSelectionIndicator]="true"
       [value]="priority() ?? any"
       [aria-label]="'tasks.filters.priority' | transloco"
       (selectionChange)="selectPriority($event.value)"
@@ -36,6 +37,7 @@
     <mat-select
       class="dropdown assignee"
       [class.dropdown--active]="assigneeId() !== null"
+      [hideSingleSelectionIndicator]="true"
       [value]="assigneeChoice()"
       [aria-label]="'tasks.filters.assignee' | transloco"
       (selectionChange)="selectAssignee($event.value)"
