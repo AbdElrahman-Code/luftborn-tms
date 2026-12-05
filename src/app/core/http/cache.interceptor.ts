@@ -68,7 +68,14 @@ function evictExpired(cache: Map<string, CacheEntry>, now: number): void {
   }
 }
 
-/* eslint-disable @typescript-eslint/no-unused-vars -- stub: remove this directive with the TODO */
+/**
+ * The REST resource a URL addresses: the first path segment after `api/`.
+ * `api/tasks/task-001?x=1` → `tasks`; absolute URLs work too. `null` if the URL is not an API URL.
+ */
+export function resourceOf(url: string): string | null {
+  const match = /(?:^|\/)api\/([^/?#]+)/.exec(url);
+  return match ? match[1] : null;
+}
 
 /**
  * Drops the cached entries that a successful mutation has made stale.
@@ -86,7 +93,18 @@ function evictExpired(cache: Map<string, CacheEntry>, now: number): void {
  * @param cache The shared GET cache; keys are request URLs including the query string.
  */
 export function invalidateFor(req: HttpRequest<unknown>, cache: Map<string, CacheEntry>): void {
-  // TODO(user): implement the rule documented above.
-}
+  const resource = resourceOf(req.url);
 
-/* eslint-enable @typescript-eslint/no-unused-vars */
+  if (resource === null) {
+    // We cannot tell what this request changed, so the only safe choice is to forget everything.
+    // A slower next read beats showing stale data.
+    cache.clear();
+    return;
+  }
+
+  for (const key of [...cache.keys()]) {
+    if (resourceOf(key) === resource) {
+      cache.delete(key);
+    }
+  }
+}

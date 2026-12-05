@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer run for the same ref makes the older one pointless, so it is cancelled. Not on main: the
+# older run there may be halfway through a deployment, and that has to finish. A new run on main
+# waits its turn instead, and only the newest waiting run is kept.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # `npm ci` runs the `prepare` script, which installs Husky's git hooks. Not wanted in CI.
+  HUSKY: '0'
+
+jobs:
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Test with coverage
+        run: npm run test:coverage
+
+      - name: Summarize coverage
+        if: ${{ !cancelled() && hashFiles('coverage/luftborn-tms/lcov.info') != '' }}
+        run: |
+          awk -F: '
+            function row(name, hit, found) {
+              printf "| %s | %d | %d | %.2f%% |\n", name, hit, found, (found ? 100 * hit / found : 100)
+            }
+            /^LF:/  { lf += $2 }   /^LH:/  { lh += $2 }
+            /^FNF:/ { fnf += $2 }  /^FNH:/ { fnh += $2 }
+            /^BRF:/ { brf += $2 }  /^BRH:/ { brh += $2 }
+            END {
+              print "### Test coverage"
+              print ""
+              print "| Metric | Covered | Total | Coverage |"
+              print "| --- | ---: | ---: | ---: |"
+              row("Lines", lh, lf)
+              row("Functions", fnh, fnf)
+              row("Branches", brh, brf)
+              print ""
+              print "The 80% thresholds (statements, branches, functions, lines) are enforced by `ng test`."
+              print "The full HTML report is attached to this run as the `coverage` artifact."
+            }
+          ' coverage/luftborn-tms/lcov.info >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/luftborn-tms
+          if-no-files-found: warn
+          retention-days: 14
+
+  build:
+    name: Build
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npx ng build
+
+      # nginx serves this build under a strict CSP that allows Angular's inline stylesheet loader by
+      # hash. Fail here, with the new hash in the message, if an upgrade changes that output.
+      - name: Check the build against the nginx CSP
+        run: node .github/scripts/check-csp.mjs
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/luftborn-tms/browser
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: [quality, build]
+    # Only main goes live. Pull requests and other branches stop after the build.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

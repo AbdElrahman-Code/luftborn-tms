@@ -1,0 +1,39 @@
+# Keep the build context small and the layer cache stable. Everything excluded here is either
+# produced inside the image or irrelevant to building it.
+
+# Version control and local tooling
+.git
+.github
+.husky
+.vscode
+.idea
+.claude
+
+# Dependencies and build output are created inside the image
+node_modules
+dist
+coverage
+.angular
+out-tsc
+tmp
+
+# Secrets and logs
+.env
+.env.*
+*.log
+
+# Documentation and the assignment brief are not needed to build the app.
+# The one exception: src/app/core/mock-api/seed-data.ts imports the two seed JSON files, so those
+# exact paths must stay in the build context. The ordering matters: the last matching rule wins.
+docs
+*.md
+senior-frontend-test/*
+!senior-frontend-test/data-fetching
+senior-frontend-test/data-fetching/*
+!senior-frontend-test/data-fetching/tasks.json
+!senior-frontend-test/data-fetching/statistics.json
+
+# The Docker files themselves: editing them should not invalidate the `COPY . .` layer
+Dockerfile
+docker-compose.yml
+.dockerignore
