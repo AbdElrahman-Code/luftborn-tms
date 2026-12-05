@@ -19,7 +19,13 @@ import {
   NO_FILTERS,
   TaskFilters,
 } from '../domain/task-search';
-import { computeStats, countByStatus, TaskCounts, TaskStats } from '../domain/task-stats';
+import {
+  computeStats,
+  countByStatus,
+  overdueTaskIds,
+  TaskCounts,
+  TaskStats,
+} from '../domain/task-stats';
 import {
   Assignee,
   Statistic,
@@ -111,6 +117,9 @@ export class TaskStore {
 
   /** The dashboard numbers, over every task whatever the filters say. */
   readonly stats: Signal<TaskStats> = computed(() => computeStats(this.tasks()));
+
+  /** Ids of the overdue tasks, for the cards and rows that flag them. Filters do not apply. */
+  readonly overdueIds: Signal<ReadonlySet<string>> = computed(() => overdueTaskIds(this.tasks()));
 
   // ---- filter actions ----
 

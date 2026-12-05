@@ -252,6 +252,16 @@ describe('TaskStore', () => {
 
       expect(store.stats()).toEqual({ total: 6, completed: 2, inProgress: 2, overdue });
     });
+
+    it('lists the overdue tasks by id, whatever the filters say', () => {
+      const expected = makeTasks()
+        .filter((task) => isOverdue(task, new Date()))
+        .map((task) => task.id);
+      store.setStatus('done');
+
+      expect([...store.overdueIds()]).toEqual(expected);
+      expect(store.overdueIds().size).toBe(store.stats().overdue);
+    });
   });
 
   describe('moveTo', () => {
