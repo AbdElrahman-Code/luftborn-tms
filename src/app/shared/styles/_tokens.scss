@@ -12,6 +12,7 @@ $fallbacks: (
   'color-text-muted': #757575,
   // Muted text on the pink overdue card, darkened to reach 4.5:1 (section 8.1).
   'color-text-muted-on-danger': #616161,
+  'color-black': #000000,
   'color-border': #e0e0e0,
   'color-surface': #ffffff,
   'color-page-bg': #f5f7fa,
@@ -101,4 +102,27 @@ $fallbacks: (
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/// A filled primary button as the design draws it (section 3.10): the primary fill, 32px high,
+/// and on hover the darker fill instead of Material's translucent state layer. Pressed shrinks it
+/// slightly (section 8.5). Controls grow to 44px under a coarse pointer (section 8.4).
+@mixin primary-button {
+  --mat-button-filled-container-color: #{token('color-primary')};
+  --mat-button-filled-label-text-color: #{token('color-surface')};
+  --mat-button-filled-container-height: 32px;
+  --mat-button-filled-hover-state-layer-opacity: 0;
+  --mat-button-filled-focus-state-layer-opacity: 0;
+
+  &:hover {
+    --mat-button-filled-container-color: #{token('color-primary-hover')};
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @include coarse-pointer {
+    --mat-button-filled-container-height: 44px;
+  }
 }

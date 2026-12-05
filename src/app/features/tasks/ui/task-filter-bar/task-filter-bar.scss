@@ -1,0 +1,194 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 16px 16px 8px;
+  border-radius: t.token('radius-md');
+  background: t.token('color-surface');
+  box-shadow: t.token('shadow-panel');
+
+  // Wrapped onto two rows, the strip needs the same room below as above.
+  @include t.tablet {
+    padding-block-end: 16px;
+  }
+}
+
+// ---- status chips (section 3.8) ----
+
+.statuses {
+  display: flex;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.chip {
+  box-sizing: border-box;
+  min-block-size: 32px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: t.token('radius-sm');
+  background: transparent;
+  color: t.token('color-black');
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: t.token('color-hover-overlay');
+  }
+
+  &:focus-visible {
+    @include t.focus-ring;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @include t.coarse-pointer {
+    min-block-size: 44px;
+  }
+}
+
+// There is no hover state for the active chip in the design: it keeps its fill.
+.chip--active,
+.chip--active:hover {
+  background: t.token('color-primary');
+  color: t.token('color-surface');
+}
+
+// ---- dropdowns (section 3.9) and the buttons beside them ----
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.dropdown {
+  --mat-select-enabled-trigger-text-color: #{t.token('color-black')};
+  --mat-select-trigger-text-size: 14px;
+  --mat-select-trigger-text-line-height: 1.2;
+
+  box-sizing: border-box;
+  inline-size: auto;
+  min-inline-size: 112px;
+  min-block-size: 33px;
+  padding-block: 4px;
+  padding-inline: 16px 8px;
+  border: 1px solid t.token('color-border');
+  border-radius: t.token('radius-sm');
+  background: t.token('color-surface');
+
+  &:focus-visible {
+    @include t.focus-ring;
+  }
+
+  @include t.coarse-pointer {
+    min-block-size: 44px;
+  }
+}
+
+// A filter that is set shows in the primary colour, so it reads as on without opening it.
+.dropdown--active {
+  border-color: t.token('color-primary');
+}
+
+.value {
+  margin-inline-start: 6px;
+  color: t.token('color-primary');
+  font-weight: 600;
+}
+
+.clear {
+  --mat-button-text-label-text-color: #{t.token('color-primary')};
+}
+
+.new-task {
+  @include t.primary-button;
+}
+
+// ---- phones: one row of chips that scroll sideways, a "Filters" button, a floating button ----
+
+.sheet-trigger,
+.fab {
+  display: none;
+}
+
+.sheet-trigger {
+  --mat-button-outlined-label-text-color: #{t.token('color-black')};
+  --mat-button-outlined-outline-color: #{t.token('color-border')};
+  --mat-button-outlined-container-shape: #{t.token('radius-sm')};
+}
+
+.count {
+  display: inline-block;
+  min-inline-size: 20px;
+  margin-inline-start: 8px;
+  padding: 0 6px;
+  border-radius: t.token('radius-pill');
+  background: t.token('color-primary');
+  color: t.token('color-surface');
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.fab {
+  --mat-fab-container-color: #{t.token('color-primary')};
+  --mat-fab-foreground-color: #{t.token('color-surface')};
+
+  position: fixed;
+  inset-block-end: 16px;
+  inset-inline-end: 16px;
+  z-index: 3;
+}
+
+@include t.phone {
+  .statuses {
+    flex: 1 1 100%;
+    // The padding leaves room for the focus ring, which the scroller would otherwise clip.
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .controls {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+  }
+
+  .dropdown,
+  .new-task {
+    display: none;
+  }
+
+  .sheet-trigger {
+    display: inline-flex;
+  }
+
+  .fab {
+    display: inline-flex;
+  }
+
+  .clear {
+    margin-inline-start: auto;
+  }
+}

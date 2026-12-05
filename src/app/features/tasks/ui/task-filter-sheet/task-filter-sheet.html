@@ -1,0 +1,34 @@
+<h2 class="title">{{ 'tasks.filters.sheetTitle' | transloco }}</h2>
+
+<mat-form-field class="field" appearance="outline" subscriptSizing="dynamic">
+  <mat-label>{{ 'tasks.filters.priority' | transloco }}</mat-label>
+  <mat-select class="priority" [value]="priority()" (selectionChange)="priority.set($event.value)">
+    <mat-option [value]="any">{{ 'tasks.filters.allPriorities' | transloco }}</mat-option>
+    @for (option of priorities; track option) {
+      <mat-option [value]="option">{{ 'tasks.priority.' + option | transloco }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<mat-form-field class="field" appearance="outline" subscriptSizing="dynamic">
+  <mat-label>{{ 'tasks.filters.assignee' | transloco }}</mat-label>
+  <mat-select
+    class="assignee"
+    [value]="assigneeId()"
+    (selectionChange)="assigneeId.set($event.value)"
+  >
+    <mat-option [value]="any">{{ 'tasks.filters.allAssignees' | transloco }}</mat-option>
+    @for (user of data.users; track user.id) {
+      <mat-option [value]="user.id">{{ user.name }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<div class="actions">
+  <button mat-button type="button" class="reset" (click)="reset()">
+    {{ 'tasks.filters.reset' | transloco }}
+  </button>
+  <button mat-flat-button type="button" class="apply" (click)="apply()">
+    {{ 'tasks.filters.apply' | transloco }}
+  </button>
+</div>

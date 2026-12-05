@@ -1,0 +1,93 @@
+<div class="bar">
+  <div class="statuses" role="group" [attr.aria-label]="'tasks.filters.statusGroup' | transloco">
+    @for (option of statusOptions; track option) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="option === status()"
+        [attr.aria-pressed]="option === status()"
+        (click)="selectStatus(option)"
+      >
+        {{ (option === 'all' ? 'tasks.filters.all' : 'tasks.status.' + option) | transloco }}
+      </button>
+    }
+  </div>
+
+  <div class="controls">
+    <mat-select
+      class="dropdown priority"
+      [class.dropdown--active]="priority() !== null"
+      [value]="priority() ?? any"
+      [aria-label]="'tasks.filters.priority' | transloco"
+      (selectionChange)="selectPriority($event.value)"
+    >
+      <mat-select-trigger>
+        {{ 'tasks.filters.priority' | transloco }}
+        @if (priority(); as value) {
+          <strong class="value">{{ 'tasks.priority.' + value | transloco }}</strong>
+        }
+      </mat-select-trigger>
+      <mat-option [value]="any">{{ 'tasks.filters.allPriorities' | transloco }}</mat-option>
+      @for (option of priorities; track option) {
+        <mat-option [value]="option">{{ 'tasks.priority.' + option | transloco }}</mat-option>
+      }
+    </mat-select>
+
+    <mat-select
+      class="dropdown assignee"
+      [class.dropdown--active]="assigneeId() !== null"
+      [value]="assigneeChoice()"
+      [aria-label]="'tasks.filters.assignee' | transloco"
+      (selectionChange)="selectAssignee($event.value)"
+    >
+      <mat-select-trigger>
+        {{ 'tasks.filters.assignee' | transloco }}
+        @if (assigneeName(); as name) {
+          <strong class="value">{{ name }}</strong>
+        }
+      </mat-select-trigger>
+      <mat-option [value]="any">{{ 'tasks.filters.allAssignees' | transloco }}</mat-option>
+      @for (user of users(); track user.id) {
+        <mat-option [value]="user.id">{{ user.name }}</mat-option>
+      }
+    </mat-select>
+
+    <button
+      mat-stroked-button
+      type="button"
+      class="sheet-trigger"
+      [attr.aria-label]="
+        sheetFilterCount() === undefined
+          ? null
+          : ('tasks.filters.openActive' | transloco: { count: sheetFilterCountText() })
+      "
+      (click)="openSheet()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">tune</mat-icon>
+      {{ 'tasks.filters.open' | transloco }}
+      @if (sheetFilterCount() !== undefined) {
+        <span class="count" aria-hidden="true">{{ sheetFilterCountText() }}</span>
+      }
+    </button>
+
+    @if (hasActiveFilters()) {
+      <button mat-button type="button" class="clear" (click)="clear.emit()">
+        {{ 'tasks.filters.clear' | transloco }}
+      </button>
+    }
+
+    <button mat-flat-button type="button" class="new-task" (click)="newTask.emit()">
+      {{ 'tasks.filters.newTask' | transloco }}
+    </button>
+  </div>
+</div>
+
+<button
+  mat-fab
+  type="button"
+  class="fab"
+  [attr.aria-label]="'tasks.filters.newTaskShort' | transloco"
+  (click)="newTask.emit()"
+>
+  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+</button>
