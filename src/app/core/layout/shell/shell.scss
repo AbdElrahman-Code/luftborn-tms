@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+// The shell is exactly as high as the screen: the header is as high as it is, and the body takes
+// the rest and scrolls inside. `dvh` follows the address bar of a phone browser, `vh` does not.
+.shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+}
+
+.body {
+  min-block-size: 0;
+}
+
+// The recent activity needs more room than the navigation, but never more than the screen has.
+.activity {
+  --mat-sidenav-container-width: min(360px, 100vw);
+}
+
+// Page padding by width (8.7): 16 on a phone, 24 on a tablet, 32 from a small desktop up, and the
+// content never wider than the 1680px of the desktop frame.
+.main {
+  display: block;
+  max-inline-size: var(--tms-content-max-width);
+  margin-inline: auto;
+  padding: var(--tms-space-16);
+
+  // Reached by the skip link. Drawn inside the box: the box fills the scrolling area, so a ring
+  // outside it would be cut off on three sides.
+  &:focus-visible {
+    outline-offset: calc(var(--tms-focus-ring-width) * -1);
+  }
+}
+
+@media (min-width: 600px) {
+  .main {
+    padding: var(--tms-space-24);
+  }
+}
+
+@media (min-width: 960px) {
+  .main {
+    padding: var(--tms-space-32);
+  }
+}

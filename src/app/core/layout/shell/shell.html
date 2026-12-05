@@ -1,0 +1,55 @@
+<a class="tms-skip-link" href="#main-content" (click)="skipToContent($event)">
+  {{ 'app.skipToContent' | transloco }}
+</a>
+
+<div class="shell">
+  <app-header
+    [showMenuButton]="!sidebarIsColumn()"
+    [menuOpen]="menuOpen()"
+    [activityOpen]="activityOpen()"
+    [searchQuery]="search.query()"
+    [language]="language.current()"
+    [initials]="userInitials"
+    (menuToggle)="toggleMenu()"
+    (activityToggle)="toggleActivity()"
+    (searchChange)="search.query.set($event)"
+    (languageChange)="changeLanguage($event)"
+  />
+
+  <mat-sidenav-container class="body">
+    <!-- A fixed column from 960px; below that a modal drawer that the hamburger opens. -->
+    <mat-sidenav
+      id="app-sidenav"
+      [mode]="sidenavMode()"
+      [opened]="sidenavOpened()"
+      [disableClose]="sidebarIsColumn()"
+      [attr.role]="sidebarIsColumn() ? null : 'dialog'"
+      [attr.aria-modal]="sidebarIsColumn() ? null : 'true'"
+      [attr.aria-label]="sidebarIsColumn() ? null : ('header.menu' | transloco)"
+      (closedStart)="menuOpen.set(false)"
+    >
+      <app-sidebar (navigated)="menuOpen.set(false)" (newTask)="openNewTask()" />
+    </mat-sidenav>
+
+    <!-- The recent activity, which the bell opens. It is a modal drawer at every width. -->
+    <mat-sidenav
+      id="app-activity-drawer"
+      class="activity"
+      position="end"
+      mode="over"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="activityTitleId"
+      [opened]="activityOpen()"
+      (closedStart)="activityOpen.set(false)"
+    >
+      <app-activity-drawer (closed)="activityOpen.set(false)" />
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+      <main id="main-content" class="main" tabindex="-1" #main>
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>
