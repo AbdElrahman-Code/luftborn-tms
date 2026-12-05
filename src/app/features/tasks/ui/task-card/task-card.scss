@@ -1,0 +1,178 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid t.token('color-border');
+  border-radius: t.token('radius-md');
+  background: t.token('color-surface');
+  color: t.token('color-text');
+
+  // The hover shadow lives on a pseudo-element that fades in, so only opacity is animated
+  // (section 8.8). The border changes at once.
+  --card-accent: #{t.token('color-primary')};
+  --card-shadow: #{t.token('shadow-hover-primary')};
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--card-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-out;
+  }
+
+  &:hover {
+    border-color: var(--card-accent);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &[data-status='in_progress'] {
+    --card-accent: #{t.token('color-orange-strong')};
+    --card-shadow: #{t.token('shadow-hover-orange')};
+  }
+
+  &[data-status='done'] {
+    --card-accent: #{t.token('color-success')};
+    --card-shadow: #{t.token('shadow-hover-success')};
+  }
+}
+
+// Overdue: pink fill, red border, and a 4px stripe on the inline-start edge, which is the right
+// edge in Arabic.
+.card--overdue {
+  --card-accent: #{t.token('color-danger')};
+  --card-shadow: #{t.token('shadow-hover-danger')};
+  border-color: t.token('color-danger');
+  border-inline-start-width: 4px;
+  background: t.token('color-danger-bg');
+
+  .meta {
+    color: t.token('color-text-muted-on-danger');
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.menu {
+  margin-inline-start: auto;
+}
+
+.handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: t.token('radius-sm');
+  color: t.token('color-text-muted');
+  cursor: grab;
+
+  &:hover {
+    background: t.token('color-hover-overlay');
+  }
+
+  mat-icon {
+    inline-size: 20px;
+    block-size: 20px;
+    font-size: 20px;
+  }
+
+  @include t.coarse-pointer {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.title-button {
+  min-block-size: 24px;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: t.token('radius-sm');
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    @include t.focus-ring;
+  }
+}
+
+.description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: t.token('color-text-muted');
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: t.token('color-text-muted');
+  font-size: 12px;
+  line-height: 1.6;
+
+  mat-icon {
+    inline-size: 16px;
+    block-size: 16px;
+    font-size: 16px;
+  }
+}
+
+.assignee {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 8px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid t.token('color-border');
+  font-size: 12px;
+}
+
+.name {
+  line-height: 1.6;
+}
+
+.visually-hidden {
+  @include t.visually-hidden;
+}

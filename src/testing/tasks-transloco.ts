@@ -35,7 +35,13 @@ class InMemoryScopedLoader implements TranslocoLoader {
  */
 export function provideTasksTestTransloco(defaultLang = 'en'): EnvironmentProviders[] {
   return provideTransloco({
-    config: { availableLangs: ['en', 'ar'], defaultLang, prodMode: true },
+    // `reRenderOnLangChange` is on in app.config.ts too: a language switch re-renders what is shown.
+    config: {
+      availableLangs: ['en', 'ar'],
+      defaultLang,
+      reRenderOnLangChange: true,
+      prodMode: true,
+    },
     loader: InMemoryScopedLoader,
   });
 }

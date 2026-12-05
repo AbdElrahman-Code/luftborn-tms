@@ -1,0 +1,49 @@
+<article class="card" [class.card--overdue]="overdue()" [attr.data-status]="task().status">
+  <header class="top">
+    @if (draggable()) {
+      <span
+        class="handle"
+        cdkDragHandle
+        role="img"
+        [attr.aria-label]="'tasks.card.dragHandle' | transloco"
+      >
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">drag_indicator</mat-icon>
+      </span>
+    }
+    <app-priority-badge [priority]="task().priority" />
+    <app-task-actions-menu
+      class="menu"
+      [task]="task()"
+      (edit)="edit.emit()"
+      (move)="move.emit($event)"
+      (remove)="remove.emit()"
+    />
+  </header>
+
+  <h3 class="title">
+    <button type="button" class="title-button" (click)="edit.emit()">{{ task().title }}</button>
+  </h3>
+
+  @if (task().description) {
+    <p class="description">{{ task().description }}</p>
+  }
+
+  @if (due(); as due) {
+    <p class="meta due">
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">{{ due.icon }}</mat-icon>
+      <span>{{ due.key | transloco: due.params }}</span>
+    </p>
+  }
+
+  @if (task().tags.length > 0) {
+    <p class="meta tags">{{ tags() }}</p>
+  }
+
+  <footer class="assignee">
+    <app-avatar [initials]="task().assignee.avatar" />
+    <span class="visually-hidden">
+      {{ 'tasks.card.assignee' | transloco }}: {{ task().assignee.name }}
+    </span>
+    <span class="name" aria-hidden="true">&#64;{{ firstName() }}</span>
+  </footer>
+</article>
