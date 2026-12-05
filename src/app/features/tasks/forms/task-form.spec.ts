@@ -81,12 +81,12 @@ describe('task form', () => {
       expect(form.controls.dueDate.hasError('required')).toBe(true);
     });
 
-    it('updates the text fields on blur, not on every keystroke', () => {
+    it('updates every control as the user types, so Enter submits the latest text', () => {
       const form = createTaskForm(fb, 'create', {}, clock);
 
-      expect(form.controls.title.updateOn).toBe('blur');
-      expect(form.controls.description.updateOn).toBe('blur');
-      expect(form.controls.priority.updateOn).toBe('change');
+      for (const control of Object.values(form.controls)) {
+        expect(control.updateOn).toBe('change');
+      }
     });
 
     describe('title', () => {

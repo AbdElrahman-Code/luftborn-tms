@@ -50,8 +50,11 @@ export type TaskForm = FormGroup<TaskFormControls>;
  * - Assignee: required.
  * - Tags: at most five, none twice.
  *
- * The text fields update on blur, so a message appears when the user leaves a field rather than
- * after every keystroke. Pressing Enter to submit flushes the pending values first.
+ * Every control updates as the user types, so the values are current when the form is submitted,
+ * Enter in a text field included. (`updateOn: 'blur'` would not be: Angular flushes pending
+ * values at submit only for `updateOn: 'submit'`, so a title typed and submitted with Enter would
+ * still read as empty.) When a message appears is up to the template: Material shows a field's
+ * message once the field was left, or a save was attempted, not on every keystroke.
  *
  * @param initial The task being edited, or defaults for a new one (a column's "Add task" presets
  *   its status, for example). Anything missing gets a sensible default.
@@ -66,19 +69,15 @@ export function createTaskForm(
   const dueDate = initial.dueDate ? (parseDateOnly(initial.dueDate) ?? null) : null;
 
   return fb.group<TaskFormControls>({
-    title: fb.control(initial.title ?? '', {
-      validators: [
-        Validators.required,
-        notBlank,
-        trimmedMinLength(TITLE_MIN_LENGTH),
-        Validators.maxLength(TITLE_MAX_LENGTH),
-      ],
-      updateOn: 'blur',
-    }),
-    description: fb.control(initial.description ?? '', {
-      validators: [Validators.maxLength(DESCRIPTION_MAX_LENGTH)],
-      updateOn: 'blur',
-    }),
+    title: fb.control(initial.title ?? '', [
+      Validators.required,
+      notBlank,
+      trimmedMinLength(TITLE_MIN_LENGTH),
+      Validators.maxLength(TITLE_MAX_LENGTH),
+    ]),
+    description: fb.control(initial.description ?? '', [
+      Validators.maxLength(DESCRIPTION_MAX_LENGTH),
+    ]),
     priority: fb.control<TaskPriority>(initial.priority ?? 'medium', Validators.required),
     status: fb.control<TaskStatus>(initial.status ?? 'todo', Validators.required),
     dueDate: fb.control<Date | null>(dueDate, [
