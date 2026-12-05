@@ -1,0 +1,39 @@
+<nav [attr.aria-label]="'nav.label' | transloco">
+  <ul class="nav-list">
+    @for (item of items; track item.id) {
+      <li>
+        @if (item.route) {
+          <a
+            class="nav-item"
+            routerLinkActive="nav-item--active"
+            ariaCurrentWhenActive="page"
+            [routerLink]="item.route"
+            (click)="navigated.emit()"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span>{{ item.labelKey | transloco }}</span>
+          </a>
+        } @else {
+          <!--
+            A page that does not exist yet. A button that is aria-disabled, not disabled, so that it
+            stays in the tab order and its tooltip can be reached with the keyboard.
+          -->
+          <button
+            type="button"
+            class="nav-item"
+            aria-disabled="true"
+            [matTooltip]="'nav.comingSoon' | transloco"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span>{{ item.labelKey | transloco }}</span>
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</nav>
+
+<button type="button" class="tms-btn tms-btn--primary new-task" (click)="newTask.emit()">
+  <mat-icon aria-hidden="true">add</mat-icon>
+  {{ 'nav.newTask' | transloco }}
+</button>

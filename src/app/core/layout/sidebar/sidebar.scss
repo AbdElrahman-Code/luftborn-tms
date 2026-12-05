@@ -1,0 +1,57 @@
+// Figma: 24px padding, the nav and the button 52px apart, items 45px high with 4px between them.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-52);
+  padding: var(--tms-space-24);
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--tms-space-8);
+  inline-size: 100%;
+  min-block-size: 45px;
+  padding: var(--tms-space-8) var(--tms-space-16);
+  border: 0;
+  border-radius: var(--tms-radius-sm);
+  background-color: transparent;
+  color: var(--tms-color-text);
+  font-size: var(--tms-font-size-13);
+  line-height: var(--tms-line-height-base);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--tms-duration-hover) var(--tms-ease-out);
+}
+
+// The current page: Figma's blue fill with white text, and no hover state of its own.
+.nav-item--active {
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+}
+
+// A page that is not there yet: dimmed, and it does nothing.
+.nav-item[aria-disabled='true'] {
+  opacity: var(--tms-opacity-disabled);
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .nav-item:not(.nav-item--active, [aria-disabled='true']):hover {
+    background-color: var(--tms-color-hover-overlay);
+  }
+}
+
+.new-task {
+  inline-size: 100%;
+}
