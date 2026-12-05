@@ -1,6 +1,12 @@
 import { EnvironmentProviders } from '@angular/core';
-import { provideTransloco, Translation, TranslocoLoader } from '@jsverse/transloco';
-import { Observable, of, throwError } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import {
+  provideTransloco,
+  Translation,
+  TranslocoLoader,
+  TranslocoService,
+} from '@jsverse/transloco';
+import { firstValueFrom, Observable, of, throwError } from 'rxjs';
 
 import ar from '../../public/i18n/ar.json';
 import en from '../../public/i18n/en.json';
@@ -30,4 +36,11 @@ export function provideTestTransloco(): EnvironmentProviders[] {
     },
     loader: InMemoryLoader,
   });
+}
+
+/** Switches the active language the way the app does: translations first, then the switch. */
+export async function switchTestLanguage(lang: string): Promise<void> {
+  const transloco = TestBed.inject(TranslocoService);
+  await firstValueFrom(transloco.load(lang));
+  transloco.setActiveLang(lang);
 }
