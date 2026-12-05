@@ -1,5 +1,4 @@
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { BreakpointObserver } from '@angular/cdk/layout';
 import { TextFieldModule } from '@angular/cdk/text-field';
 import {
   ChangeDetectionStrategy,
@@ -32,6 +31,7 @@ import { confirmAction } from '../../../../shared/ui/confirm-dialog/confirm-dial
 import { ErrorBanner } from '../../../../shared/ui/error-banner/error-banner';
 import { injectActiveLang } from '../../../../shared/utils/active-lang';
 import { NOW } from '../../../../shared/utils/clock';
+import { injectIsPhone } from '../../../../shared/utils/is-phone';
 import { Assignee, Task, TASK_PRIORITIES, TASK_STATUSES, TaskDraft } from '../../domain/task';
 import {
   createTaskForm,
@@ -139,12 +139,7 @@ export class TaskFormDialog {
   protected readonly failure = signal<string | undefined>(undefined);
 
   /** On a phone the calendar opens as a dialog of its own: a popup would not fit. */
-  protected readonly phone = toSignal(
-    inject(BreakpointObserver)
-      .observe('(max-width: 599.98px)')
-      .pipe(map((state) => state.matches)),
-    { initialValue: false },
-  );
+  protected readonly phone = injectIsPhone();
 
   /** The characters in the description right now, as the digits of the active language. */
   private readonly descriptionLength = toSignal(
