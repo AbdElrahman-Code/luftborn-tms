@@ -44,7 +44,8 @@
   },
   "board": {
     "label": "Task board",
-    "moved": "Moved {{title}} to {{status}}"
+    "moved": "Moved {{title}} to {{status}}",
+    "reordered": "{{title}} is now number {{position}} in {{status}}"
   },
   "filters": {
     "statusGroup": "Filter by status",

@@ -1,0 +1,16 @@
+@use '../../../../shared/styles/tokens' as t;
+@use '../board-layout' as layout;
+
+:host {
+  display: block;
+}
+
+.board {
+  @include layout.board-layout;
+}
+
+.column--off-phone {
+  @include t.phone {
+    display: none;
+  }
+}

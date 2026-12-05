@@ -56,7 +56,8 @@
   },
   "board": {
     "label": "لوحة المهام",
-    "moved": "تم نقل {{title}} إلى {{status}}"
+    "moved": "تم نقل {{title}} إلى {{status}}",
+    "reordered": "أصبحت «{{title}}» رقم {{position}} في {{status}}"
   },
   "filters": {
     "statusGroup": "التصفية حسب الحالة",

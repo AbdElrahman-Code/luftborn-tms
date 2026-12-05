@@ -1,0 +1,29 @@
+@use '../../../shared/styles/tokens' as t;
+
+/// The responsive layout of the board and of its loading skeleton (docs/DESIGN.md section 8.7):
+/// three columns from 960px, a row of columns that scroll sideways and snap on tablets, and one
+/// column below the stack on phones.
+@mixin board-layout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+
+  @include t.tablet {
+    display: flex;
+    gap: 16px;
+    padding-block-end: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+
+    > * {
+      flex: 0 0 85%;
+      scroll-snap-align: start;
+    }
+  }
+
+  @include t.phone {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
