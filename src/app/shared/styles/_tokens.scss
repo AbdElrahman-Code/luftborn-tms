@@ -10,8 +10,9 @@ $fallbacks: (
   'color-primary-hover': #1565c0,
   'color-text': #212121,
   'color-text-muted': #757575,
-  // Muted text on the pink overdue card, darkened to reach 4.5:1 (section 8.1).
-  'color-text-muted-on-danger': #616161,
+  // Muted text on the pink overdue card, darkened to reach 4.5:1 (section 8.1). The shell defines
+  // the same value under this name.
+  'color-text-muted-strong': #616161,
   'color-black': #000000,
   'color-border': #e0e0e0,
   'color-surface': #ffffff,
