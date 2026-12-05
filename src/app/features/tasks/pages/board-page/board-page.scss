@@ -1,0 +1,17 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  @include t.phone {
+    gap: 16px;
+    // Room for the floating "New task" button, so it never covers the last card.
+    padding-block-end: 80px;
+  }
+}
+
+.content {
+  min-inline-size: 0;
+}

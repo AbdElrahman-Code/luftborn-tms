@@ -1,0 +1,50 @@
+<app-task-filter-bar
+  [status]="store.status()"
+  [priority]="store.priority()"
+  [assigneeId]="store.assigneeId()"
+  [users]="store.users()"
+  [hasActiveFilters]="store.hasActiveFilters()"
+  (statusChange)="store.setStatus($event)"
+  (priorityChange)="store.setPriority($event)"
+  (assigneeChange)="store.setAssignee($event)"
+  (clear)="store.clearFilters()"
+  (newTask)="view.create()"
+/>
+
+<div class="content" [attr.aria-busy]="view.showSkeleton() ? 'true' : null">
+  @if (view.loadErrorKey(); as errorKey) {
+    <app-error-banner
+      [message]="'tasks.load.failed' | transloco: { reason: errorKey | transloco }"
+      [retryLabel]="'tasks.load.retry' | transloco"
+      (retry)="store.reload()"
+    />
+  } @else if (view.showSkeleton()) {
+    <app-task-board-skeleton />
+  } @else if (view.noMatches()) {
+    <app-empty-state
+      icon="search_off"
+      [live]="true"
+      [heading]="
+        view.queryText()
+          ? ('tasks.empty.noMatchesQuery' | transloco: { query: view.queryText() })
+          : ('tasks.empty.noMatches' | transloco)
+      "
+      [hint]="'tasks.empty.hint' | transloco"
+    >
+      <button mat-button type="button" (click)="store.clearFilters()">
+        {{ 'tasks.empty.clear' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else if (!store.loading()) {
+    <app-task-board
+      [tasksByStatus]="store.byStatus()"
+      [overdueIds]="store.overdueIds()"
+      [mobileColumn]="mobileColumn()"
+      (placed)="onPlaced($event)"
+      (edit)="view.edit($event)"
+      (move)="view.move($event)"
+      (remove)="view.remove($event)"
+      (add)="view.create({ status: $event })"
+    />
+  }
+</div>
