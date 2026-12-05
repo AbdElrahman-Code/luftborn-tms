@@ -5,7 +5,11 @@
 }
 
 // The surface around the table belongs to the page, so the paginator can share it.
+// `position: relative` makes the scroller the containing block of the absolutely placed bits inside
+// the table (ripples, touch targets, sort arrows). Without it they escape the scroller's clipping
+// and widen the whole page past a phone's width, which also pushes the floating button off screen.
 .scroller {
+  position: relative;
   overflow-x: auto;
 }
 
