@@ -1,0 +1,23 @@
+@use '../../styles/tokens' as t;
+
+:host {
+  display: block;
+  background: t.token('color-border');
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@include t.reduced-motion {
+  :host {
+    animation: none;
+  }
+}

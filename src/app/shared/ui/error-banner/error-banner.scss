@@ -1,0 +1,28 @@
+@use '../../styles/tokens' as t;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 16px 8px;
+  border-radius: t.token('radius-md');
+  border-inline-start: 4px solid t.token('color-danger');
+  background: t.token('color-danger-bg');
+  color: t.token('color-danger-text');
+}
+
+.icon {
+  flex: none;
+}
+
+.message {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+}
+
+.retry {
+  flex: none;
+  --mat-button-text-label-text-color: #{t.token('color-danger-text')};
+}

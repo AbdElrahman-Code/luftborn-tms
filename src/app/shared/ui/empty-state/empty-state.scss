@@ -1,0 +1,38 @@
+@use '../../styles/tokens' as t;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  text-align: center;
+  color: t.token('color-text-muted');
+}
+
+.icon {
+  inline-size: 40px;
+  block-size: 40px;
+  font-size: 40px;
+  margin-block-end: 4px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: t.token('color-text');
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+}
+
+.actions {
+  margin-block-start: 8px;
+
+  &:empty {
+    display: none;
+  }
+}
