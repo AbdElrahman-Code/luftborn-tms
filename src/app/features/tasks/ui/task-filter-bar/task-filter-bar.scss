@@ -175,6 +175,17 @@ mat-select-trigger {
   inset-block-end: 16px;
   inset-inline-end: 16px;
   z-index: 3;
+  transition: transform 200ms ease;
+
+  @include t.reduced-motion {
+    transition: none;
+  }
+}
+
+// A snackbar sits along the bottom edge, right where the button is, and would cover part of it.
+// The button steps up while one is on screen; a browser without :has() just keeps it in place.
+:host-context(body:has(.mat-mdc-snack-bar-container)) .fab {
+  transform: translateY(-72px);
 }
 
 @include t.phone {
