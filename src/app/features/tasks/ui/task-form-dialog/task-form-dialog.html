@@ -1,0 +1,140 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>
+    {{ (data.mode === 'create' ? 'tasks.form.createTitle' : 'tasks.form.editTitle') | transloco }}
+  </h2>
+
+  <mat-dialog-content>
+    <div class="fields">
+      <mat-form-field class="wide" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.form.title' | transloco }}</mat-label>
+        <input matInput formControlName="title" autocomplete="off" />
+        @if (error('title'); as problem) {
+          <mat-error>{{ problem.key | transloco: problem.params }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="wide" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.form.description' | transloco }}</mat-label>
+        <textarea
+          matInput
+          formControlName="description"
+          cdkTextareaAutosize
+          cdkAutosizeMinRows="3"
+          cdkAutosizeMaxRows="8"
+        ></textarea>
+        <mat-hint align="end">
+          {{
+            'tasks.form.descriptionCount'
+              | transloco: { count: descriptionCount(), max: descriptionMax() }
+          }}
+        </mat-hint>
+        @if (error('description'); as problem) {
+          <mat-error>{{ problem.key | transloco: problem.params }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.form.priority' | transloco }}</mat-label>
+        <mat-select formControlName="priority" class="priority">
+          @for (option of priorities; track option) {
+            <mat-option [value]="option">{{ 'tasks.priority.' + option | transloco }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.form.status' | transloco }}</mat-label>
+        <mat-select formControlName="status" class="status">
+          @for (option of statuses; track option) {
+            <mat-option [value]="option">{{ 'tasks.status.' + option | transloco }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.form.dueDate' | transloco }}</mat-label>
+        <input matInput formControlName="dueDate" [matDatepicker]="picker" autocomplete="off" />
+        <mat-datepicker-toggle matIconSuffix [for]="picker" />
+        <mat-datepicker #picker [touchUi]="phone()" />
+        @if (error('dueDate'); as problem) {
+          <mat-error>{{ problem.key | transloco: problem.params }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'tasks.form.assignee' | transloco }}</mat-label>
+        <mat-select formControlName="assigneeId" class="assignee">
+          @for (user of assignees(); track user.id) {
+            <mat-option [value]="user.id">{{ user.name }}</mat-option>
+          }
+        </mat-select>
+        @if (error('assigneeId'); as problem) {
+          <mat-error>{{ problem.key | transloco: problem.params }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="wide tags" [class.tags--invalid]="tagsError() !== undefined">
+        <mat-form-field class="tags-field" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'tasks.form.tags' | transloco }}</mat-label>
+          <mat-chip-grid #chips>
+            @for (tag of form.controls.tags.controls; track tag; let index = $index) {
+              <mat-chip-row (removed)="removeTag(index)">
+                {{ tag.value }}
+                <button
+                  matChipRemove
+                  type="button"
+                  [attr.aria-label]="'tasks.form.removeTag' | transloco: { tag: tag.value }"
+                >
+                  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+            <input
+              class="tags-input"
+              autocomplete="off"
+              [attr.maxlength]="tagMaxLength"
+              [placeholder]="'tasks.form.tagsPlaceholder' | transloco"
+              [matChipInputFor]="chips"
+              [matChipInputSeparatorKeyCodes]="separatorKeys"
+              [matChipInputAddOnBlur]="true"
+              (matChipInputTokenEnd)="addTag($event)"
+            />
+          </mat-chip-grid>
+          <mat-hint>{{ 'tasks.form.tagsHint' | transloco: { max: maxTags } }}</mat-hint>
+        </mat-form-field>
+        @if (tagsError(); as problem) {
+          <p class="tags-error" role="alert">{{ problem.key | transloco: problem.params }}</p>
+        }
+      </div>
+
+      @if (failure(); as reason) {
+        <app-error-banner
+          class="wide failure"
+          [message]="'tasks.form.saveFailed' | transloco: { reason }"
+          [retryLabel]="'tasks.load.retry' | transloco"
+          (retry)="submit()"
+        />
+      }
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" class="cancel" [disabled]="saving()" (click)="cancel()">
+      {{ 'tasks.form.cancel' | transloco }}
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      class="submit"
+      disabledInteractive
+      [disabled]="saving()"
+      [attr.aria-busy]="saving()"
+    >
+      @if (saving()) {
+        {{ 'tasks.form.saving' | transloco }}
+      } @else {
+        {{ (data.mode === 'create' ? 'tasks.form.create' : 'tasks.form.save') | transloco }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
