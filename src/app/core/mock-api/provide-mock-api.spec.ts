@@ -41,4 +41,21 @@ describe('provideMockApi', () => {
     expect(error).toMatchObject({ message: 'network reached' });
     expect(buildXhr).toHaveBeenCalledOnce();
   });
+
+  it('sends a scope translation file on, even when its folder is named like a collection', async () => {
+    // The library skips the first path segment and reads the next as the collection, so without
+    // the override `i18n/tasks/en.json` is taken for the `tasks` collection and answered with 404.
+    const error = await firstValueFrom(http.get('i18n/tasks/en.json')).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ message: 'network reached' });
+    expect(buildXhr).toHaveBeenCalledOnce();
+  });
+
+  it('still serves api/tasks and api/tasks/:id from memory', async () => {
+    const tasks = await firstValueFrom(http.get<Task[]>('api/tasks'));
+    const task = await firstValueFrom(http.get<Task>(`api/tasks/${tasks[0].id}`));
+
+    expect(task.id).toBe(tasks[0].id);
+    expect(buildXhr).not.toHaveBeenCalled();
+  });
 });

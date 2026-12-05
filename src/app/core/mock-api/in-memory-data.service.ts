@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import {
   InMemoryBackendConfigArgs,
   InMemoryDbService,
+  ParsedRequestUrl,
   RequestInfo,
+  RequestInfoUtilities,
   ResponseOptions,
   STATUS,
   isSuccess,
@@ -95,6 +97,20 @@ export class InMemoryDataService implements InMemoryDbService {
     if (this.db) {
       this.db.tasks.splice(0, this.db.tasks.length, ...createSeedTasks());
     }
+  }
+
+  /**
+   * Keeps the mock to `api/*`. The library's own parser skips the first path segment, whatever it
+   * is, and reads the next one as the collection, so `i18n/tasks/en.json` would be taken for the
+   * `tasks` collection and answered with a 404 instead of reaching the network. Any URL outside
+   * `api/` gets an empty collection name, which `passThruUnknownUrl` forwards to the real server.
+   *
+   * @returns `undefined` for `api/*`, which tells the library to parse the URL itself.
+   */
+  parseRequestUrl(url: string, utils: RequestInfoUtilities): ParsedRequestUrl | undefined {
+    return url.startsWith(MOCK_API_CONFIG.apiBase ?? 'api/')
+      ? undefined
+      : { ...utils.parseRequestUrl(url), collectionName: '' };
   }
 
   /** `task-018`-style ids: one past the highest existing number. The library only does numbers. */
