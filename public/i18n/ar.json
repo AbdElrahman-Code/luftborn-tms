@@ -1,16 +1,39 @@
 {
   "app": {
-    "title": "لوحة إدارة المهام"
+    "title": "لوحة إدارة المهام",
+    "skipToContent": "انتقل إلى المحتوى الرئيسي"
   },
   "common": {
     "cancel": "إلغاء"
   },
   "nav": {
+    "label": "الرئيسية",
     "dashboard": "لوحة التحكم",
     "tasks": "المهام",
+    "calendar": "التقويم",
     "analytics": "التحليلات",
     "team": "الفريق",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "newTask": "مهمة جديدة",
+    "comingSoon": "قريبًا"
+  },
+  "header": {
+    "logo": "مدير المهام",
+    "menu": "القائمة",
+    "search": {
+      "label": "البحث في المهام",
+      "placeholder": "ابحث في المهام...",
+      "open": "فتح البحث",
+      "close": "إغلاق البحث"
+    },
+    "activity": "النشاط الأخير",
+    "accountMenu": "قائمة الحساب ({{ initials }})",
+    "language": "اللغة"
+  },
+  "activity": {
+    "title": "النشاط الأخير",
+    "close": "إغلاق النشاط الأخير",
+    "empty": "لا يوجد نشاط حديث بعد."
   },
   "settings": {
     "language": {

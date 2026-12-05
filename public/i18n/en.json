@@ -1,16 +1,39 @@
 {
   "app": {
-    "title": "Task Management Dashboard"
+    "title": "Task Management Dashboard",
+    "skipToContent": "Skip to main content"
   },
   "common": {
     "cancel": "Cancel"
   },
   "nav": {
+    "label": "Main",
     "dashboard": "Dashboard",
     "tasks": "Tasks",
+    "calendar": "Calendar",
     "analytics": "Analytics",
     "team": "Team",
-    "settings": "Settings"
+    "settings": "Settings",
+    "newTask": "New Task",
+    "comingSoon": "Coming soon"
+  },
+  "header": {
+    "logo": "Task Manager",
+    "menu": "Menu",
+    "search": {
+      "label": "Search tasks",
+      "placeholder": "Search tasks...",
+      "open": "Open search",
+      "close": "Close search"
+    },
+    "activity": "Recent activity",
+    "accountMenu": "Account menu ({{ initials }})",
+    "language": "Language"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "close": "Close recent activity",
+    "empty": "No recent activity yet."
   },
   "settings": {
     "language": {
