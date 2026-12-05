@@ -1,0 +1,82 @@
+name: Deploy to GitHub Pages
+
+# A reusable workflow, called by ci.yml from a job that needs `quality` and `build`. Chaining it
+# into the same run (instead of reacting to a finished CI run with `workflow_run`) means a
+# deployment can only ever follow a green CI run of the very same commit on main, with no window
+# in which a newer push gets built under an older run's approval.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # `npm ci` runs the `prepare` script, which installs Husky's git hooks. Not wanted in CI.
+  HUSKY: '0'
+  # A project site lives at https://<owner>.github.io/<repository>/, so the app is served from a
+  # sub-path. Change this if the repository is renamed or a custom domain (served from /) is added.
+  BASE_HREF: /luftborn-tms/
+
+jobs:
+  build:
+    name: Build for GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for the repository sub-path
+        run: npx ng build --base-href "$BASE_HREF"
+
+      - name: Check the base href
+        run: |
+          expected="<base href=\"$BASE_HREF\">"
+          grep -qF "$expected" dist/luftborn-tms/browser/index.html \
+            || { echo "::error::index.html does not contain $expected"; exit 1; }
+
+      - name: Add the SPA fallback and disable Jekyll
+        working-directory: dist/luftborn-tms/browser
+        run: |
+          # GitHub Pages answers an unknown path with 404.html. Serving the app shell from there
+          # lets the router handle a deep link such as /luftborn-tms/tasks on a hard reload.
+          cp index.html 404.html
+          touch .nojekyll
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/luftborn-tms/browser
+          # Dotfiles are left out by default, which would drop .nojekyll.
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    # One deployment at a time, and one that is already running is never cancelled halfway.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
