@@ -1,0 +1,169 @@
+{
+  "status": {
+    "todo": "قيد الانتظار",
+    "in_progress": "قيد التنفيذ",
+    "done": "مكتملة"
+  },
+  "priority": {
+    "high": "عالية",
+    "medium": "متوسطة",
+    "low": "منخفضة"
+  },
+  "card": {
+    "dragHandle": "اسحب لنقل هذه المهمة",
+    "actions": "إجراءات المهمة: {{title}}",
+    "edit": "تعديل",
+    "moveTo": "نقل إلى",
+    "delete": "حذف",
+    "assignee": "المسؤول"
+  },
+  "due": {
+    "today": "تستحق اليوم",
+    "tomorrow": "تستحق غدًا",
+    "inOneWeek": "تستحق بعد أسبوع",
+    "inDays": {
+      "zero": "تستحق بعد {{count}} يوم",
+      "one": "تستحق بعد يوم",
+      "two": "تستحق بعد يومين",
+      "few": "تستحق بعد {{count}} أيام",
+      "many": "تستحق بعد {{count}} يومًا",
+      "other": "تستحق بعد {{count}} يوم"
+    },
+    "on": "تاريخ الاستحقاق {{date}}",
+    "overdue": {
+      "zero": "متأخرة بمقدار {{count}} يوم",
+      "one": "متأخرة بمقدار يوم",
+      "two": "متأخرة بمقدار يومين",
+      "few": "متأخرة بمقدار {{count}} أيام",
+      "many": "متأخرة بمقدار {{count}} يومًا",
+      "other": "متأخرة بمقدار {{count}} يوم"
+    },
+    "completed": "مكتملة",
+    "completedToday": "اكتملت اليوم",
+    "completedYesterday": "اكتملت أمس",
+    "completedDaysAgo": {
+      "zero": "اكتملت منذ {{count}} يوم",
+      "one": "اكتملت منذ يوم",
+      "two": "اكتملت منذ يومين",
+      "few": "اكتملت منذ {{count}} أيام",
+      "many": "اكتملت منذ {{count}} يومًا",
+      "other": "اكتملت منذ {{count}} يوم"
+    }
+  },
+  "column": {
+    "empty": "لا توجد مهام",
+    "add": "+ إضافة مهمة"
+  },
+  "board": {
+    "label": "لوحة المهام",
+    "moved": "تم نقل {{title}} إلى {{status}}"
+  },
+  "filters": {
+    "statusGroup": "التصفية حسب الحالة",
+    "all": "الكل",
+    "priority": "الأولوية",
+    "assignee": "المسؤول",
+    "allPriorities": "كل الأولويات",
+    "allAssignees": "كل المسؤولين",
+    "clear": "مسح عوامل التصفية",
+    "newTask": "+ مهمة جديدة",
+    "newTaskShort": "مهمة جديدة",
+    "open": "عوامل التصفية",
+    "openActive": "عوامل التصفية ({{count}} مفعّلة)",
+    "sheetTitle": "عوامل التصفية",
+    "apply": "تطبيق",
+    "reset": "إعادة تعيين"
+  },
+  "empty": {
+    "noMatchesQuery": "لا توجد مهام تطابق «{{query}}»",
+    "noMatches": "لا توجد مهام تطابق عوامل التصفية",
+    "hint": "جرّب بحثًا مختلفًا أو امسح عوامل التصفية.",
+    "clear": "مسح عوامل التصفية"
+  },
+  "form": {
+    "createTitle": "مهمة جديدة",
+    "editTitle": "تعديل المهمة",
+    "title": "العنوان",
+    "description": "الوصف",
+    "descriptionCount": "{{count}} / {{max}}",
+    "priority": "الأولوية",
+    "status": "الحالة",
+    "dueDate": "تاريخ الاستحقاق",
+    "assignee": "المسؤول",
+    "tags": "الوسوم",
+    "tagsPlaceholder": "أضف وسمًا ثم اضغط Enter",
+    "tagsHint": "حتى {{max}} وسوم",
+    "removeTag": "إزالة {{tag}}",
+    "create": "إنشاء المهمة",
+    "save": "حفظ التغييرات",
+    "saving": "جارٍ الحفظ…",
+    "cancel": "إلغاء",
+    "saveFailed": "تعذّر حفظ المهمة. {{reason}}",
+    "errors": {
+      "required": "هذا الحقل مطلوب",
+      "notBlank": "لا يمكن أن يتكوّن من مسافات فقط",
+      "minLength": "استخدم {{min}} أحرف على الأقل",
+      "maxLength": "استخدم {{max}} حرفًا على الأكثر",
+      "notInPast": "اختر تاريخ اليوم أو تاريخًا لاحقًا",
+      "matDatepickerParse": "أدخل تاريخًا صالحًا",
+      "maxItems": "أضف {{max}} وسوم على الأكثر",
+      "uniqueTags": "يمكن استخدام كل وسم مرة واحدة فقط"
+    },
+    "discard": {
+      "title": "تجاهل التغييرات؟",
+      "message": "لم يتم حفظ تعديلاتك.",
+      "confirm": "تجاهل",
+      "cancel": "متابعة التعديل"
+    }
+  },
+  "delete": {
+    "title": "حذف هذه المهمة؟",
+    "message": "سيتم حذف «{{title}}» نهائيًا، ولا يمكن التراجع عن ذلك.",
+    "confirm": "حذف",
+    "cancel": "إلغاء"
+  },
+  "snackbar": {
+    "dismiss": "إغلاق",
+    "created": "تم إنشاء «{{title}}»",
+    "updated": "تم حفظ «{{title}}»",
+    "deleted": "تم حذف «{{title}}»",
+    "moved": "تم نقل «{{title}}» إلى {{status}}",
+    "moveFailed": "تعذّر نقل «{{title}}». {{reason}}",
+    "deleteFailed": "تعذّر حذف «{{title}}». {{reason}}"
+  },
+  "errors": {
+    "network": "تعذّر الوصول إلى الخادم. تحقق من اتصالك بالإنترنت.",
+    "bad_request": "رفض الخادم الطلب.",
+    "unauthorized": "لم تسجّل الدخول.",
+    "forbidden": "ليست لديك صلاحية للقيام بذلك.",
+    "not_found": "لم تعد هذه المهمة موجودة.",
+    "conflict": "تم تغيير المهمة من مكان آخر.",
+    "server": "واجه الخادم مشكلة. حاول مرة أخرى بعد قليل.",
+    "unknown": "حدث خطأ ما."
+  },
+  "load": {
+    "failed": "تعذّر تحميل مهامك. {{reason}}",
+    "retry": "حاول مرة أخرى"
+  },
+  "list": {
+    "title": "كل المهام",
+    "tableLabel": "المهام",
+    "columns": {
+      "title": "العنوان",
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "assignee": "المسؤول",
+      "due": "تاريخ الاستحقاق",
+      "actions": "الإجراءات"
+    },
+    "paginator": {
+      "itemsPerPage": "المهام في الصفحة",
+      "nextPage": "الصفحة التالية",
+      "previousPage": "الصفحة السابقة",
+      "firstPage": "الصفحة الأولى",
+      "lastPage": "الصفحة الأخيرة",
+      "range": "{{start}}–{{end}} من {{total}}",
+      "rangeEmpty": "0 من {{total}}"
+    }
+  }
+}
