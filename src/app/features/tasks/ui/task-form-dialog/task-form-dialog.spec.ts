@@ -4,17 +4,20 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
-import { MatChipGridHarness } from '@angular/material/chips/testing';
-import { MatDatepickerInputHarness } from '@angular/material/datepicker/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
-import { MatFormFieldHarness } from '@angular/material/form-field/testing';
-import { MatInputHarness } from '@angular/material/input/testing';
-import { MatSelectHarness } from '@angular/material/select/testing';
 import { firstValueFrom } from 'rxjs';
 
 import { provideNoMaterialAnimations } from '../../../../../testing/material-animations';
 import { JOHN, makeTask, SARAH, USERS } from '../../../../../testing/task-fixtures';
+import {
+  dateField,
+  fillTaskForm,
+  formField,
+  selectField,
+  tagsField,
+  textField,
+} from '../../../../../testing/task-form-harness';
 import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
 import { NOW } from '../../../../shared/utils/clock';
 import { Assignee, Task, TaskDraft } from '../../domain/task';
@@ -61,28 +64,11 @@ describe('TaskFormDialog', () => {
     return overlay.getHarness(MatDialogHarness);
   }
 
-  const field = (dialog: MatDialogHarness, label: string): Promise<MatFormFieldHarness> =>
-    dialog.getHarness(MatFormFieldHarness.with({ floatingLabelText: new RegExp(`^${label}`) }));
-
-  async function text(dialog: MatDialogHarness, label: string): Promise<MatInputHarness> {
-    return (await field(dialog, label)).getControl(MatInputHarness) as Promise<MatInputHarness>;
-  }
-
-  async function select(dialog: MatDialogHarness, label: string): Promise<MatSelectHarness> {
-    return (await field(dialog, label)).getControl(MatSelectHarness) as Promise<MatSelectHarness>;
-  }
-
-  async function date(dialog: MatDialogHarness, label: string): Promise<MatDatepickerInputHarness> {
-    return (await field(dialog, label)).getControl(
-      MatDatepickerInputHarness,
-    ) as Promise<MatDatepickerInputHarness>;
-  }
-
-  async function tags(dialog: MatDialogHarness): Promise<MatChipGridHarness> {
-    return (await field(dialog, 'Tags')).getControl(
-      MatChipGridHarness,
-    ) as Promise<MatChipGridHarness>;
-  }
+  const field = formField;
+  const text = textField;
+  const select = selectField;
+  const date = dateField;
+  const tags = tagsField;
 
   const button = (dialog: MatDialogHarness, name: string): Promise<MatButtonHarness> =>
     dialog.getHarness(MatButtonHarness.with({ text: name }));
@@ -91,11 +77,8 @@ describe('TaskFormDialog', () => {
     (await field(dialog, label)).getTextErrors();
 
   /** Fills every required field with valid values. */
-  async function fillValid(dialog: MatDialogHarness): Promise<void> {
-    await (await text(dialog, 'Title')).setValue('Write report');
-    await (await date(dialog, 'Due date')).setValue('12/10/2026');
-    await (await select(dialog, 'Assignee')).clickOptions({ text: 'Sarah Smith' });
-  }
+  const fillValid = (dialog: MatDialogHarness): Promise<void> =>
+    fillTaskForm(dialog, { title: 'Write report', dueDate: '12/10/2026', assignee: 'Sarah Smith' });
 
   describe('creating a task', () => {
     it('is titled "New task" and offers "Create task"', async () => {
