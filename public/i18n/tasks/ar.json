@@ -149,6 +149,7 @@
   "list": {
     "title": "كل المهام",
     "tableLabel": "المهام",
+    "overdue": "متأخرة",
     "columns": {
       "title": "العنوان",
       "status": "الحالة",

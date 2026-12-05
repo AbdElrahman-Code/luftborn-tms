@@ -1,0 +1,104 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.scroller {
+  overflow-x: auto;
+  border-radius: t.token('radius-md');
+  background: t.token('color-surface');
+  box-shadow: t.token('shadow-panel');
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 760px;
+  background: transparent;
+}
+
+// Every row starts with a stripe, transparent unless the task is overdue, so the text lines up.
+td:first-child,
+th:first-child {
+  border-inline-start: 4px solid transparent;
+}
+
+.row--overdue {
+  background: t.token('color-danger-bg');
+
+  td:first-child {
+    border-inline-start-color: t.token('color-danger');
+  }
+}
+
+.cell-title {
+  max-inline-size: 320px;
+}
+
+.cell-actions {
+  inline-size: 56px;
+  text-align: end;
+}
+
+.title-button {
+  min-block-size: 24px;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: t.token('radius-sm');
+  background: none;
+  color: t.token('color-text');
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    @include t.focus-ring;
+  }
+}
+
+.status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: t.token('radius-sm');
+  background: t.token('color-hover-overlay');
+  color: t.token('color-text');
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.due {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+
+  mat-icon {
+    inline-size: 16px;
+    block-size: 16px;
+    font-size: 16px;
+  }
+}
+
+.due--overdue {
+  color: t.token('color-danger-text');
+  font-weight: 600;
+}
+
+.visually-hidden {
+  @include t.visually-hidden;
+}

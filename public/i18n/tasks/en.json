@@ -137,6 +137,7 @@
   "list": {
     "title": "All tasks",
     "tableLabel": "Tasks",
+    "overdue": "Overdue",
     "columns": {
       "title": "Title",
       "status": "Status",

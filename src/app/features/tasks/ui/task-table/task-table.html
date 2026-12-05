@@ -1,0 +1,95 @@
+<div class="scroller">
+  <table
+    mat-table
+    matSort
+    class="table"
+    [dataSource]="tasks()"
+    [trackBy]="trackById"
+    [matSortActive]="sort()?.field ?? ''"
+    [matSortDirection]="sort()?.direction ?? ''"
+    [attr.aria-label]="'tasks.list.tableLabel' | transloco"
+    (matSortChange)="onSort($event)"
+  >
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'tasks.list.columns.title' | transloco }}
+      </th>
+      <td mat-cell *matCellDef="let task" class="cell-title">
+        <button type="button" class="title-button" (click)="edit.emit(task)">
+          {{ task.title }}
+        </button>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'tasks.list.columns.status' | transloco }}
+      </th>
+      <td mat-cell *matCellDef="let task">
+        <span class="status" [attr.data-status]="task.status">
+          {{ 'tasks.status.' + task.status | transloco }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="priority">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'tasks.list.columns.priority' | transloco }}
+      </th>
+      <td mat-cell *matCellDef="let task">
+        <app-priority-badge [priority]="task.priority" />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="assignee">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'tasks.list.columns.assignee' | transloco }}
+      </th>
+      <td mat-cell *matCellDef="let task">
+        <span class="assignee">
+          <app-avatar [initials]="task.assignee.avatar" />
+          {{ task.assignee.name }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="dueDate">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'tasks.list.columns.due' | transloco }}
+      </th>
+      <td mat-cell *matCellDef="let task">
+        @let overdue = overdueIds().has(task.id);
+        <span class="due" [class.due--overdue]="overdue">
+          @if (overdue) {
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">warning</mat-icon>
+          }
+          <time [attr.datetime]="task.dueDate">{{ dueText(task) }}</time>
+          @if (overdue) {
+            <span class="visually-hidden">{{ 'tasks.list.overdue' | transloco }}</span>
+          }
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="cell-actions">
+        <span class="visually-hidden">{{ 'tasks.list.columns.actions' | transloco }}</span>
+      </th>
+      <td mat-cell *matCellDef="let task" class="cell-actions">
+        <app-task-actions-menu
+          [task]="task"
+          (edit)="edit.emit(task)"
+          (move)="move.emit({ task, status: $event })"
+          (remove)="remove.emit(task)"
+        />
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let task; columns: columns"
+      [class.row--overdue]="overdueIds().has(task.id)"
+    ></tr>
+  </table>
+</div>
