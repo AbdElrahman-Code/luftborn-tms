@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-24);
+  max-inline-size: 720px;
+}
+
+// A white panel on the page, like the filter bar and the columns of the board.
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tms-space-16);
+  padding: var(--tms-space-24);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
+}
+
+h2 {
+  font-size: var(--tms-font-size-18);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-line-height-tight);
+}
+
+// Muted text is only for white backgrounds (8.1), and this panel is white.
+p {
+  color: var(--tms-color-text-muted);
+}
+
+mat-form-field {
+  inline-size: min(100%, 320px);
+}

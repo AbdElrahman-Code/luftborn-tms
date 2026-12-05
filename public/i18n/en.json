@@ -2,9 +2,31 @@
   "app": {
     "title": "Task Management Dashboard"
   },
+  "common": {
+    "cancel": "Cancel"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "tasks": "Tasks",
-    "users": "Users"
+    "analytics": "Analytics",
+    "team": "Team",
+    "settings": "Settings"
+  },
+  "settings": {
+    "language": {
+      "title": "Language",
+      "description": "Choose the language of the interface. Your choice is saved in this browser.",
+      "label": "Interface language",
+      "failed": "The language could not be changed. Check your connection and try again."
+    },
+    "demoData": {
+      "title": "Demo data",
+      "description": "Brings back the sample tasks and discards every change made in this browser.",
+      "reset": "Reset demo data",
+      "confirmTitle": "Reset demo data?",
+      "confirmMessage": "Every task you created or changed will be lost and the sample tasks will come back. This cannot be undone.",
+      "confirm": "Reset",
+      "done": "Demo data was reset."
+    }
   }
 }

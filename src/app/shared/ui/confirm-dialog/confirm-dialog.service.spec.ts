@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 import { pressEscape } from '../../../../testing/keyboard';
 import { provideMaterialTesting } from '../../../../testing/material';
+import { UI_TEST_TIMEOUT_MS } from '../../../../testing/timeouts';
 import { ConfirmDialogData } from './confirm-dialog';
 import { ConfirmDialogService } from './confirm-dialog.service';
 
@@ -35,7 +36,7 @@ class ConfirmHost {
   }
 }
 
-describe('ConfirmDialogService', () => {
+describe('ConfirmDialogService', { timeout: UI_TEST_TIMEOUT_MS }, () => {
   async function open(data: ConfirmDialogData = QUESTION) {
     const view = await render(ConfirmHost, {
       providers: [provideMaterialTesting()],

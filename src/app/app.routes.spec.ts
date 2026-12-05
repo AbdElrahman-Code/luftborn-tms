@@ -21,7 +21,9 @@ describe('routes', () => {
   it.each([
     ['/dashboard', en.nav.dashboard],
     ['/tasks', en.nav.tasks],
-    ['/users', en.nav.users],
+    ['/analytics', en.nav.analytics],
+    ['/team', en.nav.team],
+    ['/settings', en.nav.settings],
   ])('%s renders its page', async (url, heading) => {
     await harness.navigateByUrl(url);
 
@@ -33,6 +35,7 @@ describe('routes', () => {
     ['the empty path', '/'],
     ['an unknown URL', '/no/such/page'],
     ['an unknown nested URL under a feature', '/tasks/task-001/edit'],
+    ['the old URL of the team page', '/users'],
   ])('sends %s to the dashboard', async (_label, url) => {
     await harness.navigateByUrl(url);
 
@@ -42,10 +45,10 @@ describe('routes', () => {
 
   it('loads every feature lazily, so none of them lands in the initial bundle', () => {
     const features = routes.filter((route) =>
-      ['dashboard', 'tasks', 'users'].includes(route.path ?? ''),
+      ['dashboard', 'tasks', 'analytics', 'team', 'settings'].includes(route.path ?? ''),
     );
 
-    expect(features).toHaveLength(3);
+    expect(features).toHaveLength(5);
     for (const route of features) {
       expect(route.component).toBeUndefined();
       expect(route.loadComponent).toBeTypeOf('function');

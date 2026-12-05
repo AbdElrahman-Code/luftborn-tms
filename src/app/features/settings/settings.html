@@ -1,0 +1,23 @@
+<h1>{{ 'nav.settings' | transloco }}</h1>
+
+<section class="panel" aria-labelledby="settings-language-title">
+  <h2 id="settings-language-title">{{ 'settings.language.title' | transloco }}</h2>
+  <p>{{ 'settings.language.description' | transloco }}</p>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'settings.language.label' | transloco }}</mat-label>
+    <mat-select [value]="language.current()" (selectionChange)="changeLanguage($event.value)">
+      @for (item of language.languages; track item.code) {
+        <mat-option [value]="item.code" [attr.lang]="item.code">{{ item.nativeName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>
+
+<section class="panel" aria-labelledby="settings-demo-data-title">
+  <h2 id="settings-demo-data-title">{{ 'settings.demoData.title' | transloco }}</h2>
+  <p>{{ 'settings.demoData.description' | transloco }}</p>
+  <button type="button" class="tms-btn tms-btn--outline" (click)="resetDemoData()">
+    <mat-icon aria-hidden="true">restart_alt</mat-icon>
+    {{ 'settings.demoData.reset' | transloco }}
+  </button>
+</section>

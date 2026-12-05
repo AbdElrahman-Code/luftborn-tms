@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-/** Placeholder so the lazy route resolves; the user overview replaces it. */
+/** Placeholder so the lazy route resolves; the charts replace it. */
 @Component({
-  selector: 'app-users',
+  selector: 'app-analytics',
   imports: [TranslocoPipe],
-  template: `<h1>{{ 'nav.users' | transloco }}</h1>`,
+  template: `<h1>{{ 'nav.analytics' | transloco }}</h1>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Users {}
+export class Analytics {}

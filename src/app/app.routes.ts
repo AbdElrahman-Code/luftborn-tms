@@ -15,8 +15,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/tasks/tasks').then((m) => m.Tasks),
   },
   {
-    path: 'users',
-    loadComponent: () => import('./features/users/users').then((m) => m.Users),
+    path: 'analytics',
+    loadComponent: () => import('./features/analytics/analytics').then((m) => m.Analytics),
+  },
+  {
+    path: 'team',
+    loadComponent: () => import('./features/team/team').then((m) => m.Team),
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('./features/settings/settings').then((m) => m.Settings),
   },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: '**', redirectTo: 'dashboard' },

@@ -1,0 +1,57 @@
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelect, MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
+import { isLanguageCode, LanguageService } from '../../core/i18n/language.service';
+import { DemoDataService } from '../../core/mock-api/demo-data.service';
+import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
+
+/** Language of the interface, and the way back to the sample data of the demo. */
+@Component({
+  selector: 'app-settings',
+  imports: [MatFormFieldModule, MatIconModule, MatSelectModule, TranslocoPipe],
+  templateUrl: './settings.html',
+  styleUrl: './settings.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Settings {
+  protected readonly language = inject(LanguageService);
+  private readonly demoData = inject(DemoDataService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly transloco = inject(TranslocoService);
+  private readonly languageSelect = viewChild.required(MatSelect);
+
+  /** `code` is `any` in the template: Material does not type the value of an option. */
+  protected async changeLanguage(code: unknown): Promise<void> {
+    if (!isLanguageCode(code)) {
+      return;
+    }
+    try {
+      await this.language.use(code);
+    } catch (error) {
+      console.warn('[settings] could not switch the language', error);
+      // The select already shows the new choice. Make it show the language that is still active.
+      this.languageSelect().value = this.language.current();
+      this.snackBar.open(this.transloco.translate('settings.language.failed'));
+    }
+  }
+
+  protected async resetDemoData(): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: this.transloco.translate('settings.demoData.confirmTitle'),
+      message: this.transloco.translate('settings.demoData.confirmMessage'),
+      confirmLabel: this.transloco.translate('settings.demoData.confirm'),
+      cancelLabel: this.transloco.translate('common.cancel'),
+      tone: 'danger',
+    });
+    if (!confirmed) {
+      return;
+    }
+    this.demoData.reset();
+    this.snackBar.open(this.transloco.translate('settings.demoData.done'));
+  }
+}
