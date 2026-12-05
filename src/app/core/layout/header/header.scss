@@ -84,16 +84,22 @@
 .search {
   position: relative;
 
-  mat-icon {
+  // A wrapper places the icon. Material Symbols force `direction: ltr` on the icon itself, so a
+  // logical offset on it would stay on the left in right-to-left.
+  .search-icon {
     position: absolute;
     inset-block: 0;
     inset-inline-start: var(--tms-space-8);
-    margin-block: auto;
+    display: grid;
+    place-items: center;
+    color: var(--tms-color-text-muted);
+    pointer-events: none;
+  }
+
+  mat-icon {
     inline-size: 20px;
     block-size: 20px;
     font-size: 20px;
-    color: var(--tms-color-text-muted);
-    pointer-events: none;
   }
 
   input {
