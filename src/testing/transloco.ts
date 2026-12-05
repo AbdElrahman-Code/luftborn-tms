@@ -4,6 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 
 import ar from '../../public/i18n/ar.json';
 import en from '../../public/i18n/en.json';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../app/core/i18n/language.service';
 
 const TRANSLATIONS: Record<string, Translation> = { en, ar };
 
@@ -20,7 +21,13 @@ class InMemoryLoader implements TranslocoLoader {
 /** Transloco set up like `app.config.ts`, except that the translations come from memory. */
 export function provideTestTransloco(): EnvironmentProviders[] {
   return provideTransloco({
-    config: { availableLangs: ['en', 'ar'], defaultLang: 'en', prodMode: true },
+    config: {
+      availableLangs: LANGUAGES.map((language) => language.code),
+      defaultLang: DEFAULT_LANGUAGE,
+      // Like the app: a label has to follow the language when it is switched at run time.
+      reRenderOnLangChange: true,
+      prodMode: true,
+    },
     loader: InMemoryLoader,
   });
 }

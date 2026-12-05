@@ -7,6 +7,8 @@ import { routes } from './app.routes';
 import { cacheInterceptor } from './core/http/cache.interceptor';
 import { errorInterceptor } from './core/http/error.interceptor';
 import { retryInterceptor } from './core/http/retry.interceptor';
+import { DEFAULT_LANGUAGE, LANGUAGES } from './core/i18n/language.service';
+import { provideLanguage } from './core/i18n/provide-language';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
 import { provideMockApi } from './core/mock-api/provide-mock-api';
 import { provideMaterialDefaults } from './core/theme/provide-material-defaults';
@@ -27,14 +29,15 @@ export const appConfig: ApplicationConfig = {
     provideMaterialDefaults(),
     provideTransloco({
       config: {
-        availableLangs: ['en', 'ar'],
-        defaultLang: 'en',
+        availableLangs: LANGUAGES.map((language) => language.code),
+        defaultLang: DEFAULT_LANGUAGE,
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
       },
       loader: TranslocoHttpLoader,
     }),
-    // TODO(i18n): keep <html lang> and <html dir> in sync with the active language
-    // (en -> ltr, ar -> rtl) by subscribing to TranslocoService.langChanges$.
+    // After Transloco and the HTTP providers: it loads the saved language's file through them and
+    // keeps <html lang dir> and Material's Directionality in step with the active language.
+    provideLanguage(),
   ],
 };
