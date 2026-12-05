@@ -1,0 +1,21 @@
+<div class="table">
+  <div class="row row--head">
+    <app-skeleton width="48px" height="14px" />
+    <app-skeleton width="56px" height="14px" />
+    <app-skeleton width="64px" height="14px" />
+    <app-skeleton width="72px" height="14px" />
+    <app-skeleton width="80px" height="14px" />
+  </div>
+  @for (row of rows; track row) {
+    <div class="row">
+      <app-skeleton width="70%" height="16px" />
+      <app-skeleton width="72px" height="22px" radius="12px" />
+      <app-skeleton width="64px" height="22px" radius="12px" />
+      <span class="assignee">
+        <app-skeleton width="28px" height="28px" radius="50%" />
+        <app-skeleton width="80px" height="14px" />
+      </span>
+      <app-skeleton width="88px" height="14px" />
+    </div>
+  }
+</div>

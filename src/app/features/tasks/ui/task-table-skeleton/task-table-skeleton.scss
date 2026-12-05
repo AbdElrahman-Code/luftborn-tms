@@ -1,0 +1,34 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: block;
+  overflow-x: auto;
+  border-radius: t.token('radius-md');
+  background: t.token('color-surface');
+  box-shadow: t.token('shadow-panel');
+}
+
+// The columns of the table it stands in for, so nothing jumps when the rows arrive.
+.table {
+  min-inline-size: 760px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) 120px 110px minmax(0, 2fr) 130px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  min-block-size: 52px;
+  border-block-end: 1px solid t.token('color-border');
+}
+
+.row--head {
+  min-block-size: 56px;
+}
+
+.assignee {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

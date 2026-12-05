@@ -1,0 +1,162 @@
+{
+  "status": {
+    "todo": "To Do",
+    "in_progress": "In Progress",
+    "done": "Done"
+  },
+  "priority": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "card": {
+    "dragHandle": "Drag to move this task",
+    "actions": "Actions for {{title}}",
+    "edit": "Edit",
+    "moveTo": "Move to",
+    "delete": "Delete",
+    "assignee": "Assignee"
+  },
+  "due": {
+    "today": "Due today",
+    "tomorrow": "Due tomorrow",
+    "inOneWeek": "Due in 1 week",
+    "inDays": {
+      "one": "Due in {{count}} day",
+      "other": "Due in {{count}} days"
+    },
+    "on": "Due {{date}}",
+    "overdue": {
+      "one": "Overdue by {{count}} day",
+      "other": "Overdue by {{count}} days"
+    },
+    "completed": "Completed",
+    "completedToday": "Completed today",
+    "completedYesterday": "Completed yesterday",
+    "completedDaysAgo": {
+      "one": "Completed {{count}} day ago",
+      "other": "Completed {{count}} days ago"
+    }
+  },
+  "column": {
+    "empty": "No tasks",
+    "add": "+ Add task"
+  },
+  "board": {
+    "label": "Task board",
+    "moved": "Moved {{title}} to {{status}}",
+    "reordered": "{{title}} is now number {{position}} in {{status}}"
+  },
+  "filters": {
+    "statusGroup": "Filter by status",
+    "all": "All",
+    "priority": "Priority",
+    "assignee": "Assignee",
+    "allPriorities": "All priorities",
+    "allAssignees": "All assignees",
+    "clear": "Clear filters",
+    "newTask": "+ New Task",
+    "newTaskShort": "New task",
+    "open": "Filters",
+    "openActive": "Filters ({{count}} active)",
+    "sheetTitle": "Filters",
+    "apply": "Apply",
+    "reset": "Reset"
+  },
+  "empty": {
+    "noMatchesQuery": "No tasks match “{{query}}”",
+    "noMatches": "No tasks match your filters",
+    "hint": "Try a different search or clear the filters.",
+    "clear": "Clear filters"
+  },
+  "form": {
+    "createTitle": "New task",
+    "editTitle": "Edit task",
+    "title": "Title",
+    "description": "Description",
+    "descriptionCount": "{{count}} / {{max}}",
+    "priority": "Priority",
+    "status": "Status",
+    "dueDate": "Due date",
+    "assignee": "Assignee",
+    "tags": "Tags",
+    "tagsPlaceholder": "Add a tag and press Enter",
+    "tagsHint": "Up to {{max}} tags",
+    "removeTag": "Remove {{tag}}",
+    "create": "Create task",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "saveFailed": "The task could not be saved. {{reason}}",
+    "errors": {
+      "required": "This field is required",
+      "notBlank": "It cannot be only spaces",
+      "minLength": "Use at least {{min}} characters",
+      "maxLength": "Use at most {{max}} characters",
+      "notInPast": "Pick today or a later date",
+      "matDatepickerParse": "Enter a valid date",
+      "maxItems": "Add at most {{max}} tags",
+      "uniqueTags": "Each tag can be used only once"
+    },
+    "discard": {
+      "title": "Discard your changes?",
+      "message": "Your edits have not been saved.",
+      "confirm": "Discard",
+      "cancel": "Keep editing"
+    }
+  },
+  "delete": {
+    "title": "Delete this task?",
+    "message": "“{{title}}” will be deleted for good. This cannot be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "snackbar": {
+    "dismiss": "Dismiss",
+    "created": "Created “{{title}}”",
+    "updated": "Saved “{{title}}”",
+    "deleted": "Deleted “{{title}}”",
+    "moved": "Moved “{{title}}” to {{status}}",
+    "moveFailed": "Could not move “{{title}}”. {{reason}}",
+    "deleteFailed": "Could not delete “{{title}}”. {{reason}}"
+  },
+  "errors": {
+    "network": "The server could not be reached. Check your connection.",
+    "bad_request": "The server rejected the request.",
+    "unauthorized": "You are not signed in.",
+    "forbidden": "You do not have permission to do that.",
+    "not_found": "That task no longer exists.",
+    "conflict": "The task was changed somewhere else.",
+    "server": "The server had a problem. Try again in a moment.",
+    "unknown": "Something went wrong."
+  },
+  "load": {
+    "failed": "We could not load your tasks. {{reason}}",
+    "retry": "Try again"
+  },
+  "list": {
+    "title": "All tasks",
+    "tableLabel": "Tasks",
+    "overdue": "Overdue",
+    "empty": "No tasks yet",
+    "emptyHint": "Create a task and it will show up here.",
+    "add": "+ Add task",
+    "columns": {
+      "title": "Title",
+      "status": "Status",
+      "priority": "Priority",
+      "assignee": "Assignee",
+      "due": "Due date",
+      "actions": "Actions"
+    },
+    "paginator": {
+      "itemsPerPage": "Tasks per page",
+      "nextPage": "Next page",
+      "previousPage": "Previous page",
+      "firstPage": "First page",
+      "lastPage": "Last page",
+      "range": "{{start}}–{{end}} of {{total}}",
+      "rangeEmpty": "0 of {{total}}"
+    }
+  }
+}

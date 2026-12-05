@@ -1,0 +1,31 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  color: t.token('color-text');
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+// A select's panel is as wide as its field, and the field is as wide as the sheet.
+.field {
+  inline-size: 100%;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-block-start: 8px;
+}
+
+.apply {
+  @include t.primary-button;
+}

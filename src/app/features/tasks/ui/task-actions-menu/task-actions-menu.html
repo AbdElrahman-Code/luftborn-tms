@@ -1,0 +1,37 @@
+<button
+  mat-icon-button
+  type="button"
+  class="trigger"
+  [matMenuTriggerFor]="menu"
+  [attr.aria-label]="'tasks.card.actions' | transloco: { title: task().title }"
+>
+  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">more_vert</mat-icon>
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before">
+  <button mat-menu-item type="button" (click)="edit.emit()">
+    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
+    <span>{{ 'tasks.card.edit' | transloco }}</span>
+  </button>
+  <button mat-menu-item type="button" [matMenuTriggerFor]="moveMenu">
+    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">drive_file_move</mat-icon>
+    <span>{{ 'tasks.card.moveTo' | transloco }}</span>
+  </button>
+  <button mat-menu-item type="button" (click)="remove.emit()">
+    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">delete</mat-icon>
+    <span>{{ 'tasks.card.delete' | transloco }}</span>
+  </button>
+</mat-menu>
+
+<mat-menu #moveMenu="matMenu">
+  @for (status of statuses; track status) {
+    <button
+      mat-menu-item
+      type="button"
+      [disabled]="status === task().status"
+      (click)="move.emit(status)"
+    >
+      {{ 'tasks.status.' + status | transloco }}
+    </button>
+  }
+</mat-menu>

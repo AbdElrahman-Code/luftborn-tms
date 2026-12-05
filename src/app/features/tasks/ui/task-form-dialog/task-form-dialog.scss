@@ -1,0 +1,56 @@
+@use '../../../../shared/styles/tokens' as t;
+
+// The form wraps the title, the fields and the buttons so that Enter submits it, but the
+// dialog's own layout (a scrolling body, buttons pinned below it) must not notice.
+.form {
+  display: contents;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  // The outlined label sits on the field's top edge, which the scrolling body would clip.
+  padding-block-start: 8px;
+
+  @include t.phone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+// The tags message is written by hand (see `tagsError` in the component), so it is also coloured
+// by hand: the same red as a field's own message, and the same red outline on the field.
+.tags-field {
+  inline-size: 100%;
+}
+
+.tags-error {
+  margin: 4px 0 0;
+  padding-inline: 16px;
+  color: t.token('color-danger-text');
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.tags--invalid .tags-field {
+  --mat-form-field-outlined-outline-color: #{t.token('color-danger')};
+  --mat-form-field-outlined-hover-outline-color: #{t.token('color-danger')};
+  --mat-form-field-outlined-focus-outline-color: #{t.token('color-danger')};
+  --mat-form-field-outlined-label-text-color: #{t.token('color-danger-text')};
+  --mat-form-field-outlined-hover-label-text-color: #{t.token('color-danger-text')};
+  --mat-form-field-outlined-focus-label-text-color: #{t.token('color-danger-text')};
+}
+
+.submit {
+  @include t.primary-button;
+}
+
+// A taller button is the same size at every width: the dialog's controls are form controls.
+.submit,
+.cancel {
+  --mat-button-filled-container-height: 40px;
+}

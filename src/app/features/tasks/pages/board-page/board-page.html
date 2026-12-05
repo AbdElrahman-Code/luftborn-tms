@@ -1,0 +1,33 @@
+<app-task-filter-bar
+  [status]="store.status()"
+  [priority]="store.priority()"
+  [assigneeId]="store.assigneeId()"
+  [users]="store.users()"
+  [hasActiveFilters]="store.hasActiveFilters()"
+  (statusChange)="store.setStatus($event)"
+  (priorityChange)="store.setPriority($event)"
+  (assigneeChange)="store.setAssignee($event)"
+  (clear)="store.clearFilters()"
+  (newTask)="view.create()"
+/>
+
+<div class="content" [attr.aria-busy]="view.showSkeleton() ? 'true' : null">
+  @if (view.loadErrorKey(); as reasonKey) {
+    <app-task-load-error [reasonKey]="reasonKey" (retry)="store.reload()" />
+  } @else if (view.showSkeleton()) {
+    <app-task-board-skeleton />
+  } @else if (view.noMatches()) {
+    <app-task-no-matches [query]="view.queryText()" (clear)="store.clearFilters()" />
+  } @else if (!store.loading()) {
+    <app-task-board
+      [tasksByStatus]="store.byStatus()"
+      [overdueIds]="store.overdueIds()"
+      [mobileColumn]="mobileColumn()"
+      (placed)="onPlaced($event)"
+      (edit)="view.edit($event)"
+      (move)="view.move($event)"
+      (remove)="view.remove($event)"
+      (add)="view.create({ status: $event })"
+    />
+  }
+</div>

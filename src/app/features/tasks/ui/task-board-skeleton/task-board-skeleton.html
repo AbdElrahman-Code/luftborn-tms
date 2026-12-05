@@ -1,0 +1,22 @@
+<div class="board">
+  @for (column of columns; track column) {
+    <div class="column">
+      <div class="header">
+        <app-skeleton width="96px" height="16px" />
+        <app-skeleton width="30px" height="20px" radius="12px" />
+      </div>
+      @for (card of cards; track card) {
+        <div class="card">
+          <app-skeleton width="64px" height="24px" />
+          <app-skeleton width="70%" height="16px" />
+          <app-skeleton height="12px" />
+          <app-skeleton width="45%" height="12px" />
+          <div class="assignee">
+            <app-skeleton width="24px" height="24px" radius="50%" />
+            <app-skeleton width="64px" height="12px" />
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

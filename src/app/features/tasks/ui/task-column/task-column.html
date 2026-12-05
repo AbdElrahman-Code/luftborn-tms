@@ -1,0 +1,35 @@
+<section class="column" [attr.aria-labelledby]="headingId" [attr.data-status]="status()">
+  <header class="header">
+    <h2 class="title" [id]="headingId">{{ 'tasks.status.' + status() | transloco }}</h2>
+    <span class="count">{{ tasks().length }}</span>
+  </header>
+
+  <div
+    class="body"
+    cdkDropList
+    [cdkDropListData]="status()"
+    (cdkDropListDropped)="dropped.emit($event)"
+  >
+    @if (tasks().length > 0) {
+      <ul class="cards" role="list">
+        @for (task of tasks(); track task.id) {
+          <li class="item" cdkDrag [cdkDragData]="task">
+            <app-task-card
+              [task]="task"
+              [overdue]="overdueIds().has(task.id)"
+              (edit)="edit.emit(task)"
+              (move)="move.emit({ task, status: $event })"
+              (remove)="remove.emit(task)"
+            />
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state [heading]="'tasks.column.empty' | transloco">
+        <button mat-button type="button" (click)="add.emit()">
+          {{ 'tasks.column.add' | transloco }}
+        </button>
+      </app-empty-state>
+    }
+  </div>
+</section>

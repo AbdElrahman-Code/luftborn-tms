@@ -1,0 +1,129 @@
+@use 'sass:map';
+
+// Design tokens of docs/DESIGN.md (section 1, with the contrast fixes of section 8.1).
+//
+// `token('color-text')` yields `var(--tms-color-text, #212121)`: it follows the custom property
+// once the app shell defines it, and falls back to the Figma value, so a component looks right on
+// its own (in a test, in isolation) and still follows the theme in the app.
+$fallbacks: (
+  'color-primary': #1976d2,
+  'color-primary-hover': #1565c0,
+  'color-text': #212121,
+  'color-text-muted': #757575,
+  // Muted text on the pink overdue card, darkened to reach 4.5:1 (section 8.1). The shell defines
+  // the same value under this name.
+  'color-text-muted-strong': #616161,
+  'color-black': #000000,
+  'color-border': #e0e0e0,
+  'color-surface': #ffffff,
+  'color-page-bg': #f5f7fa,
+  'color-success': #388e3c,
+  'color-success-text': #2e7d32,
+  'color-success-bg': #e8f5e9,
+  'color-danger': #d32f2f,
+  'color-danger-text': #c62828,
+  'color-danger-bg': #ffebee,
+  'color-warning': #f57c00,
+  'color-warning-text': #b35a00,
+  'color-warning-bg': #fff3e0,
+  'color-orange-strong': #ff6f00,
+  'color-hover-overlay': rgba(0, 0, 0, 0.05),
+  'radius-sm': 4px,
+  'radius-md': 8px,
+  'radius-pill': 12px,
+  'shadow-panel': 0 2px 2px rgba(0, 0, 0, 0.08),
+  'shadow-hover-primary': 0 8px 10px rgba(25, 118, 210, 0.25),
+  'shadow-hover-orange': 0 8px 10px rgba(255, 111, 0, 0.25),
+  'shadow-hover-success': 0 8px 10px rgba(56, 142, 60, 0.25),
+  'shadow-hover-danger': 0 8px 10px rgba(211, 47, 47, 0.3),
+);
+
+@function token($name) {
+  @if not map.has-key($fallbacks, $name) {
+    @error 'Unknown design token "#{$name}".';
+  }
+  @return var(--tms-#{$name}, #{map.get($fallbacks, $name)});
+}
+
+// ---- breakpoints (Material's: phone < 600, tablet 600-959, desktop >= 960) ----
+
+@mixin phone {
+  @media (max-width: 599.98px) {
+    @content;
+  }
+}
+
+@mixin from-tablet {
+  @media (min-width: 600px) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: 600px) and (max-width: 959.98px) {
+    @content;
+  }
+}
+
+@mixin from-desktop {
+  @media (min-width: 960px) {
+    @content;
+  }
+}
+
+// ---- accessibility and motion ----
+
+/// Controls grow to a 44px hit area on touch screens (section 8.4).
+@mixin coarse-pointer {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+/// The focus ring every control gets (section 8.5): 2px in the primary colour, 2px away.
+@mixin focus-ring {
+  outline: 2px solid token('color-primary');
+  outline-offset: 2px;
+}
+
+/// Hidden from the eye, still read by screen readers.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/// A filled primary button as the design draws it (section 3.10): the primary fill, 32px high,
+/// and on hover the darker fill instead of Material's translucent state layer. Pressed shrinks it
+/// slightly (section 8.5). Controls grow to 44px under a coarse pointer (section 8.4).
+@mixin primary-button {
+  --mat-button-filled-container-color: #{token('color-primary')};
+  --mat-button-filled-label-text-color: #{token('color-surface')};
+  --mat-button-filled-container-height: 32px;
+  --mat-button-filled-hover-state-layer-opacity: 0;
+  --mat-button-filled-focus-state-layer-opacity: 0;
+
+  &:hover {
+    --mat-button-filled-container-color: #{token('color-primary-hover')};
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @include coarse-pointer {
+    --mat-button-filled-container-height: 44px;
+  }
+}

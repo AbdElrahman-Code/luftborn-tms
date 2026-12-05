@@ -1,0 +1,29 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: t.token('radius-sm');
+  // Bold uppercase may go down to 11px (section 8.3).
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:host([data-priority='high']) {
+  background: t.token('color-danger-bg');
+  color: t.token('color-danger-text');
+}
+
+:host([data-priority='medium']) {
+  background: t.token('color-warning-bg');
+  color: t.token('color-warning-text');
+}
+
+// Figma gives Low the Medium fill, which made the two look alike; Low is green here (section 8.1).
+:host([data-priority='low']) {
+  background: t.token('color-success-bg');
+  color: t.token('color-success-text');
+}

@@ -1,0 +1,22 @@
+<div
+  class="board"
+  cdkDropListGroup
+  cdkScrollable
+  role="group"
+  [attr.aria-label]="'tasks.board.label' | transloco"
+>
+  @for (status of statuses; track status) {
+    <app-task-column
+      class="column"
+      [class.column--off-phone]="isHiddenOnPhone(status)"
+      [status]="status"
+      [tasks]="tasksByStatus()[status]"
+      [overdueIds]="overdueIds()"
+      (dropped)="onDrop($event)"
+      (edit)="edit.emit($event)"
+      (move)="move.emit($event)"
+      (remove)="remove.emit($event)"
+      (add)="add.emit(status)"
+    />
+  }
+</div>

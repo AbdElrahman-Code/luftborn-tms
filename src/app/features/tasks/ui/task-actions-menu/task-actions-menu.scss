@@ -1,0 +1,17 @@
+@use '../../../../shared/styles/tokens' as t;
+
+:host {
+  display: inline-flex;
+}
+
+.trigger {
+  // A 32px target, comfortably above the 24px minimum, and 44px for fingers.
+  --mat-icon-button-state-layer-size: 32px;
+  --mat-icon-button-icon-size: 20px;
+  --mat-icon-button-icon-color: #{t.token('color-text-muted')};
+  padding: 6px;
+
+  @include t.coarse-pointer {
+    --mat-icon-button-state-layer-size: 44px;
+  }
+}
