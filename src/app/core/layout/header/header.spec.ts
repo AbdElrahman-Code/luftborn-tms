@@ -150,20 +150,25 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       await user.click(openToggle());
       await waitFor(() => expect(document.activeElement).toBe(searchBox()));
 
-      pressEscape();
+      const browserMayClear = pressEscape();
 
       expect(container.querySelector('.header--search-open')).toBeNull();
       expect(searchBox().value).toBe('login');
       expect(searchChange).not.toHaveBeenCalled();
+      // A search field clears itself on Escape in Chrome and Safari, which jsdom does not do. The
+      // key has to be taken from the browser for what was typed to stay.
+      expect(browserMayClear).toBe(false);
     });
 
     it('does not leave the box on Escape when it was never expanded', async () => {
       const { user } = await setUp();
       await user.click(searchBox());
 
-      pressEscape();
+      const browserMayClear = pressEscape();
 
       expect(document.activeElement).toBe(searchBox());
+      // Where the box is always there, the browser's own Escape (it clears the field) stays.
+      expect(browserMayClear).toBe(true);
     });
 
     it('shows on the icon that a search is active while the box is collapsed', async () => {

@@ -78,9 +78,13 @@ export class Header {
     afterNextRender(() => this.searchToggle().nativeElement.focus(), { injector: this.injector });
   }
 
-  /** Escape leaves the expanded box. Where the box is always there, it has nothing to leave. */
-  protected onSearchEscape(): void {
+  /**
+   * Escape leaves the expanded box and keeps what was typed. Where the box is always there it has
+   * nothing to leave, and the browser's own Escape, which clears a search field, is left alone.
+   */
+  protected onSearchEscape(event: Event): void {
     if (this.searchOpen()) {
+      event.preventDefault();
       this.closeSearch();
     }
   }

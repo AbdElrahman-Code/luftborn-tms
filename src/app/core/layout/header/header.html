@@ -55,7 +55,7 @@
           [placeholder]="'header.search.placeholder' | transloco"
           [attr.aria-label]="'header.search.label' | transloco"
           (input)="onSearchInput($event)"
-          (keydown.escape)="onSearchEscape()"
+          (keydown.escape)="onSearchEscape($event)"
         />
       </div>
     </div>
