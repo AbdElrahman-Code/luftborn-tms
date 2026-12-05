@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-16);
+  padding: var(--tms-space-24);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tms-space-16);
+}
+
+h2 {
+  font-size: var(--tms-font-size-18);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-line-height-tight);
+}
+
+// The drawer is white, which is the only background that muted text is allowed on (8.1).
+p {
+  color: var(--tms-color-text-muted);
+}

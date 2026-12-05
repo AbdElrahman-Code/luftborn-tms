@@ -1,0 +1,13 @@
+<header>
+  <h2 [id]="titleId">{{ 'activity.title' | transloco }}</h2>
+  <button
+    type="button"
+    class="tms-icon-btn"
+    [attr.aria-label]="'activity.close' | transloco"
+    (click)="closed.emit()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</header>
+
+<p>{{ 'activity.empty' | transloco }}</p>
