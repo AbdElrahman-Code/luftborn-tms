@@ -1,0 +1,58 @@
+<h1>{{ 'tasks.list.title' | transloco }}</h1>
+
+<app-task-filter-bar
+  [status]="store.status()"
+  [priority]="store.priority()"
+  [assigneeId]="store.assigneeId()"
+  [users]="store.users()"
+  [hasActiveFilters]="store.hasActiveFilters()"
+  (statusChange)="store.setStatus($event)"
+  (priorityChange)="store.setPriority($event)"
+  (assigneeChange)="store.setAssignee($event)"
+  (clear)="store.clearFilters()"
+  (newTask)="view.create()"
+/>
+
+<div class="content" [attr.aria-busy]="view.showSkeleton() ? 'true' : null">
+  @if (view.loadErrorKey(); as reasonKey) {
+    <app-task-load-error [reasonKey]="reasonKey" (retry)="store.reload()" />
+  } @else if (view.showSkeleton()) {
+    <app-task-table-skeleton />
+  } @else if (view.noMatches()) {
+    <app-task-no-matches [query]="view.queryText()" (clear)="store.clearFilters()" />
+  } @else if (!store.loading()) {
+    @if (store.tasks().length === 0) {
+      <app-empty-state
+        icon="checklist"
+        [heading]="'tasks.list.empty' | transloco"
+        [hint]="'tasks.list.emptyHint' | transloco"
+      >
+        <button mat-button type="button" (click)="view.create()">
+          {{ 'tasks.list.add' | transloco }}
+        </button>
+      </app-empty-state>
+    } @else {
+      <div class="panel">
+        <app-task-table
+          [tasks]="rows()"
+          [overdueIds]="store.overdueIds()"
+          [sort]="sort()"
+          (sortChange)="sort.set($event)"
+          (edit)="view.edit($event)"
+          (move)="view.move($event)"
+          (remove)="view.remove($event)"
+        />
+        <mat-paginator
+          class="paginator"
+          [length]="total()"
+          [pageSize]="pageSize()"
+          [pageIndex]="pageIndex()"
+          [pageSizeOptions]="pageSizes"
+          [hidePageSize]="phone()"
+          [showFirstLastButtons]="true"
+          (page)="onPage($event)"
+        />
+      </div>
+    }
+  }
+</div>

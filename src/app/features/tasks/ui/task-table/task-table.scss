@@ -4,11 +4,9 @@
   display: block;
 }
 
+// The surface around the table belongs to the page, so the paginator can share it.
 .scroller {
   overflow-x: auto;
-  border-radius: t.token('radius-md');
-  background: t.token('color-surface');
-  box-shadow: t.token('shadow-panel');
 }
 
 .table {

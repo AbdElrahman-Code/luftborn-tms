@@ -138,6 +138,9 @@
     "title": "All tasks",
     "tableLabel": "Tasks",
     "overdue": "Overdue",
+    "empty": "No tasks yet",
+    "emptyHint": "Create a task and it will show up here.",
+    "add": "+ Add task",
     "columns": {
       "title": "Title",
       "status": "Status",
