@@ -10,7 +10,10 @@
 }
 
 .card {
+  // `--border-start` is the inline-start edge; `--border-side` is the other three edges. Paddings
+  // subtract them, so the content keeps Figma's offsets whatever the border widths are.
   --border-start: var(--tms-border-width);
+  --border-side: var(--tms-border-width);
   --accent: var(--tms-color-primary);
   --accent-shadow: var(--tms-shadow-hover-primary);
 
@@ -18,11 +21,11 @@
   display: flex;
   flex-direction: column;
   min-block-size: var(--tms-card-min-height);
-  padding-block: calc(var(--tms-card-inset) - var(--tms-border-width))
-    calc(var(--tms-card-inset-block-end) - var(--tms-border-width));
+  padding-block: calc(var(--tms-card-inset) - var(--border-side))
+    calc(var(--tms-card-inset-block-end) - var(--border-side));
   padding-inline: calc(var(--tms-card-inset) - var(--border-start))
-    calc(var(--tms-card-inset) - var(--tms-border-width));
-  border: var(--tms-border-width) solid var(--tms-color-border);
+    calc(var(--tms-card-inset) - var(--border-side));
+  border: var(--border-side) solid var(--tms-color-border);
   border-inline-start-width: var(--border-start);
   border-radius: var(--tms-radius-md);
   background-color: var(--tms-color-surface);
@@ -35,7 +38,7 @@
   &::after {
     content: '';
     position: absolute;
-    inset: calc(-1 * var(--tms-border-width));
+    inset: calc(-1 * var(--border-side));
     inset-inline-start: calc(-1 * var(--border-start));
     border-radius: inherit;
     box-shadow: var(--accent-shadow);
@@ -63,11 +66,12 @@
   }
 }
 
-// Overdue (V1, V5): pink fill and a 4px red stripe on the inline-start edge (the right edge in
-// Arabic); the other three sides keep the grey card border, as Figma renders them. On hover the
-// whole border turns red and the red shadow is added (`:hover=true` symbols).
+// Overdue (V1, V5): pink fill and a 4px red stripe on the inline-start edge only (the right edge in
+// Arabic), with no border on the other three sides (owner's ruling, DESIGN 9.2). On hover the red
+// shadow is added (`:hover=true` symbols).
 .card--overdue {
   --border-start: var(--tms-border-width-accent);
+  --border-side: 0px;
   --accent: var(--tms-color-danger);
   --accent-shadow: var(--tms-shadow-hover-danger);
 

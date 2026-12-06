@@ -515,3 +515,8 @@ Each one is measured in `docs/design/fidelity-report.md`.
 | Priority dropdown | Fixed width 88px, height 33px, as in 1:745. |
 | Material Symbols | The font and the `material-symbols` package are removed. |
 
+
+### 9.2 Owner rulings, 2026-12-06 (after the fidelity pass)
+
+- **Overdue card edges:** the 4px red stripe on the inline-start edge only. **No border on the top, inline-end or bottom edges.** This differs from Figma's rendered 1px #E0E0E0 on those sides, at the owner's request. Paddings subtract the border widths (`--border-start` and `--border-side` in task-card.scss), so the content keeps Figma's offsets.
+- **The red stripe means overdue, not High priority** (as in Figma). High shows red only in its HIGH badge.
