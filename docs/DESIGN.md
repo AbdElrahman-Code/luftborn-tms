@@ -241,7 +241,8 @@ Container:
 - Width 490.67. Height 229.27; 248.77 when the description has two lines (V2 only).
 - Radius 8px; position relative.
 - Default: fill `--tms-color-surface`; border 1px solid `--tms-color-border`; no shadow. Applies to V2, V3, V4, V6, V7, V8, V9.
-- Overdue (V1, V5): fill `--tms-color-danger-bg`; border 1px solid `--tms-color-danger`, with left border 4px.
+- Overdue (V1, V5): fill `--tms-color-danger-bg`; border 1px solid `--tms-color-border` on top, right and bottom, and a 4px `--tms-color-danger` stripe on the inline-start edge (`border-inline-start`). This is what Figma renders. Figma's generated code says 1px red on every side, but the rendered pixels show grey on three sides (measured on the V1 and V5 symbols, 2026-12-06).
+- Priority never draws a stripe. The stripe means overdue: V2, V6 and V8 are High and have the plain grey border.
 - Hover: border color and box-shadow change (section 4). Size, fill, text and positions do not change.
 
 Vertical positions from card top (measured):
@@ -326,11 +327,11 @@ The file names the symbols only "variant=N, :hover=B". The "Inferred status" col
 | 8 | Completed | High | Fix critical login bug (13.9px) | Resolved issue preventing users from logging in on mobile devices (12.2px, 1 line) | ✅ Completed today (10.9px) | Bug Fix | `#388E3C` | `0 8px 10px rgba(56, 142, 60, 0.25)` |
 | 9 | Completed | Medium | Setup CI/CD pipeline (13.5px) | Configured GitHub Actions for automated testing and deployment (12px, 1 line) | ✅ Completed yesterday (11.1px) | DevOps | `#388E3C` | `0 8px 10px rgba(56, 142, 60, 0.25)` |
 
-Default fill and border: V1 and V5 are overdue (fill `#FFEBEE`, border `#D32F2F`, left border 4px). All other variants are white with a `#E0E0E0` border.
+Default fill and border: V1 and V5 are overdue (fill `#FFEBEE`, 1px `#E0E0E0` on top, right and bottom, 4px `#D32F2F` on the left). All other variants are white with a 1px `#E0E0E0` border on every side.
 
 Hover rules for task cards:
 1. Hover changes only the border color and adds the shadow in the table. Fill, size, text and positions stay the same.
-2. Overdue cards (V1, V5) keep their red border on hover; only the danger shadow is added.
+2. Overdue cards (V1, V5) turn the whole border red (`#D32F2F`) on hover, as the hover symbols show, and add the danger shadow.
 3. Non-overdue cards have one accent per variant: blue `#1976D2` for V2 to V4, orange `#FF6F00` for V6 and V7, green `#388E3C` for V8 and V9. The file gives no reason for the blue and orange split.
 4. Completed cards (V8, V9) have no green fill or border in the default state. Green appears only in the hover border and shadow, and in the ✅ glyph.
 
@@ -426,7 +427,7 @@ Backgrounds stay as in Figma. Only text colours move to a darker shade of the sa
 Verify each "Shipped" ratio in a unit test of the token file (`contrast(fg,bg) >= 4.5`).
 
 ### 8.2 Icons
-Emoji are replaced with **Material Symbols Outlined** (self-hosted), matching each emoji's meaning: dashboard, task_alt, calendar_month, analytics, group, settings, search, notifications, warning, event, check_circle, more_vert, add, drag_indicator. Decorative icons get `aria-hidden="true"`. Icon-only buttons get an `aria-label` (translated).
+**Superseded by §9.** Originally: emoji are replaced with **Material Symbols Outlined** (self-hosted), matching each emoji's meaning: dashboard, task_alt, calendar_month, analytics, group, settings, search, notifications, warning, event, check_circle, more_vert, add, drag_indicator. Decorative icons get `aria-hidden="true"`. Icon-only buttons get an `aria-label` (translated).
 
 ### 8.3 Typography
 - Font: **Inter**, self-hosted (`@fontsource-variable/inter`). Roboto and the Google Fonts links are removed.
@@ -498,3 +499,19 @@ The project owner chose **pixel-exact fidelity with no visual deviations**. Wher
 **Kept, because Figma doesn't show it** (it isn't a visual deviation): focus-visible rings, keyboard support, ARIA, the loading, empty and error states, the drag-and-drop keyboard alternative, hover states from the component sets, reduced motion, RTL mirroring, and the responsive layouts below 1280px (Figma has desktop only).
 
 **Acceptance test:** a 1920×1080 screenshot of `/dashboard` in English, with the seed data, overlaid on `docs/design/overview.png`. Layout boxes must line up within ±2px, and colours, font sizes and radii must equal the spec. The only allowed difference is data: the numbers on the stat cards and column badges are computed (see PLAN decision 4).
+
+### 9.1 Corrections from the 2026-12-06 fidelity pass
+
+Each one is measured in `docs/design/fidelity-report.md`.
+
+| Topic | Correction |
+|---|---|
+| Icons | One typed registry, `src/app/shared/ui/icon/icons.ts` (`ICONS`, `IconName`). It holds Figma's text-node characters as escaped code points, including U+FE0F on ⚙️ and ⚠️. `<app-icon name>` renders the glyph in a `span`-like host with `aria-hidden="true"`, using `--tms-font-family-emoji` (`"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`). No emoji is typed anywhere else in `src/app`. ⋮ and ▾ are plain text glyphs read from the same registry. Controls that Figma doesn't show use inline SVGs (`app-svg-icon`). |
+| Emoji rendering | Figma renders the Apple set, and draws the ⚠️ in the Overdue stat header as a grey monochrome glyph. The app sends the same characters, so each OS draws its own emoji font: identical on macOS, the Segoe or Noto set elsewhere. |
+| Priority colours | Tokens `--tms-priority-{high,medium,low}-{fg,bg}`: High #D32F2F on #FFEBEE, Medium #F57C00 on #FFF3E0, Low #388E3C on #FFF3E0. No colour from §8.1. |
+| Overdue card | Grey 1px on three sides with a 4px red inline-start stripe (§3.12). The whole border turns red on hover (§4). |
+| Overdue first | Within each column, overdue cards come first, as in the frame. |
+| Stroke model | Figma draws strokes inside the frame, so CSS padding = Figma inset − border width (for example a card's 16px inset is 15px padding plus the 1px border, and 12px on the overdue stripe side). |
+| Priority dropdown | Fixed width 88px, height 33px, as in 1:745. |
+| Material Symbols | The font and the `material-symbols` package are removed. |
+
