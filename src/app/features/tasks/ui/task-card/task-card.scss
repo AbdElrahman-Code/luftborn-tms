@@ -63,14 +63,15 @@
   }
 }
 
-// Overdue (V1, V5): pink fill, red border with a 4px stripe on the inline-start edge (the right
-// edge in Arabic). On hover the border stays red and the red shadow is added.
+// Overdue (V1, V5): pink fill and a 4px red stripe on the inline-start edge (the right edge in
+// Arabic); the other three sides keep the grey card border, as Figma renders them. On hover the
+// whole border turns red and the red shadow is added (`:hover=true` symbols).
 .card--overdue {
   --border-start: var(--tms-border-width-accent);
   --accent: var(--tms-color-danger);
   --accent-shadow: var(--tms-shadow-hover-danger);
 
-  border-color: var(--tms-color-danger);
+  border-inline-start-color: var(--tms-color-danger);
   background-color: var(--tms-color-danger-bg);
 }
 
