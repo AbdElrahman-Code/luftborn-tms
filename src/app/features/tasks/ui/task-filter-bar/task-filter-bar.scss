@@ -1,5 +1,10 @@
 @use '../../../../shared/styles/tokens' as t;
 
+// The filter bar (DESIGN 2, 3.8 to 3.10): a white panel, 16px 16px 8px padding, the status chips at
+// the start and the dropdowns and "+ New Task" at the end, in one row from a small desktop up. It
+// wraps onto two rows on a tablet; on a phone the chips scroll sideways, the dropdowns move into a
+// bottom sheet and "+ New Task" becomes a floating button (8.7).
+
 :host {
   display: block;
 }
@@ -9,135 +14,139 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 16px 16px 8px;
-  border-radius: t.token('radius-md');
-  background: t.token('color-surface');
-  box-shadow: t.token('shadow-panel');
+  gap: var(--tms-space-8) var(--tms-space-16);
+  padding-block: var(--tms-filter-bar-padding-block-start) var(--tms-filter-bar-padding-block-end);
+  padding-inline: var(--tms-space-16);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
+
+  @include t.from-desktop {
+    flex-wrap: nowrap;
+  }
+
+  @include t.figma-desktop {
+    padding-inline-end: var(--tms-filter-bar-padding-end-desktop);
+  }
 
   // Wrapped onto two rows, the strip needs the same room below as above.
   @include t.tablet {
-    padding-block-end: 16px;
+    padding-block-end: var(--tms-filter-bar-padding-block-start);
   }
 }
 
-// ---- status chips (section 3.8) ----
+// ---- status chips (3.8): 8px 16px, 4px radius, line height normal, 8px apart ----
 
 .statuses {
   display: flex;
-  gap: 8px;
+  gap: var(--tms-space-8);
   min-inline-size: 0;
 }
 
 .chip {
-  box-sizing: border-box;
-  min-block-size: 32px;
-  padding: 8px 16px;
+  position: relative;
+  padding: var(--tms-space-8) var(--tms-space-16);
   border: 0;
-  border-radius: t.token('radius-sm');
-  background: transparent;
-  color: t.token('color-black');
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.2;
+  border-radius: var(--tms-radius-sm);
+  background-color: transparent;
+  color: var(--tms-color-black);
+  font-size: var(--tms-chip-font-size);
+  font-weight: var(--tms-font-weight-regular);
+  line-height: var(--tms-line-height-normal);
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--tms-duration-hover) var(--tms-ease-out),
+    transform var(--tms-duration-hover) var(--tms-ease-out);
 
-  &:hover {
-    background: t.token('color-hover-overlay');
-  }
-
-  &:focus-visible {
-    @include t.focus-ring;
-  }
+  @include t.hit-area;
 
   &:active {
-    transform: scale(0.97);
-  }
-
-  @include t.coarse-pointer {
-    min-block-size: 44px;
+    transform: scale(var(--tms-scale-pressed));
   }
 }
 
-// There is no hover state for the active chip in the design: it keeps its fill.
-.chip--active,
-.chip--active:hover {
-  background: t.token('color-primary');
-  color: t.token('color-surface');
+// Inactive chips (variant 4) take the 5% overlay on hover.
+.chip:not(.chip--active) {
+  @include t.hover {
+    background-color: var(--tms-color-hover-overlay);
+  }
 }
 
-// ---- dropdowns (section 3.9) and the buttons beside them ----
+// The active chip (variant 3): the primary fill, white 13.6px text, and no hover state.
+.chip--active {
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+  font-size: var(--tms-chip-font-size-active);
+}
+
+// ---- dropdowns (3.9), "Clear filters" and "+ New Task" (3.10) ----
 
 .controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--tms-space-8);
   margin-inline-start: auto;
+
+  @include t.from-desktop {
+    flex-wrap: nowrap;
+  }
 }
 
+// Priority (variant 5) and its twin Assignee: white, a 1px #E0E0E0 border, 8px 17px padding, 4px
+// radius, "Priority ▾" in Regular 14px black. Figma has no hover state for it.
 .dropdown {
-  --mat-select-enabled-trigger-text-color: #{t.token('color-black')};
-  --mat-select-trigger-text-size: 14px;
-  --mat-select-trigger-text-line-height: 1.2;
+  position: relative;
+  // Inline, not flex, so the space in "Priority ▾" is a real space, as in Figma's text.
+  display: inline-block;
+  min-inline-size: var(--tms-dropdown-width);
+  block-size: var(--tms-dropdown-height);
+  padding-block: calc(var(--tms-dropdown-padding-block) - var(--tms-border-width));
+  padding-inline: calc(var(--tms-dropdown-padding-inline) - var(--tms-border-width));
+  border: var(--tms-border-width) solid var(--tms-color-border);
+  border-radius: var(--tms-radius-sm);
+  background-color: var(--tms-color-surface);
+  color: var(--tms-color-black);
+  font-size: var(--tms-dropdown-font-size);
+  font-weight: var(--tms-font-weight-regular);
+  line-height: var(--tms-line-height-normal);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
 
-  display: block;
-  inline-size: auto;
-  // The list opens exactly as wide as the field, so the field is wide enough for its options
-  // ("All priorities", "Mike Johnson") to stay on one line.
-  min-inline-size: 120px;
-  border-radius: t.token('radius-sm');
-
-  // Material opens the panel at the inner trigger and sizes it like the host. Padding and a border
-  // on the host would leave the panel pushed 17px sideways and overlapping the box, so the box is
-  // the trigger itself, and the host (which the focus ring follows) is exactly as big.
-  ::ng-deep .mat-mdc-select-trigger {
-    box-sizing: border-box;
-    min-block-size: 33px;
-    padding-block: 4px;
-    padding-inline: 16px 8px;
-    border: 1px solid t.token('color-border');
-    border-radius: t.token('radius-sm');
-    background: t.token('color-surface');
-
-    @include t.coarse-pointer {
-      min-block-size: 44px;
-    }
-  }
-
-  &:focus-visible {
-    @include t.focus-ring;
-  }
+  @include t.hit-area;
 }
 
-.assignee {
-  min-inline-size: 140px;
+// Figma's Priority is a fixed 88px box with its label centred in it, so a label wider than the box
+// runs into the padding (DESIGN 3.9). It grows once it also names the chosen value.
+.priority:not(.dropdown--active) {
+  inline-size: var(--tms-dropdown-width);
+  padding-inline: 0;
 }
 
-// A filter that is set shows in the primary colour, so it reads as on without opening it.
-.dropdown--active ::ng-deep .mat-mdc-select-trigger {
-  border-color: t.token('color-primary');
-}
-
-// What the select shows: the name of the filter, and its value once one is chosen. The room at the
-// end keeps a long value off the arrow.
-mat-select-trigger {
-  padding-inline-end: 8px;
+// A filter that is set (not in Figma) shows in the primary colour, so it reads as on without
+// opening it.
+.dropdown--active {
+  border-color: var(--tms-color-primary);
 }
 
 .value {
-  margin-inline-start: 6px;
-  color: t.token('color-primary');
-  font-weight: 600;
+  color: var(--tms-color-primary);
+  font-weight: var(--tms-font-weight-bold);
 }
 
 .clear {
-  --mat-button-text-label-text-color: #{t.token('color-primary')};
+  color: var(--tms-color-primary);
+
+  @include t.hover {
+    background-color: var(--tms-color-hover-overlay);
+  }
 }
 
+// The filter bar's "+ New Task" is wider than the sidebar's: 22.63px each side.
 .new-task {
-  @include t.primary-button;
+  padding-inline: calc(var(--tms-button-padding-inline-wide) - var(--tms-border-width));
 }
 
 // ---- phones: one row of chips that scroll sideways, a "Filters" button, a floating button ----
@@ -147,58 +156,58 @@ mat-select-trigger {
   display: none;
 }
 
-.sheet-trigger {
-  --mat-button-outlined-label-text-color: #{t.token('color-black')};
-  --mat-button-outlined-outline-color: #{t.token('color-border')};
-  --mat-button-outlined-container-shape: #{t.token('radius-sm')};
+.sheet-trigger app-svg-icon {
+  font-size: var(--tms-control-icon-size);
 }
 
 .count {
   display: inline-block;
-  min-inline-size: 20px;
-  margin-inline-start: 8px;
-  padding: 0 6px;
-  border-radius: t.token('radius-pill');
-  background: t.token('color-primary');
-  color: t.token('color-surface');
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 20px;
+  min-inline-size: var(--tms-filter-count-size);
+  padding-inline: var(--tms-space-4);
+  border-radius: var(--tms-radius-pill);
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+  font-size: var(--tms-font-size-small);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-filter-count-size);
   text-align: center;
 }
 
+// The floating "New task" button (not in Figma): a primary circle in the end corner.
 .fab {
-  --mat-fab-container-color: #{t.token('color-primary')};
-  --mat-fab-foreground-color: #{t.token('color-surface')};
-
   position: fixed;
-  inset-block-end: 16px;
-  inset-inline-end: 16px;
-  z-index: 3;
-  transition: transform 200ms ease;
-
-  @include t.reduced-motion {
-    transition: none;
-  }
+  inset-block-end: var(--tms-space-16);
+  inset-inline-end: var(--tms-space-16);
+  z-index: var(--tms-z-fab);
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tms-fab-size);
+  block-size: var(--tms-fab-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--tms-radius-circle);
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+  font-size: var(--tms-control-icon-size);
+  box-shadow: var(--tms-shadow-drag);
+  cursor: pointer;
+  transition: transform var(--tms-duration-enter) var(--tms-ease-out);
 }
 
 // A snackbar sits along the bottom edge, right where the button is, and would cover part of it.
-// The button steps up while one is on screen; a browser without :has() just keeps it in place.
-:host-context(body:has(.mat-mdc-snack-bar-container)) .fab {
-  transform: translateY(-72px);
+// The button steps up while one is on screen (the snackbars carry the app's own `tms-snack-bar`
+// panel class); a browser without :has() just keeps it in place.
+:host-context(body:has(.tms-snack-bar)) .fab {
+  transform: translateY(var(--tms-fab-snack-bar-offset));
 }
 
 @include t.phone {
   .statuses {
     flex: 1 1 100%;
     // The padding leaves room for the focus ring, which the scroller would otherwise clip.
-    padding: 4px;
+    padding: var(--tms-space-4);
     overflow-x: auto;
     scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
   }
 
   .controls {
@@ -211,10 +220,7 @@ mat-select-trigger {
     display: none;
   }
 
-  .sheet-trigger {
-    display: inline-flex;
-  }
-
+  .sheet-trigger,
   .fab {
     display: inline-flex;
   }

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatSelectModule } from '@angular/material/select';
+import { MatMenuModule } from '@angular/material/menu';
 import { provideTranslocoScope, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
+import { EMOJI } from '@shared/ui/icon/emoji';
+import { SvgIcon } from '@shared/ui/icon/svg-icon';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import {
   Assignee,
@@ -20,9 +20,6 @@ import type {
   TaskFilterSheetData,
 } from '../task-filter-sheet/task-filter-sheet';
 
-/** The select's stand-in for "no filter": an option cannot carry `null` and still show as chosen. */
-const ANY = 'any';
-
 /**
  * The strip above the board (docs/DESIGN.md sections 3.8 to 3.10 and 8.7): status chips, the
  * Priority and Assignee dropdowns, "Clear filters" while anything narrows the list, and the
@@ -35,7 +32,7 @@ const ANY = 'any';
  */
 @Component({
   selector: 'app-task-filter-bar',
-  imports: [MatButtonModule, MatIconModule, MatSelectModule, TranslocoPipe],
+  imports: [MatMenuModule, SvgIcon, TranslocoPipe],
   providers: [provideTranslocoScope('tasks')],
   templateUrl: './task-filter-bar.html',
   styleUrl: './task-filter-bar.scss',
@@ -66,21 +63,13 @@ export class TaskFilterBar {
   /** "+ New Task" was pressed. */
   readonly newTask = output<void>();
 
-  protected readonly any = ANY;
+  protected readonly emoji = EMOJI;
   protected readonly statusOptions: readonly StatusFilter[] = ['all', ...TASK_STATUSES];
   protected readonly priorities = TASK_PRIORITIES;
 
   /** The name of the chosen assignee, for the dropdown's label. */
   protected readonly assigneeName = computed(
     () => this.users().find((user) => user.id === this.assigneeId())?.name,
-  );
-
-  /**
-   * What the Assignee dropdown shows as chosen. A person who is not in the list (it has not loaded
-   * yet, say) would leave the dropdown blank, so it shows "no filter" until the list has them.
-   */
-  protected readonly assigneeChoice = computed(() =>
-    this.assigneeName() === undefined ? ANY : this.assigneeId(),
   );
 
   /** How many of the filters kept in the sheet are set, as the digits of the active language. */
@@ -99,12 +88,16 @@ export class TaskFilterBar {
     }
   }
 
-  protected selectPriority(value: string): void {
-    this.priorityChange.emit(value === ANY ? null : (value as TaskPriority));
+  protected selectPriority(priority: TaskPriority | null): void {
+    if (priority !== this.priority()) {
+      this.priorityChange.emit(priority);
+    }
   }
 
-  protected selectAssignee(value: string): void {
-    this.assigneeChange.emit(value === ANY ? null : value);
+  protected selectAssignee(assigneeId: string | null): void {
+    if (assigneeId !== this.assigneeId()) {
+      this.assigneeChange.emit(assigneeId);
+    }
   }
 
   /** Opens the Priority and Assignee filters in a bottom sheet and reports what "Apply" chose. */
