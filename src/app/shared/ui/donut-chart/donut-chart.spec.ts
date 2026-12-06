@@ -223,6 +223,14 @@ describe('DonutChart', () => {
       expect(label).toContain(new Intl.NumberFormat('ar').format(6));
     });
 
+    it('is named by the label alone when there is nothing to list', async () => {
+      await render({ data: [] });
+
+      expect(host.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+        'Tasks by status',
+      );
+    });
+
     it('has a data table that is read out but not shown', async () => {
       await render();
 

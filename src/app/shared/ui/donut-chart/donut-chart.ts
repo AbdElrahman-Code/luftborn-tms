@@ -119,6 +119,9 @@ export class DonutChart {
   /** "Tasks by status: To Do 3 (25%), In Progress 3 (25%), and Done 6 (50%)". */
   protected readonly summary = computed(() => {
     const values = this.rows().map((row) => `${row.label} ${row.count} (${row.percent})`);
+    if (values.length === 0) {
+      return this.label();
+    }
     const list = new Intl.ListFormat(this.locale(), { style: 'long', type: 'conjunction' });
     return `${this.label()}: ${list.format(values)}`;
   });
