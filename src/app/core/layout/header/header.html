@@ -13,7 +13,7 @@
       </button>
     }
     <a class="logo" routerLink="/dashboard">
-      <span class="logo-tile" aria-hidden="true">{{ emoji.logo }}</span>
+      <span class="logo-tile" aria-hidden="true"><app-icon name="logo" /></span>
       <span class="logo-title">{{ 'header.logo' | transloco }}</span>
     </a>
   </div>
@@ -51,7 +51,7 @@
           type="search"
           autocomplete="off"
           [value]="searchQuery()"
-          [placeholder]="emoji.search + ' ' + ('header.search.placeholder' | transloco)"
+          [placeholder]="icons.search + ' ' + ('header.search.placeholder' | transloco)"
           [attr.aria-label]="'header.search.label' | transloco"
           (input)="onSearchInput($event)"
           (keydown.escape)="onSearchEscape($event)"
@@ -71,7 +71,7 @@
       [attr.aria-expanded]="activityOpen()"
       (click)="activityToggle.emit()"
     >
-      <span class="bell-glyph" aria-hidden="true">{{ emoji.bell }}</span>
+      <app-icon class="bell-glyph" name="bell" />
       @if (unreadActivity() > 0) {
         <span class="badge" aria-hidden="true">{{ unreadBadge() }}</span>
       }

@@ -4,7 +4,6 @@ import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/materi
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 import { EmptyState } from '@shared/ui/empty-state/empty-state';
-import { EMOJI } from '@shared/ui/icon/emoji';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import { injectIsPhone } from '@shared/utils/is-phone';
 import { clampPageIndex, pageOf } from '../../domain/paging';
@@ -53,7 +52,6 @@ export const PAGE_SIZES: readonly number[] = [10, 25, 50];
 export class TaskListPage {
   protected readonly view = injectTaskView();
   protected readonly store = this.view.store;
-  protected readonly emoji = EMOJI;
   private readonly lang = injectActiveLang();
 
   /** The page-size menu is dropped on a phone, where the paginator has no room for it. */

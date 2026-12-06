@@ -4,7 +4,7 @@ import { MatTableModule } from '@angular/material/table';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 import { Avatar } from '@shared/ui/avatar/avatar';
-import { EMOJI } from '@shared/ui/icon/emoji';
+import { Icon } from '@shared/ui/icon/icon';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import { parseDateOnly } from '../../domain/date-only';
 import { Task } from '../../domain/task';
@@ -28,14 +28,21 @@ const NO_IDS: ReadonlySet<string> = new Set();
  */
 @Component({
   selector: 'app-task-table',
-  imports: [Avatar, MatSortModule, MatTableModule, PriorityBadge, TaskActionsMenu, TranslocoPipe],
+  imports: [
+    Avatar,
+    Icon,
+    MatSortModule,
+    MatTableModule,
+    PriorityBadge,
+    TaskActionsMenu,
+    TranslocoPipe,
+  ],
   providers: [provideTranslocoScope('tasks')],
   templateUrl: './task-table.html',
   styleUrl: './task-table.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskTable {
-  protected readonly emoji = EMOJI;
   private readonly lang = injectActiveLang();
 
   /** The rows, already sorted and paged by the owner. */

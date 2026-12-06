@@ -11,7 +11,7 @@
             [routerLink]="item.route"
             (click)="navigated.emit()"
           >
-            <span class="nav-glyph" aria-hidden="true">{{ emoji[item.emoji] }}</span>
+            <app-icon class="nav-glyph" [name]="item.icon" />
             <span class="nav-label">{{ item.labelKey | transloco }}</span>
           </a>
         } @else {
@@ -26,7 +26,7 @@
             [attr.data-nav]="item.id"
             [matTooltip]="'nav.comingSoon' | transloco"
           >
-            <span class="nav-glyph" aria-hidden="true">{{ emoji[item.emoji] }}</span>
+            <app-icon class="nav-glyph" [name]="item.icon" />
             <span class="nav-label">{{ item.labelKey | transloco }}</span>
           </button>
         }

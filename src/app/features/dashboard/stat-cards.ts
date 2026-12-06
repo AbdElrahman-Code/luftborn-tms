@@ -1,11 +1,11 @@
 import type { Statistic, TaskStats } from '@features/tasks';
-import { EMOJI } from '@shared/ui/icon/emoji';
+import type { EmojiIconName } from '@shared/ui/icon/icons';
 import type { StatKind, StatTone } from './ui/stat-card/stat-card';
 
 /** What one stat card shows, before translation and number formatting. */
 export interface StatCardModel {
   readonly kind: StatKind;
-  readonly glyph: string;
+  readonly icon: EmojiIconName;
   /** Transloco key of the label. */
   readonly labelKey: string;
   readonly value: number;
@@ -18,12 +18,12 @@ const CARDS: readonly {
   readonly kind: StatKind;
   readonly stat: keyof TaskStats;
   readonly statisticId: string;
-  readonly glyph: string;
+  readonly icon: EmojiIconName;
 }[] = [
-  { kind: 'total', stat: 'total', statisticId: 'stat-001', glyph: EMOJI.dashboard },
-  { kind: 'completed', stat: 'completed', statisticId: 'stat-002', glyph: EMOJI.done },
-  { kind: 'in-progress', stat: 'inProgress', statisticId: 'stat-003', glyph: EMOJI.inProgress },
-  { kind: 'overdue', stat: 'overdue', statisticId: 'stat-004', glyph: EMOJI.warning },
+  { kind: 'total', stat: 'total', statisticId: 'stat-001', icon: 'dashboard' },
+  { kind: 'completed', stat: 'completed', statisticId: 'stat-002', icon: 'done' },
+  { kind: 'in-progress', stat: 'inProgress', statisticId: 'stat-003', icon: 'inProgress' },
+  { kind: 'overdue', stat: 'overdue', statisticId: 'stat-004', icon: 'warning' },
 ];
 
 const TONES: Record<Statistic['changeType'], StatTone> = {
@@ -41,11 +41,11 @@ export function buildStatCards(
   stats: TaskStats,
   statistics: readonly Statistic[],
 ): readonly StatCardModel[] {
-  return CARDS.map(({ kind, stat, statisticId, glyph }) => {
+  return CARDS.map(({ kind, stat, statisticId, icon }) => {
     const statistic = statistics.find((item) => item.id === statisticId);
     return {
       kind,
-      glyph,
+      icon,
       labelKey: `dashboard.stats.${stat}`,
       value: stats[stat],
       change: statistic ? changeText(statistic) : '',

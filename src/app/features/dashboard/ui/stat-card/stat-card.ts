@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { Icon } from '@shared/ui/icon/icon';
+import type { EmojiIconName } from '@shared/ui/icon/icons';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
 
 /** Which of Figma's four cards this is; each has its own glyph, sizes and colours (DESIGN 3.7). */
@@ -16,10 +18,10 @@ export type StatTone = 'positive' | 'negative' | 'neutral';
  */
 @Component({
   selector: 'app-stat-card',
-  imports: [Skeleton],
+  imports: [Icon, Skeleton],
   template: `
     <p class="label">
-      <span class="glyph" aria-hidden="true">{{ glyph() }}</span>
+      <app-icon class="glyph" [name]="icon()" />
       <span>{{ label() }}</span>
     </p>
     <p class="value">
@@ -37,8 +39,8 @@ export type StatTone = 'positive' | 'negative' | 'neutral';
 })
 export class StatCard {
   readonly kind = input.required<StatKind>();
-  /** The card's emoji, from Figma. */
-  readonly glyph = input.required<string>();
+  /** The card's icon, from Figma. */
+  readonly icon = input.required<EmojiIconName>();
   readonly label = input.required<string>();
   /** The number; `undefined` when it could not be loaded. */
   readonly value = input<string>();

@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 import { Avatar } from '@shared/ui/avatar/avatar';
-import { EMOJI } from '@shared/ui/icon/emoji';
+import { Icon } from '@shared/ui/icon/icon';
+import type { EmojiIconName } from '@shared/ui/icon/icons';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import { NOW } from '@shared/utils/clock';
 import { DueLabel, DueLabelKind, dueLabel } from '../../domain/due-label';
@@ -10,11 +11,11 @@ import { Task, TaskStatus } from '../../domain/task';
 import { PriorityBadge } from '../priority-badge/priority-badge';
 import { TaskActionsMenu } from '../task-actions-menu/task-actions-menu';
 
-/** The glyph in front of the due line, as in Figma (DESIGN 3.14). */
-const DUE_GLYPHS: Record<DueLabelKind, string> = {
-  overdue: EMOJI.warning,
-  due: EMOJI.calendar,
-  completed: EMOJI.done,
+/** The icon in front of the due line, as in Figma (DESIGN 3.14). */
+const DUE_ICONS: Record<DueLabelKind, EmojiIconName> = {
+  overdue: 'warning',
+  due: 'calendar',
+  completed: 'done',
 };
 
 /**
@@ -30,7 +31,7 @@ const DUE_GLYPHS: Record<DueLabelKind, string> = {
  */
 @Component({
   selector: 'app-task-card',
-  imports: [Avatar, PriorityBadge, TaskActionsMenu, TranslocoPipe],
+  imports: [Avatar, Icon, PriorityBadge, TaskActionsMenu, TranslocoPipe],
   providers: [provideTranslocoScope('tasks')],
   templateUrl: './task-card.html',
   styleUrl: './task-card.scss',
@@ -55,7 +56,7 @@ export class TaskCard {
   readonly remove = output<void>();
 
   /** The "due in 3 days" line, with the count written in the digits of the active language. */
-  protected readonly due = computed<(DueLabel & { glyph: string }) | undefined>(() => {
+  protected readonly due = computed<(DueLabel & { icon: EmojiIconName }) | undefined>(() => {
     const lang = this.lang();
     const label = dueLabel(this.task(), this.now(), { lang, overdue: this.overdue() });
     if (!label) {
@@ -68,7 +69,7 @@ export class TaskCard {
         typeof value === 'number' ? numbers.format(value) : value,
       ]),
     );
-    return { ...label, params, glyph: DUE_GLYPHS[label.kind] };
+    return { ...label, params, icon: DUE_ICONS[label.kind] };
   });
 
   /** "Backend, Security", joined the way the active language joins a list. */

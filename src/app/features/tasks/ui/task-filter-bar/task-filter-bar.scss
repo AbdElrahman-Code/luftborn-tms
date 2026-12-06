@@ -95,10 +95,10 @@
 }
 
 // Priority (variant 5) and its twin Assignee: white, a 1px #E0E0E0 border, 8px 17px padding, 4px
-// radius, "Priority ▾" in Regular 14px black. Figma has no hover state for it.
+// radius, "Priority" and the caret (U+25BE) in Regular 14px black. Figma has no hover state for it.
 .dropdown {
   position: relative;
-  // Inline, not flex, so the space in "Priority ▾" is a real space, as in Figma's text.
+  // Inline, not flex, so the space before the caret is a real space, as in Figma's text.
   display: inline-block;
   min-inline-size: var(--tms-dropdown-width);
   block-size: var(--tms-dropdown-height);

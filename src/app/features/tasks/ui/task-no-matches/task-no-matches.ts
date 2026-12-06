@@ -3,7 +3,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 import { EmptyState } from '@shared/ui/empty-state/empty-state';
-import { EMOJI } from '@shared/ui/icon/emoji';
 
 /**
  * What replaces the tasks when the search and the filters leave none: it names the search text
@@ -16,7 +15,7 @@ import { EMOJI } from '@shared/ui/icon/emoji';
   providers: [provideTranslocoScope('tasks')],
   template: `
     <app-empty-state
-      [glyph]="glyph"
+      icon="search"
       [live]="true"
       [heading]="
         query()
@@ -34,8 +33,6 @@ import { EMOJI } from '@shared/ui/icon/emoji';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskNoMatches {
-  protected readonly glyph = EMOJI.search;
-
   /** What was searched for, without the spaces around it; empty when only filters narrow the list. */
   readonly query = input('');
 

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 
-import { EMOJI } from '../icon/emoji';
+import { Icon } from '../icon/icon';
 
 /**
  * An inline error with a retry button. The host is an alert, so a screen reader reads the message
@@ -9,9 +9,9 @@ import { EMOJI } from '../icon/emoji';
  */
 @Component({
   selector: 'app-error-banner',
-  imports: [MatButtonModule],
+  imports: [Icon, MatButtonModule],
   template: `
-    <span class="glyph" aria-hidden="true">{{ glyph }}</span>
+    <app-icon class="glyph" name="warning" />
     <p class="message">{{ message() }}</p>
     <button mat-button type="button" class="retry" (click)="retry.emit()">
       {{ retryLabel() }}
@@ -22,8 +22,6 @@ import { EMOJI } from '../icon/emoji';
   host: { role: 'alert' },
 })
 export class ErrorBanner {
-  protected readonly glyph = EMOJI.warning;
-
   /** What went wrong, in the user's language. */
   readonly message = input.required<string>();
 

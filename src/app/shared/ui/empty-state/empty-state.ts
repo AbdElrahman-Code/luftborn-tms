@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { Icon } from '../icon/icon';
+import type { EmojiIconName } from '../icon/icons';
+
 /**
  * "There is nothing here", with an optional hint and whatever action fits, projected in as content
  * (`<app-empty-state heading="No tasks"><button>Add task</button></app-empty-state>`).
@@ -9,9 +12,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  */
 @Component({
   selector: 'app-empty-state',
+  imports: [Icon],
   template: `
-    @if (glyph(); as glyph) {
-      <span class="glyph" aria-hidden="true">{{ glyph }}</span>
+    @if (icon(); as icon) {
+      <app-icon class="glyph" [name]="icon" />
     }
     <p class="heading">{{ heading() }}</p>
     @if (hint(); as text) {
@@ -30,8 +34,8 @@ export class EmptyState {
   /** A second line that says what to do about it. */
   readonly hint = input<string>();
 
-  /** An emoji from the design's set (see `EMOJI`), shown large above the heading. */
-  readonly glyph = input<string>();
+  /** An icon of the design (see `ICONS`), shown large above the heading. */
+  readonly icon = input<EmojiIconName>();
 
   /** Announce the message politely when it appears. */
   readonly live = input(false);

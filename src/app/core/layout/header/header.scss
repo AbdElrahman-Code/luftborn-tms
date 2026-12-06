@@ -47,7 +47,7 @@
   gap: var(--tms-space-16);
 }
 
-// Logo (3.1): a 32px tile with the 📋 glyph and the title, 8px apart.
+// Logo (3.1): a 32px tile with the logo icon and the title, 8px apart.
 .logo {
   display: flex;
   align-items: center;
@@ -84,7 +84,7 @@
   white-space: nowrap;
 }
 
-// Search (3.2): 400 x 33, a 1px #E0E0E0 border, the placeholder "🔍 Search tasks..." in muted
+// Search (3.2): 400 x 33, a 1px #E0E0E0 border, the placeholder "(search icon) Search tasks..." in muted
 // Regular 12.4px. The focus ring is the global one.
 .search-area {
   flex: none;
@@ -114,7 +114,7 @@
   display: none;
 }
 
-// The bell (3.3): the 🔔 glyph at 20px in the 40px icon button.
+// The bell (3.3): the bell icon at 20px in the 40px icon button.
 .bell {
   font-size: var(--tms-bell-glyph-size);
   line-height: var(--tms-line-height-normal);

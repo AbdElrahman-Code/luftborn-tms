@@ -4,7 +4,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { provideTranslocoScope, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
-import { EMOJI } from '@shared/ui/icon/emoji';
+import { ICONS } from '@shared/ui/icon/icons';
 import { SvgIcon } from '@shared/ui/icon/svg-icon';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import {
@@ -63,7 +63,7 @@ export class TaskFilterBar {
   /** "+ New Task" was pressed. */
   readonly newTask = output<void>();
 
-  protected readonly emoji = EMOJI;
+  protected readonly icons = ICONS;
   protected readonly statusOptions: readonly StatusFilter[] = ['all', ...TASK_STATUSES];
   protected readonly priorities = TASK_PRIORITIES;
 

@@ -22,7 +22,7 @@ import { StatCard } from './ui/stat-card/stat-card';
           <li class="stat-item">
             <app-stat-card
               [kind]="card.kind"
-              [glyph]="card.glyph"
+              [icon]="card.icon"
               [label]="card.labelKey | transloco"
               [value]="failed() ? undefined : numbers().format(card.value)"
               [change]="card.change"

@@ -21,7 +21,7 @@
     <div class="meta">
       @if (due(); as due) {
         <p class="due" [attr.data-kind]="due.kind">
-          <span aria-hidden="true">{{ due.glyph }}</span>
+          <app-icon [name]="due.icon" />
           {{ due.key | transloco: due.params }}
         </p>
       }
