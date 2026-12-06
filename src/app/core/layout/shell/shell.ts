@@ -16,11 +16,13 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 
-import { TaskDialogService } from '../../../features/tasks/task-dialog.service';
-import { LanguageCode, LanguageService } from '../../i18n/language.service';
-import { SearchStore } from '../../state/search.store';
+import { LanguageCode, LanguageService } from '@core/i18n/language.service';
+import { ActivityFeed } from '@core/state/activity-feed';
+import { SearchStore } from '@core/state/search.store';
 import { ACTIVITY_DRAWER_TITLE_ID, ActivityDrawer } from '../activity-drawer/activity-drawer';
+import { countUnread } from '../activity-drawer/activity-time';
 import { Header } from '../header/header';
+import { NEW_TASK_ACTION } from '../new-task-action';
 import { Sidebar } from '../sidebar/sidebar';
 
 /** From this width the sidebar is a fixed column; below it, a drawer behind the hamburger. */
@@ -43,7 +45,9 @@ const SIDEBAR_COLUMN_QUERY = '(min-width: 960px)';
 })
 export class Shell {
   private readonly breakpoints = inject(BreakpointObserver);
-  private readonly taskDialog = inject(TaskDialogService);
+  /** Provided by the tasks feature; the shell itself knows no feature (see NEW_TASK_ACTION). */
+  protected readonly newTaskAction = inject(NEW_TASK_ACTION, { optional: true });
+  private readonly activityFeed = inject(ActivityFeed, { optional: true });
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
   protected readonly language = inject(LanguageService);
@@ -76,6 +80,16 @@ export class Shell {
 
   protected readonly activityOpen = signal(false);
 
+  /** The newest event when the drawer was last opened or closed: everything after it is new. */
+  private readonly lastSeenActivityId = signal<string | null>(null);
+
+  /** The bell's badge: what happened since the drawer was last open. Nothing while it is open. */
+  protected readonly unreadActivity = computed(() =>
+    this.activityOpen()
+      ? 0
+      : countUnread(this.activityFeed?.events() ?? [], this.lastSeenActivityId()),
+  );
+
   constructor() {
     // The page scrolls inside the content area, which the router knows nothing about. Without this
     // a new page would open as far down as the previous one was scrolled.
@@ -103,12 +117,21 @@ export class Shell {
 
   protected toggleActivity(): void {
     this.menuOpen.set(false);
-    this.activityOpen.update((open) => !open);
+    this.setActivityOpen(!this.activityOpen());
+  }
+
+  /**
+   * Opens or closes the activity drawer. Both count as having seen the list: what arrives while it
+   * is open is on screen, so only what comes after it closed is new.
+   */
+  protected setActivityOpen(open: boolean): void {
+    this.lastSeenActivityId.set(this.activityFeed?.events()[0]?.id ?? null);
+    this.activityOpen.set(open);
   }
 
   protected openNewTask(): void {
     this.menuOpen.set(false);
-    this.taskDialog.open();
+    this.newTaskAction?.();
   }
 
   protected async changeLanguage(code: LanguageCode): Promise<void> {

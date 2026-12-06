@@ -20,12 +20,43 @@ function placeholders(text: string): string[] {
   return [...text.matchAll(/{{\s*(\w+)\s*}}/g)].map(([, name]) => name).sort();
 }
 
+const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
+
+const isPluralKey = (key: string): boolean =>
+  PLURAL_CATEGORIES.has(key.slice(key.lastIndexOf('.') + 1));
+
+/** Keys whose children are plural categories, e.g. `header.unread`. */
+function pluralBases(texts: Map<string, string>): string[] {
+  return [
+    ...new Set(
+      [...texts.keys()].filter(isPluralKey).map((key) => key.slice(0, key.lastIndexOf('.'))),
+    ),
+  ].sort();
+}
+
 describe('translation files', () => {
   const english = flatten(en);
   const arabic = flatten(ar);
+  const withoutPlurals = (texts: Map<string, string>): string[] =>
+    [...texts.keys()].filter((key) => !isPluralKey(key)).sort();
 
   it('have the same keys in both languages, so no label falls back to its key', () => {
-    expect([...arabic.keys()].sort()).toEqual([...english.keys()].sort());
+    expect(withoutPlurals(arabic)).toEqual(withoutPlurals(english));
+    expect(pluralBases(arabic)).toEqual(pluralBases(english));
+  });
+
+  it.each([
+    ['en', english],
+    ['ar', arabic],
+  ] as const)('give every counted message the plural categories %s needs', (lang, texts) => {
+    const needed = [...new Intl.PluralRules(lang).resolvedOptions().pluralCategories].sort();
+    for (const base of pluralBases(texts)) {
+      const present = [...texts.keys()]
+        .filter((key) => key.startsWith(`${base}.`))
+        .map((key) => key.slice(base.length + 1))
+        .sort();
+      expect(present, base).toEqual(needed);
+    }
   });
 
   it('have no empty text', () => {
@@ -40,7 +71,11 @@ describe('translation files', () => {
   });
 
   it('use the same {{ placeholders }} in both languages', () => {
+    // Counted messages are left out: Arabic writes "one" and "two" as words, without the number.
     for (const [key, text] of english) {
+      if (isPluralKey(key)) {
+        continue;
+      }
       expect(placeholders(arabic.get(key) ?? ''), key).toEqual(placeholders(text));
     }
   });

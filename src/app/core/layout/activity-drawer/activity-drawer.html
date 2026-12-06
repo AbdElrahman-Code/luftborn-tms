@@ -10,4 +10,29 @@
   </button>
 </header>
 
-<p>{{ 'activity.empty' | transloco }}</p>
+@if (lines().length === 0) {
+  <p class="empty">{{ 'activity.empty' | transloco }}</p>
+} @else {
+  <ol class="list" [attr.aria-label]="'activity.list' | transloco">
+    @for (line of lines(); track line.entry.id) {
+      <li class="item" [attr.data-type]="line.entry.type">
+        <span class="text">
+          @if (line.entry.type === 'moved') {
+            {{
+              'activity.moved'
+                | transloco
+                  : {
+                      title: line.entry.title,
+                      from: 'activity.status.' + line.entry.from | transloco,
+                      to: 'activity.status.' + line.entry.to | transloco,
+                    }
+            }}
+          } @else {
+            {{ 'activity.' + line.entry.type | transloco: { title: line.entry.title } }}
+          }
+        </span>
+        <time class="when" [attr.datetime]="line.entry.at">{{ line.when }}</time>
+      </li>
+    }
+  </ol>
+}

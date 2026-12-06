@@ -7,6 +7,7 @@
     [showMenuButton]="!sidebarIsColumn()"
     [menuOpen]="menuOpen()"
     [activityOpen]="activityOpen()"
+    [unreadActivity]="unreadActivity()"
     [searchQuery]="search.query()"
     [language]="language.current()"
     [initials]="userInitials"
@@ -28,7 +29,11 @@
       [attr.aria-label]="sidebarIsColumn() ? null : ('header.menu' | transloco)"
       (closedStart)="menuOpen.set(false)"
     >
-      <app-sidebar (navigated)="menuOpen.set(false)" (newTask)="openNewTask()" />
+      <app-sidebar
+        [showNewTask]="newTaskAction !== null"
+        (navigated)="menuOpen.set(false)"
+        (newTask)="openNewTask()"
+      />
     </mat-sidenav>
 
     <!-- The recent activity, which the bell opens. It is a modal drawer at every width. -->
@@ -41,9 +46,9 @@
       aria-modal="true"
       [attr.aria-labelledby]="activityTitleId"
       [opened]="activityOpen()"
-      (closedStart)="activityOpen.set(false)"
+      (closedStart)="setActivityOpen(false)"
     >
-      <app-activity-drawer (closed)="activityOpen.set(false)" />
+      <app-activity-drawer [open]="activityOpen()" (closed)="setActivityOpen(false)" />
     </mat-sidenav>
 
     <mat-sidenav-content>

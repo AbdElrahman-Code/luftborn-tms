@@ -1,4 +1,5 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { render, screen, waitFor, within } from '@testing-library/angular';
@@ -6,17 +7,19 @@ import userEvent from '@testing-library/user-event';
 
 import ar from '../../../../../public/i18n/ar.json';
 import en from '../../../../../public/i18n/en.json';
-import { FakeBreakpointObserver, provideFakeBreakpoints } from '../../../../testing/breakpoints';
-import { pressEscape } from '../../../../testing/keyboard';
-import { provideMaterialTesting } from '../../../../testing/material';
-import { stubScrolling } from '../../../../testing/scrolling';
-import { UI_TEST_TIMEOUT_MS } from '../../../../testing/timeouts';
-import { provideTestTransloco } from '../../../../testing/transloco';
+import { provideFakeTaskGateway } from '@testing/fake-task-gateway';
+import { FakeBreakpointObserver, provideFakeBreakpoints } from '@testing/breakpoints';
+import { pressEscape } from '@testing/keyboard';
+import { provideMaterialTesting } from '@testing/material';
+import { stubScrolling } from '@testing/scrolling';
+import { UI_TEST_TIMEOUT_MS } from '@testing/timeouts';
+import { provideTestTransloco } from '@testing/transloco';
 import { routes } from '../../../app.routes';
-import { TaskDialogService } from '../../../features/tasks/task-dialog.service';
-import { LANGUAGE_STORAGE_KEY, LanguageService } from '../../i18n/language.service';
-import { SearchStore } from '../../state/search.store';
-import { provideMaterialDefaults } from '../../theme/provide-material-defaults';
+import { LANGUAGE_STORAGE_KEY, LanguageService } from '@core/i18n/language.service';
+import { ActivityEntry, ActivityFeed } from '@core/state/activity-feed';
+import { SearchStore } from '@core/state/search.store';
+import { NEW_TASK_ACTION } from '../new-task-action';
+import { provideMaterialDefaults } from '@core/theme/provide-material-defaults';
 import { Shell } from './shell';
 
 describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
@@ -24,7 +27,11 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
   const DESKTOP = 1280;
   const PHONE = 375;
 
-  async function setUp(width = DESKTOP) {
+  /** What the tasks feature would provide: the "New Task" action and the activity log. */
+  const newTask = vi.fn();
+  const activity = signal<readonly ActivityEntry[]>([]);
+
+  async function setUp(width = DESKTOP, { withTasks = true } = {}) {
     const viewport = new FakeBreakpointObserver(width);
     const view = await render(Shell, {
       providers: [
@@ -33,6 +40,13 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
         provideMaterialTesting(),
         provideMaterialDefaults(),
         provideFakeBreakpoints(viewport),
+        provideFakeTaskGateway(),
+        withTasks
+          ? [
+              { provide: NEW_TASK_ACTION, useValue: newTask },
+              { provide: ActivityFeed, useValue: { events: activity.asReadonly() } },
+            ]
+          : [],
       ],
     });
     return { ...view, viewport, user: userEvent.setup() };
@@ -59,6 +73,8 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
   beforeEach(() => {
     localStorage.clear();
     scrollTo = stubScrolling();
+    newTask.mockClear();
+    activity.set([]);
   });
 
   afterEach(() => {
@@ -71,13 +87,13 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
   describe('landmarks', () => {
     it('has a banner, a navigation and a main region, and the main region is where the page goes', async () => {
       const view = await setUp();
-      await goTo('/tasks', view);
+      await goTo('/team', view);
 
       expect(screen.getByRole('banner')).toBeTruthy();
       expect(screen.getByRole('navigation', { name: en.nav.label })).toBeTruthy();
       const main = screen.getByRole('main');
       expect(main.id).toBe('main-content');
-      expect(within(main).getByRole('heading', { level: 1, name: en.nav.tasks })).toBeTruthy();
+      expect(within(main).getByRole('heading', { level: 1, name: en.nav.team })).toBeTruthy();
     });
 
     it('has the elements that the header controls point at', async () => {
@@ -217,13 +233,12 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
 
     it('closes it, and opens the task dialog, when New Task is pressed', async () => {
       const view = await setUp(width);
-      const open = vi.spyOn(TestBed.inject(TaskDialogService), 'open');
       await view.user.click(menuButton());
       await waitFor(() => expect(isOpen(sidenav())).toBe(true));
 
       await view.user.click(screen.getByRole('button', { name: en.nav.newTask }));
 
-      expect(open).toHaveBeenCalledOnce();
+      expect(newTask).toHaveBeenCalledOnce();
       await waitUntilClosed(sidenav());
     });
   });
@@ -290,11 +305,10 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
 
     it('opens the task dialog from New Task', async () => {
       const { user } = await setUp();
-      const open = vi.spyOn(TestBed.inject(TaskDialogService), 'open');
 
       await user.click(screen.getByRole('button', { name: en.nav.newTask }));
 
-      expect(open).toHaveBeenCalledOnce();
+      expect(newTask).toHaveBeenCalledOnce();
     });
 
     it('scrolls the content area back to the top for the new page', async () => {
@@ -408,6 +422,80 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       await waitFor(() => expect(isOpen(sidenav())).toBe(true));
       await waitUntilClosed(activityDrawer());
     });
+
+    describe('unread badge', () => {
+      let sequence = 0;
+      const happen = (title: string): void => {
+        sequence += 1;
+        activity.update((events) => [
+          { id: `e${sequence}`, type: 'created', title, at: new Date().toISOString() },
+          ...events,
+        ]);
+      };
+      const badge = () => bell().querySelector('.badge');
+      const unreadText = () => document.getElementById('app-activity-unread');
+
+      it('counts what happened since the drawer was last open, and says it politely', async () => {
+        const { fixture } = await setUp();
+        expect(badge()).toBeNull();
+
+        happen('One');
+        happen('Two');
+        await fixture.whenStable();
+
+        expect(badge()?.textContent?.trim()).toBe('2');
+        expect(badge()?.getAttribute('aria-hidden')).toBe('true');
+        expect(unreadText()?.getAttribute('aria-live')).toBe('polite');
+        expect(unreadText()?.textContent?.trim()).toBe('2 new activities');
+        expect(bell().getAttribute('aria-describedby')).toBe('app-activity-unread');
+        // The bell keeps its name, so it can still be found by it.
+        expect(bell().getAttribute('aria-label')).toBe(en.header.activity);
+      });
+
+      it('clears when the drawer opens, and counts only what comes after it closed', async () => {
+        const { user, fixture } = await setUp();
+        happen('One');
+        await fixture.whenStable();
+        expect(unreadText()?.textContent?.trim()).toBe('1 new activity');
+
+        await user.click(bell());
+        await waitFor(() => expect(isOpen(activityDrawer())).toBe(true));
+        expect(badge()).toBeNull();
+
+        // Seen while the drawer is open.
+        happen('Two');
+        await fixture.whenStable();
+        expect(badge()).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: en.activity.close }));
+        await waitUntilClosed(activityDrawer());
+        expect(badge()).toBeNull();
+
+        happen('Three');
+        await fixture.whenStable();
+        expect(badge()?.textContent?.trim()).toBe('1');
+      });
+
+      it('shows 9+ when more than nine are new', async () => {
+        const { fixture } = await setUp();
+        for (let i = 0; i < 12; i++) {
+          happen(`Task ${i}`);
+        }
+        await fixture.whenStable();
+
+        expect(badge()?.textContent?.trim()).toBe('9+');
+        expect(unreadText()?.textContent?.trim()).toBe('12 new activities');
+      });
+    });
+  });
+
+  describe('without the tasks feature', () => {
+    it('shows no New Task button and an empty activity drawer', async () => {
+      await setUp(DESKTOP, { withTasks: false });
+
+      expect(screen.queryByRole('button', { name: en.nav.newTask })).toBeNull();
+      expect(screen.getByText(en.activity.empty)).toBeTruthy();
+    });
   });
 
   describe('language', () => {
@@ -418,13 +506,13 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
 
     it('turns the whole app into Arabic, right to left, and remembers the choice', async () => {
       const view = await setUp();
-      await goTo('/tasks', view);
+      await goTo('/team', view);
 
       await chooseArabic(view.user);
 
       expect(await screen.findByRole('link', { name: ar.nav.tasks })).toBeTruthy();
       expect(
-        within(screen.getByRole('main')).getByRole('heading', { level: 1, name: ar.nav.tasks }),
+        within(screen.getByRole('main')).getByRole('heading', { level: 1, name: ar.nav.team }),
       ).toBeTruthy();
       expect(screen.getByRole('searchbox', { name: ar.header.search.label })).toBeTruthy();
       expect(root.lang).toBe('ar');

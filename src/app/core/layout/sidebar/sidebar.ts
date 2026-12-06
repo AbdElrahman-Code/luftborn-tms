@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -19,6 +19,9 @@ import { NAV_ITEMS } from '../nav-items';
 })
 export class Sidebar {
   protected readonly items = NAV_ITEMS;
+
+  /** Whether there is anything that "New Task" could open. */
+  readonly showNewTask = input(true);
 
   /** A page was chosen in the navigation. A drawer closes then. */
   readonly navigated = output<void>();

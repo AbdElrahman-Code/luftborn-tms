@@ -64,15 +64,30 @@
   <div class="end">
     <button
       type="button"
-      class="tms-icon-btn"
+      class="tms-icon-btn bell"
       aria-haspopup="dialog"
       aria-controls="app-activity-drawer"
+      aria-describedby="app-activity-unread"
       [attr.aria-label]="'header.activity' | transloco"
       [attr.aria-expanded]="activityOpen()"
       (click)="activityToggle.emit()"
     >
       <mat-icon aria-hidden="true">notifications</mat-icon>
+      @if (unreadActivity() > 0) {
+        <span class="badge" aria-hidden="true">{{ unreadBadge() }}</span>
+      }
     </button>
+    <!-- Describes the bell, and announces new activity politely while the drawer is closed. -->
+    <span
+      id="app-activity-unread"
+      class="tms-visually-hidden"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      @if (unreadActivity() > 0) {
+        {{ unreadKey() | transloco: { count: unreadActivity() } }}
+      }
+    </span>
 
     <button
       type="button"

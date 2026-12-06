@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -15,7 +16,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { LANGUAGES, LanguageCode } from '../../i18n/language.service';
+import { LANGUAGES, LanguageCode } from '@core/i18n/language.service';
+import { injectActiveLang } from '@shared/utils/active-lang';
 
 /**
  * The bar at the top (DESIGN 3.1 to 3.4): the logo, the search box, the bell and the account menu,
@@ -42,6 +44,8 @@ export class Header {
   readonly menuOpen = input(false);
   /** The drawer with the recent activity is open. */
   readonly activityOpen = input(false);
+  /** How many activities happened since the drawer was last open: the bell's badge. */
+  readonly unreadActivity = input(0);
   /** The text of the search box. */
   readonly searchQuery = input('');
   readonly language = input.required<LanguageCode>();
@@ -55,6 +59,18 @@ export class Header {
   readonly languageChange = output<LanguageCode>();
 
   protected readonly languages = LANGUAGES;
+
+  private readonly activeLang = injectActiveLang();
+
+  /** `header.unread.<plural category>` for the badge's spoken text, e.g. "3 new activities". */
+  protected readonly unreadKey = computed(
+    () => `header.unread.${new Intl.PluralRules(this.activeLang()).select(this.unreadActivity())}`,
+  );
+
+  /** What the badge shows; more than 9 does not fit the circle. */
+  protected readonly unreadBadge = computed(() =>
+    this.unreadActivity() > 9 ? '9+' : String(this.unreadActivity()),
+  );
 
   /** On a phone: the search box has taken over the bar. Wider screens always show the box. */
   protected readonly searchOpen = signal(false);

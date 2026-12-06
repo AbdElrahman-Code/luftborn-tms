@@ -33,7 +33,9 @@
   </ul>
 </nav>
 
-<button type="button" class="tms-btn tms-btn--primary new-task" (click)="newTask.emit()">
-  <mat-icon aria-hidden="true">add</mat-icon>
-  {{ 'nav.newTask' | transloco }}
-</button>
+@if (showNewTask()) {
+  <button type="button" class="tms-btn tms-btn--primary new-task" (click)="newTask.emit()">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    {{ 'nav.newTask' | transloco }}
+  </button>
+}

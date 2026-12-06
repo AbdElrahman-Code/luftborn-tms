@@ -28,12 +28,26 @@
     },
     "activity": "Recent activity",
     "accountMenu": "Account menu ({{ initials }})",
-    "language": "Language"
+    "language": "Language",
+    "unread": {
+      "one": "{{count}} new activity",
+      "other": "{{count}} new activities"
+    }
   },
   "activity": {
     "title": "Recent activity",
     "close": "Close recent activity",
-    "empty": "No recent activity yet."
+    "empty": "No recent activity yet.",
+    "list": "Activity, newest first",
+    "created": "Created “{{title}}”",
+    "updated": "Updated “{{title}}”",
+    "deleted": "Deleted “{{title}}”",
+    "moved": "Moved “{{title}}” from {{from}} to {{to}}",
+    "status": {
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "done": "Done"
+    }
   },
   "settings": {
     "language": {

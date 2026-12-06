@@ -28,12 +28,30 @@
     },
     "activity": "النشاط الأخير",
     "accountMenu": "قائمة الحساب ({{ initials }})",
-    "language": "اللغة"
+    "language": "اللغة",
+    "unread": {
+      "zero": "لا توجد أنشطة جديدة",
+      "one": "نشاط جديد واحد",
+      "two": "نشاطان جديدان",
+      "few": "{{count}} أنشطة جديدة",
+      "many": "{{count}} نشاطًا جديدًا",
+      "other": "{{count}} نشاط جديد"
+    }
   },
   "activity": {
     "title": "النشاط الأخير",
     "close": "إغلاق النشاط الأخير",
-    "empty": "لا يوجد نشاط حديث بعد."
+    "empty": "لا يوجد نشاط حديث بعد.",
+    "list": "النشاط، الأحدث أولًا",
+    "created": "أُنشئت «{{title}}»",
+    "updated": "عُدّلت «{{title}}»",
+    "deleted": "حُذفت «{{title}}»",
+    "moved": "نُقلت «{{title}}» من {{from}} إلى {{to}}",
+    "status": {
+      "todo": "قيد الانتظار",
+      "in_progress": "قيد التنفيذ",
+      "done": "مكتملة"
+    }
   },
   "settings": {
     "language": {

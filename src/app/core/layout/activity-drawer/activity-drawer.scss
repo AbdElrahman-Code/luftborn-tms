@@ -22,3 +22,34 @@ h2 {
 p {
   color: var(--tms-color-text-muted);
 }
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-4);
+  padding-block: var(--tms-space-8);
+  border-block-end: var(--tms-border-width) solid var(--tms-color-border);
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-block-end: none;
+  }
+}
+
+.text {
+  color: var(--tms-color-text);
+  font-size: var(--tms-font-size-14);
+}
+
+.when {
+  color: var(--tms-color-text-muted);
+  font-size: var(--tms-font-size-12);
+}
