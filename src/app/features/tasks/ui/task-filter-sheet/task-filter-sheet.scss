@@ -1,17 +1,17 @@
-@use '../../../../shared/styles/tokens' as t;
+@use '../../../../shared/styles/material' as material;
 
 :host {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--tms-space-16);
 }
 
 .title {
   margin: 0;
-  color: t.token('color-text');
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.4;
+  color: var(--tms-color-text);
+  font-size: var(--tms-font-size-title);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-line-height-heading);
 }
 
 // A select's panel is as wide as its field, and the field is as wide as the sheet.
@@ -22,10 +22,10 @@
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  padding-block-start: 8px;
+  gap: var(--tms-space-8);
+  padding-block-start: var(--tms-space-8);
 }
 
 .apply {
-  @include t.primary-button;
+  @include material.primary-flat-button;
 }

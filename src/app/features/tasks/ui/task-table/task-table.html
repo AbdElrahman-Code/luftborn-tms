@@ -61,7 +61,7 @@
         @let overdue = overdueIds().has(task.id);
         <span class="due" [class.due--overdue]="overdue">
           @if (overdue) {
-            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">warning</mat-icon>
+            <span class="due-glyph" aria-hidden="true">{{ emoji.warning }}</span>
           }
           <time [attr.datetime]="task.dueDate">{{ dueText(task) }}</time>
           @if (overdue) {

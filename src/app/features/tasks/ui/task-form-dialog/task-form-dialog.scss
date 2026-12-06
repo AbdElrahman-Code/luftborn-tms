@@ -1,4 +1,6 @@
 @use '../../../../shared/styles/tokens' as t;
+@use '@angular/material' as mat;
+@use '../../../../shared/styles/material' as material;
 
 // The form wraps the title, the fields and the buttons so that Enter submits it, but the
 // dialog's own layout (a scrolling body, buttons pinned below it) must not notice.
@@ -9,9 +11,9 @@
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--tms-space-16);
   // The outlined label sits on the field's top edge, which the scrolling body would clip.
-  padding-block-start: 8px;
+  padding-block-start: var(--tms-space-8);
 
   @include t.phone {
     grid-template-columns: minmax(0, 1fr);
@@ -29,28 +31,31 @@
 }
 
 .tags-error {
-  margin: 4px 0 0;
-  padding-inline: 16px;
-  color: t.token('color-danger-text');
-  font-size: 12px;
-  line-height: 1.4;
+  margin: var(--tms-space-4) 0 0;
+  padding-inline: var(--tms-space-16);
+  color: var(--tms-color-danger-text);
+  font-size: var(--tms-font-size-small);
+  line-height: var(--tms-line-height-heading);
 }
 
 .tags--invalid .tags-field {
-  --mat-form-field-outlined-outline-color: #{t.token('color-danger')};
-  --mat-form-field-outlined-hover-outline-color: #{t.token('color-danger')};
-  --mat-form-field-outlined-focus-outline-color: #{t.token('color-danger')};
-  --mat-form-field-outlined-label-text-color: #{t.token('color-danger-text')};
-  --mat-form-field-outlined-hover-label-text-color: #{t.token('color-danger-text')};
-  --mat-form-field-outlined-focus-label-text-color: #{t.token('color-danger-text')};
+  @include mat.form-field-overrides(
+    (
+      outlined-outline-color: var(--tms-color-danger),
+      outlined-hover-outline-color: var(--tms-color-danger),
+      outlined-focus-outline-color: var(--tms-color-danger),
+      outlined-label-text-color: var(--tms-color-danger-text),
+      outlined-hover-label-text-color: var(--tms-color-danger-text),
+      outlined-focus-label-text-color: var(--tms-color-danger-text),
+    )
+  );
 }
 
 .submit {
-  @include t.primary-button;
+  @include material.primary-flat-button;
 }
 
-// A taller button is the same size at every width: the dialog's controls are form controls.
-.submit,
-.cancel {
-  --mat-button-filled-container-height: 40px;
+// The tag's remove button: Material sizes the icon of a chip's remove button to 18px.
+.tag-remove-icon {
+  font-size: var(--tms-chip-remove-icon-size);
 }

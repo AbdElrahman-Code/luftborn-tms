@@ -15,21 +15,21 @@
 
 .table {
   inline-size: 100%;
-  min-inline-size: 760px;
+  min-inline-size: var(--tms-table-min-width);
   background: transparent;
 }
 
 // Every row starts with a stripe, transparent unless the task is overdue, so the text lines up.
 td:first-child,
 th:first-child {
-  border-inline-start: 4px solid transparent;
+  border-inline-start: var(--tms-border-width-accent) solid transparent;
 }
 
 .row--overdue {
-  background: t.token('color-danger-bg');
+  background: var(--tms-color-danger-bg);
 
   td:first-child {
-    border-inline-start-color: t.token('color-danger');
+    border-inline-start-color: var(--tms-color-danger);
   }
 }
 
@@ -43,16 +43,16 @@ th:first-child {
 }
 
 .title-button {
-  min-block-size: 24px;
+  min-block-size: var(--tms-hit-target-min);
   max-inline-size: 100%;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: t.token('radius-sm');
+  border-radius: var(--tms-radius-sm);
   background: none;
-  color: t.token('color-text');
+  color: var(--tms-color-text);
   font: inherit;
-  font-weight: 500;
+  font-weight: var(--tms-font-weight-medium);
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -68,37 +68,31 @@ th:first-child {
 
 .status {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: t.token('radius-sm');
-  background: t.token('color-hover-overlay');
-  color: t.token('color-text');
-  font-size: 12px;
+  padding: var(--tms-space-3) var(--tms-space-8);
+  border-radius: var(--tms-radius-sm);
+  background: var(--tms-color-hover-overlay);
+  color: var(--tms-color-text);
+  font-size: var(--tms-font-size-small);
   white-space: nowrap;
 }
 
 .assignee {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--tms-space-8);
   white-space: nowrap;
 }
 
 .due {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--tms-space-4);
   white-space: nowrap;
-
-  mat-icon {
-    inline-size: 16px;
-    block-size: 16px;
-    font-size: 16px;
-  }
 }
 
 .due--overdue {
-  color: t.token('color-danger-text');
-  font-weight: 600;
+  color: var(--tms-color-danger-text);
+  font-weight: var(--tms-font-weight-bold);
 }
 
 .visually-hidden {

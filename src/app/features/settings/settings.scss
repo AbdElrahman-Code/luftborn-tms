@@ -18,16 +18,19 @@
 }
 
 h2 {
-  font-size: var(--tms-font-size-18);
+  font-size: var(--tms-font-size-title);
   font-weight: var(--tms-font-weight-bold);
-  line-height: var(--tms-line-height-tight);
+  line-height: var(--tms-line-height-heading);
 }
 
-// Muted text is only for white backgrounds (8.1), and this panel is white.
 p {
   color: var(--tms-color-text-muted);
 }
 
 mat-form-field {
   inline-size: min(100%, 320px);
+}
+
+.tms-btn app-svg-icon {
+  font-size: var(--tms-control-icon-size);
 }

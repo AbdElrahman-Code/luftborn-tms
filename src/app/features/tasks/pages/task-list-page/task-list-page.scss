@@ -3,12 +3,12 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--tms-space-24);
 
   @include t.phone {
-    gap: 16px;
+    gap: var(--tms-space-16);
     // Room for the floating "New task" button, so it never covers the last row.
-    padding-block-end: 80px;
+    padding-block-end: var(--tms-fab-clearance);
   }
 }
 
@@ -20,12 +20,12 @@
 // a narrow screen, the paginator stays put.
 .panel {
   overflow: clip;
-  border-radius: t.token('radius-md');
-  background: t.token('color-surface');
-  box-shadow: t.token('shadow-panel');
+  border-radius: var(--tms-radius-md);
+  background: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
 }
 
 .paginator {
   --mat-paginator-container-background-color: transparent;
-  border-block-start: 1px solid t.token('color-border');
+  border-block-start: var(--tms-border-width) solid var(--tms-color-border);
 }

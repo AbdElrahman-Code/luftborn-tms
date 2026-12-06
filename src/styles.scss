@@ -1,5 +1,5 @@
 // Global styles. The order matters: tokens first, because the theme and everything after it read
-// them. The fonts and the icon font are loaded by the `styles` list in angular.json, because their
+// them. The fonts are loaded by the `styles` list in angular.json, because their
 // CSS references font files that only the bundler can resolve.
 @use './styles/tokens';
 @use './styles/theme';

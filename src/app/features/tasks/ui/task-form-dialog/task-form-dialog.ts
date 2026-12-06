@@ -16,7 +16,6 @@ import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/cor
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -24,6 +23,7 @@ import { filter, map } from 'rxjs';
 
 import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 import { ErrorBanner } from '@shared/ui/error-banner/error-banner';
+import { SvgIcon } from '@shared/ui/icon/svg-icon';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import { NOW } from '@shared/utils/clock';
 import { injectIsPhone } from '@shared/utils/is-phone';
@@ -93,10 +93,10 @@ const FIELDS: readonly Field[] = [
     MatDatepickerModule,
     MatDialogModule,
     MatFormFieldModule,
-    MatIconModule,
     MatInputModule,
     MatSelectModule,
     ReactiveFormsModule,
+    SvgIcon,
     TextFieldModule,
     TranslocoPipe,
   ],

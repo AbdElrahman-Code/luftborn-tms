@@ -1,40 +1,29 @@
-import {
-  EnvironmentProviders,
-  inject,
-  makeEnvironmentProviders,
-  provideAppInitializer,
-} from '@angular/core';
-import { MatIconRegistry } from '@angular/material/icon';
+import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBarConfig } from '@angular/material/snack-bar';
-
-/**
- * CSS class of the self-hosted Material Symbols Outlined font (`material-symbols/outlined.css`,
- * loaded by the `styles` list in angular.json). `<mat-icon>name</mat-icon>` renders the ligature
- * called `name` in this font.
- */
-export const ICON_FONT_SET_CLASS = 'material-symbols-outlined';
 
 /** How long a snackbar stays, DESIGN 8.5. */
 export const SNACK_BAR_DURATION_MS = 4000;
 
 /**
- * App-wide Angular Material defaults.
- *
- * - Every `<mat-icon>` uses Material Symbols Outlined instead of the Google-hosted Material Icons
- *   that the library assumes. Set by an initializer, so it is in place before the first icon.
- * - Snackbars last 4 seconds and are announced politely: the library's default is `assertive`,
- *   which interrupts the screen reader for a message such as "Task created" (DESIGN 8.5).
+ * The app's own class on every snackbar's overlay pane, so a style can react to a snackbar being on
+ * screen without reaching into Material's internal class names (the phone's floating button steps
+ * up over it).
+ */
+export const SNACK_BAR_PANEL_CLASS = 'tms-snack-bar';
+
+/**
+ * App-wide Angular Material defaults: snackbars last 4 seconds, carry the app's panel class, and
+ * are announced politely. The library's default is `assertive`, which interrupts the screen reader
+ * for a message such as "Task created" (DESIGN 8.5).
  */
 export function provideMaterialDefaults(): EnvironmentProviders {
   return makeEnvironmentProviders([
-    provideAppInitializer(() => {
-      inject(MatIconRegistry).setDefaultFontSetClass(ICON_FONT_SET_CLASS);
-    }),
     {
       provide: MAT_SNACK_BAR_DEFAULT_OPTIONS,
       useValue: {
         duration: SNACK_BAR_DURATION_MS,
         politeness: 'polite',
+        panelClass: SNACK_BAR_PANEL_CLASS,
       } satisfies MatSnackBarConfig,
     },
   ]);

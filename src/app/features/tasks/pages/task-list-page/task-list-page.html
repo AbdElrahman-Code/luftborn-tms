@@ -23,7 +23,7 @@
   } @else if (!store.loading()) {
     @if (store.tasks().length === 0) {
       <app-empty-state
-        icon="checklist"
+        [glyph]="emoji.logo"
         [heading]="'tasks.list.empty' | transloco"
         [hint]="'tasks.list.emptyHint' | transloco"
       >

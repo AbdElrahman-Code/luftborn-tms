@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -8,11 +7,12 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { isLanguageCode, LanguageService } from '@core/i18n/language.service';
 import { DemoData } from '@core/state/demo-data';
 import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
+import { SvgIcon } from '@shared/ui/icon/svg-icon';
 
 /** Language of the interface, and the way back to the sample data of the demo. */
 @Component({
   selector: 'app-settings',
-  imports: [MatFormFieldModule, MatIconModule, MatSelectModule, TranslocoPipe],
+  imports: [MatFormFieldModule, MatSelectModule, SvgIcon, TranslocoPipe],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

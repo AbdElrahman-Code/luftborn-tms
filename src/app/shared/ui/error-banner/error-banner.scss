@@ -1,28 +1,33 @@
-@use '../../styles/tokens' as t;
+@use '@angular/material' as mat;
 
 :host {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-block: 8px;
-  padding-inline: 16px 8px;
-  border-radius: t.token('radius-md');
-  border-inline-start: 4px solid t.token('color-danger');
-  background: t.token('color-danger-bg');
-  color: t.token('color-danger-text');
+  gap: var(--tms-space-8);
+  padding-block: var(--tms-space-8);
+  padding-inline: var(--tms-space-16) var(--tms-space-8);
+  border-radius: var(--tms-radius-md);
+  border-inline-start: var(--tms-border-width-accent) solid var(--tms-color-danger);
+  background: var(--tms-color-danger-bg);
+  color: var(--tms-color-danger-text);
 }
 
-.icon {
+.glyph {
   flex: none;
 }
 
 .message {
   flex: 1;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--tms-font-size-body);
 }
 
 .retry {
   flex: none;
-  --mat-button-text-label-text-color: #{t.token('color-danger-text')};
+
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--tms-color-danger-text),
+    )
+  );
 }

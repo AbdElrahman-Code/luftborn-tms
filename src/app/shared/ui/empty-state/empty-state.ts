@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 
 /**
  * "There is nothing here", with an optional hint and whatever action fits, projected in as content
@@ -10,12 +9,9 @@ import { MatIconModule } from '@angular/material/icon';
  */
 @Component({
   selector: 'app-empty-state',
-  imports: [MatIconModule],
   template: `
-    @if (icon(); as name) {
-      <mat-icon class="icon" fontSet="material-symbols-outlined" aria-hidden="true">
-        {{ name }}
-      </mat-icon>
+    @if (glyph(); as glyph) {
+      <span class="glyph" aria-hidden="true">{{ glyph }}</span>
     }
     <p class="heading">{{ heading() }}</p>
     @if (hint(); as text) {
@@ -34,8 +30,8 @@ export class EmptyState {
   /** A second line that says what to do about it. */
   readonly hint = input<string>();
 
-  /** A Material Symbols ligature name, e.g. `search_off`. */
-  readonly icon = input<string>();
+  /** An emoji from the design's set (see `EMOJI`), shown large above the heading. */
+  readonly glyph = input<string>();
 
   /** Announce the message politely when it appears. */
   readonly live = input(false);
