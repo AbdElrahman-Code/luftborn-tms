@@ -17,6 +17,15 @@
     "newTask": "New Task",
     "comingSoon": "Coming soon"
   },
+  "dashboard": {
+    "stats": {
+      "label": "Task statistics",
+      "total": "Total Tasks",
+      "completed": "Completed",
+      "inProgress": "In Progress",
+      "overdue": "Overdue"
+    }
+  },
   "header": {
     "logo": "Task Manager",
     "menu": "Menu",

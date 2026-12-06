@@ -1,22 +1,54 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { BoardPage } from '@features/tasks';
+import { BoardPage, TaskStore } from '@features/tasks';
+import { injectActiveLang } from '@shared/utils/active-lang';
+import { buildStatCards } from './stat-cards';
+import { StatCard } from './ui/stat-card/stat-card';
 
 /**
- * The dashboard (DESIGN 2): the tasks feature's board, with its filter bar, under the page's
- * heading. Figma shows no heading, so it is there for screen readers only.
- *
- * The four stat cards come in a later phase and go in the region marked below.
+ * The dashboard (DESIGN 2): the row of four stat cards above the tasks feature's board and its
+ * filter bar, under the page's heading. Figma shows no heading, so it is there for screen readers
+ * only.
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [BoardPage, TranslocoPipe],
+  imports: [BoardPage, StatCard, TranslocoPipe],
   template: `
     <h1 class="tms-visually-hidden">{{ 'nav.dashboard' | transloco }}</h1>
-    <!-- STAT CARDS PLACEHOLDER: the stat card row (DESIGN 3.7) goes here in a later phase. -->
+    <section class="stats" [attr.aria-label]="'dashboard.stats.label' | transloco">
+      <ul class="stat-list" role="list">
+        @for (card of cards(); track card.kind) {
+          <li class="stat-item">
+            <app-stat-card
+              [kind]="card.kind"
+              [glyph]="card.glyph"
+              [label]="card.labelKey | transloco"
+              [value]="failed() ? undefined : numbers().format(card.value)"
+              [change]="card.change"
+              [tone]="card.tone"
+              [loading]="store.loading()"
+            />
+          </li>
+        }
+      </ul>
+    </section>
     <app-board-page />
   `,
+  styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Dashboard {}
+export class Dashboard {
+  protected readonly store = inject(TaskStore);
+  private readonly lang = injectActiveLang();
+
+  protected readonly cards = computed(() =>
+    buildStatCards(this.store.stats(), this.store.statistics()),
+  );
+
+  /** The tasks could not be loaded, so the counts are unknown rather than zero. */
+  protected readonly failed = computed(() => this.store.error() !== undefined);
+
+  /** Numbers in the digits of the active language. */
+  protected readonly numbers = computed(() => new Intl.NumberFormat(this.lang()));
+}

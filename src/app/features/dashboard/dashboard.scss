@@ -1,0 +1,34 @@
+@use '../../shared/styles/tokens' as t;
+
+// Main (DESIGN 2): the stat row, the filter bar and the board, 32px apart. The stat row is four
+// cards with 24px between them (386px each in the 1920 frame); 2 x 2 below a small desktop (8.7).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-32);
+
+  @include t.phone {
+    gap: var(--tms-space-16);
+  }
+}
+
+.stat-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tms-space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include t.below-desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include t.phone {
+    gap: var(--tms-space-16);
+  }
+}
+
+.stat-item {
+  display: grid;
+}

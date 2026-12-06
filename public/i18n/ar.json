@@ -17,6 +17,15 @@
     "newTask": "مهمة جديدة",
     "comingSoon": "قريبًا"
   },
+  "dashboard": {
+    "stats": {
+      "label": "إحصاءات المهام",
+      "total": "إجمالي المهام",
+      "completed": "المكتملة",
+      "inProgress": "قيد التنفيذ",
+      "overdue": "المتأخرة"
+    }
+  },
   "header": {
     "logo": "مدير المهام",
     "menu": "القائمة",

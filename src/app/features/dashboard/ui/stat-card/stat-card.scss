@@ -1,0 +1,83 @@
+// Stat card (DESIGN 3.7): 386 x 176.77 in the 1920 frame, a white panel with the stat shadow and an
+// 8px radius. Figma positions the three rows absolutely; the paddings and gaps below put them at the
+// same offsets (header at 23px, value at 77.39px, change at 132.58px). Each card has its own glyph,
+// label, value and change sizes; `data-kind` picks them.
+:host {
+  --glyph-size: var(--tms-stat-total-glyph-size);
+  --label-size: var(--tms-stat-total-label-size);
+  --value-size: var(--tms-stat-total-value-size);
+  --change-size: var(--tms-stat-total-change-size);
+
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding-block: var(--tms-stat-card-padding-block-start) var(--tms-stat-card-padding-block-end);
+  padding-inline: var(--tms-stat-card-padding-inline);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-stat);
+}
+
+:host([data-kind='completed']) {
+  --glyph-size: var(--tms-stat-completed-glyph-size);
+  --label-size: var(--tms-stat-completed-label-size);
+  --value-size: var(--tms-stat-completed-value-size);
+  --change-size: var(--tms-stat-completed-change-size);
+}
+
+:host([data-kind='in-progress']) {
+  --glyph-size: var(--tms-stat-in-progress-glyph-size);
+  --label-size: var(--tms-stat-in-progress-label-size);
+  --value-size: var(--tms-stat-in-progress-value-size);
+  --change-size: var(--tms-stat-in-progress-change-size);
+}
+
+:host([data-kind='overdue']) {
+  --glyph-size: var(--tms-stat-overdue-glyph-size);
+  --label-size: var(--tms-stat-overdue-label-size);
+  --value-size: var(--tms-stat-overdue-value-size);
+  --change-size: var(--tms-stat-overdue-change-size);
+}
+
+p {
+  margin: 0;
+  white-space: nowrap;
+}
+
+// Header (set 2 variants 6 to 9): the glyph and the label 8px apart, both muted Regular.
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--tms-space-8);
+  color: var(--tms-color-text-muted);
+  font-size: var(--label-size);
+  line-height: var(--tms-stat-label-line-height);
+}
+
+.glyph {
+  font-size: var(--glyph-size);
+  line-height: var(--tms-stat-glyph-line-height);
+}
+
+.value {
+  margin-block-start: var(--tms-stat-card-value-gap);
+  color: var(--tms-color-text);
+  font-size: var(--value-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-stat-value-line-height);
+}
+
+.change {
+  margin-block-start: var(--tms-stat-card-change-gap);
+  color: var(--tms-color-text-muted);
+  font-size: var(--change-size);
+  line-height: var(--tms-stat-change-line-height);
+}
+
+.change[data-tone='positive'] {
+  color: var(--tms-color-success);
+}
+
+.change[data-tone='negative'] {
+  color: var(--tms-color-danger);
+}
