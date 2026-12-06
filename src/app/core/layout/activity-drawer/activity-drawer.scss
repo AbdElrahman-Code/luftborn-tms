@@ -7,18 +7,18 @@
 
 header {
   display: flex;
+  font-size: var(--tms-control-icon-size);
   align-items: center;
   justify-content: space-between;
   gap: var(--tms-space-16);
 }
 
 h2 {
-  font-size: var(--tms-font-size-18);
+  font-size: var(--tms-font-size-title);
   font-weight: var(--tms-font-weight-bold);
-  line-height: var(--tms-line-height-tight);
+  line-height: var(--tms-line-height-heading);
 }
 
-// The drawer is white, which is the only background that muted text is allowed on (8.1).
 p {
   color: var(--tms-color-text-muted);
 }
@@ -46,10 +46,10 @@ p {
 
 .text {
   color: var(--tms-color-text);
-  font-size: var(--tms-font-size-14);
+  font-size: var(--tms-font-size-body);
 }
 
 .when {
   color: var(--tms-color-text-muted);
-  font-size: var(--tms-font-size-12);
+  font-size: var(--tms-font-size-small);
 }

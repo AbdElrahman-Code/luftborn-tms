@@ -1,3 +1,5 @@
+@use '../../../shared/styles/tokens' as t;
+
 :host {
   display: block;
 }
@@ -12,6 +14,14 @@
 
 .body {
   min-block-size: 0;
+}
+
+// The aside (DESIGN 2): exactly 240px of white with the panel shadow. A fixed sidenav gets neither
+// from Material, which draws a 1px divider (narrowing the nav to 191px) and no shadow, so the app's
+// own class sets both; the shadow falls on the page, as the drawer sits above the content.
+.body .sidenav {
+  border-inline-end-width: 0;
+  box-shadow: var(--tms-shadow-panel);
 }
 
 // The recent activity needs more room than the navigation, but never more than the screen has.
@@ -34,14 +44,14 @@
   }
 }
 
-@media (min-width: 600px) {
+@include t.from-tablet {
   .main {
     padding: var(--tms-space-24);
   }
 }
 
-@media (min-width: 960px) {
+@include t.from-desktop {
   .main {
-    padding: var(--tms-space-32);
+    padding: var(--tms-main-padding);
   }
 }

@@ -11,12 +11,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LANGUAGES, LanguageCode } from '@core/i18n/language.service';
+import { EMOJI } from '@shared/ui/icon/emoji';
+import { SvgIcon } from '@shared/ui/icon/svg-icon';
 import { injectActiveLang } from '@shared/utils/active-lang';
 
 /**
@@ -32,7 +33,7 @@ import { injectActiveLang } from '@shared/utils/active-lang';
  */
 @Component({
   selector: 'app-header',
-  imports: [MatIconModule, MatMenuModule, RouterLink, TranslocoPipe],
+  imports: [MatMenuModule, RouterLink, SvgIcon, TranslocoPipe],
   templateUrl: './header.html',
   styleUrl: './header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +60,7 @@ export class Header {
   readonly languageChange = output<LanguageCode>();
 
   protected readonly languages = LANGUAGES;
+  protected readonly emoji = EMOJI;
 
   private readonly activeLang = injectActiveLang();
 

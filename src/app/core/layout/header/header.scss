@@ -1,6 +1,8 @@
-// The bar of Figma (2, 3.1 to 3.4), 64px high on a white surface with the panel shadow. Widths
-// are derived from the desktop frame (8.7): the search box is 400px, 320px on a small desktop and
-// 280px on a tablet, and on a phone it is an icon that expands over the whole bar. Everything uses
+@use '../../../shared/styles/tokens' as t;
+
+// The bar of Figma (2, 3.1 to 3.4): 64px high on a white surface with the panel shadow, the logo,
+// the search box and the actions spread across it. Below Figma's width (8.7) the search box is
+// 320px, 280px on a tablet, and on a phone an icon that expands over the whole bar. Everything uses
 // logical properties, so the bar mirrors itself in right-to-left.
 
 :host {
@@ -12,16 +14,20 @@
 }
 
 .header {
-  --search-width: 400px;
+  --search-width: var(--tms-search-width);
 
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  column-gap: var(--tms-space-16);
+  justify-content: space-between;
+  gap: var(--tms-space-16);
   min-block-size: var(--tms-header-height);
-  padding-inline: var(--tms-space-24);
+  padding-inline: var(--tms-header-padding-inline);
   background-color: var(--tms-color-surface);
   box-shadow: var(--tms-shadow-panel);
+
+  @include t.figma-desktop {
+    padding-inline-end: var(--tms-header-padding-end-desktop);
+  }
 }
 
 .start,
@@ -32,21 +38,21 @@
 }
 
 .start {
+  flex: 0 1 auto;
   gap: var(--tms-space-8);
 }
 
 .end {
-  justify-content: flex-end;
+  flex: none;
   gap: var(--tms-space-16);
 }
 
-// Logo: a 32px tile and the title, 8px apart (3.1).
+// Logo (3.1): a 32px tile with the 📋 glyph and the title, 8px apart.
 .logo {
   display: flex;
   align-items: center;
   gap: var(--tms-space-8);
   min-inline-size: 0;
-  min-block-size: var(--tms-hit-target-min);
   border-radius: var(--tms-radius-sm);
   color: var(--tms-color-primary);
   text-decoration: none;
@@ -56,78 +62,50 @@
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: var(--tms-logo-tile-size);
+  block-size: var(--tms-logo-tile-size);
   border-radius: var(--tms-radius-md);
   background-color: var(--tms-color-primary);
   color: var(--tms-color-surface);
-
-  mat-icon {
-    inline-size: 20px;
-    block-size: 20px;
-    font-size: 20px;
-  }
+  font-size: var(--tms-logo-glyph-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-logo-glyph-line-height);
 }
 
-// If the room runs out, for example with the text enlarged, the title is cut short with an ellipsis
-// and does not run under the search box. The padding, taken back by the margin, gives the clip room
-// for the tail of Arabic letters, which reaches below the 1.25 line.
+// If the room runs out, for example with the text enlarged, the title is cut short with an
+// ellipsis and does not run under the search box.
 .logo-title {
   min-inline-size: 0;
-  margin-block: calc(-1 * var(--tms-space-4));
-  padding-block: var(--tms-space-4);
   overflow: hidden;
-  font-size: var(--tms-font-size-24);
+  font-size: var(--tms-logo-title-size);
   font-weight: var(--tms-font-weight-bold);
-  line-height: var(--tms-line-height-tight);
+  line-height: var(--tms-logo-title-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-// Search (3.2): the border is the muted grey and not Figma's #E0E0E0, which is 1.3:1 on white where
-// the edge of a field needs 3:1 (WCAG 1.4.11). The focus ring is the global one.
+// Search (3.2): 400 x 33, a 1px #E0E0E0 border, the placeholder "🔍 Search tasks..." in muted
+// Regular 12.4px. The focus ring is the global one.
 .search-area {
+  flex: none;
   inline-size: var(--search-width);
 }
 
-.search {
-  position: relative;
+.search input {
+  inline-size: 100%;
+  block-size: var(--tms-search-height);
+  padding-block: calc(var(--tms-search-padding-block) - var(--tms-border-width));
+  padding-inline: calc(var(--tms-search-padding-inline) - var(--tms-border-width));
+  border: var(--tms-border-width) solid var(--tms-color-border);
+  border-radius: var(--tms-radius-sm);
+  background-color: var(--tms-color-surface);
+  color: var(--tms-color-text);
+  font-size: var(--tms-search-font-size);
+  line-height: var(--tms-line-height-normal);
 
-  // A wrapper places the icon. Material Symbols force `direction: ltr` on the icon itself, so a
-  // logical offset on it would stay on the left in right-to-left.
-  .search-icon {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: var(--tms-space-8);
-    display: grid;
-    place-items: center;
+  &::placeholder {
     color: var(--tms-color-text-muted);
-    pointer-events: none;
-  }
-
-  mat-icon {
-    inline-size: 20px;
-    block-size: 20px;
-    font-size: 20px;
-  }
-
-  input {
-    box-sizing: border-box;
-    inline-size: 100%;
-    block-size: 36px;
-    padding-block: 0;
-    padding-inline: 36px var(--tms-space-16);
-    border: var(--tms-border-width) solid var(--tms-color-text-muted);
-    border-radius: var(--tms-radius-sm);
-    background-color: var(--tms-color-surface);
-    color: var(--tms-color-text);
-    font-size: var(--tms-font-size-14);
-    line-height: var(--tms-line-height-control);
-
-    &::placeholder {
-      color: var(--tms-color-text-muted);
-      opacity: 1;
-    }
+    opacity: 1;
   }
 }
 
@@ -136,47 +114,77 @@
   display: none;
 }
 
-// Avatar (3.4): a 40px circle with the initials. Figma gives it no hover state.
+// The bell (3.3): the 🔔 glyph at 20px in the 40px icon button.
+.bell {
+  font-size: var(--tms-bell-glyph-size);
+  line-height: var(--tms-line-height-normal);
+}
+
+// The unread count on the bell (not in Figma). It sits on the bell's top end corner, mirrored in
+// right-to-left, and does not take part in layout.
+.badge {
+  position: absolute;
+  inset-block-start: var(--tms-space-4);
+  inset-inline-end: var(--tms-space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tms-bell-badge-size);
+  block-size: var(--tms-bell-badge-size);
+  padding-inline: var(--tms-space-3);
+  border-radius: var(--tms-radius-pill);
+  background-color: var(--tms-color-danger);
+  color: var(--tms-color-surface);
+  font-size: var(--tms-bell-badge-font-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: 1;
+  pointer-events: none;
+}
+
+// Avatar (3.4): a 40px circle with the initials in Bold 15.9px. Figma gives it no hover state.
 .avatar {
+  position: relative;
   flex: none;
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: var(--tms-avatar-size-md);
+  block-size: var(--tms-avatar-size-md);
   padding: 0;
   border: 0;
   border-radius: var(--tms-radius-circle);
   background-color: var(--tms-color-primary);
   color: var(--tms-color-surface);
-  font-size: var(--tms-font-size-15);
+  font-size: var(--tms-avatar-font-size-md);
   font-weight: var(--tms-font-weight-bold);
-  line-height: 1;
+  line-height: var(--tms-avatar-line-height-md);
   cursor: pointer;
+
+  @include t.hit-area;
 }
 
-// Keeps the room of the check mark in the language that is not active, so the names line up.
+// The language menu (not in Figma): a check mark before the active language. The other keeps the
+// room of the mark, so the names line up.
+.menu-check {
+  margin-inline-end: var(--tms-space-16);
+  font-size: var(--tms-control-icon-size);
+}
+
 .menu-check--hidden {
   visibility: hidden;
 }
 
-@media (pointer: coarse) {
-  .avatar {
-    inline-size: var(--tms-hit-target-touch);
-    block-size: var(--tms-hit-target-touch);
-  }
+// The line icons of the controls Figma does not draw.
+app-svg-icon {
+  font-size: var(--tms-control-icon-size);
+}
 
-  .search input {
-    block-size: var(--tms-hit-target-touch);
+@include t.below-figma-desktop {
+  .header {
+    --search-width: var(--tms-search-width-small-desktop);
   }
 }
 
-@media (max-width: 1279.98px) {
+@include t.below-desktop {
   .header {
-    --search-width: 320px;
-  }
-}
-
-@media (max-width: 959.98px) {
-  .header {
-    --search-width: 280px;
+    --search-width: var(--tms-search-width-tablet);
   }
 }
 
@@ -184,19 +192,13 @@
 // 900px it is left to screen readers and the logo is the tile alone.
 @media (max-width: 899.98px) {
   .logo-title {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    @include t.visually-hidden;
   }
 }
 
 // Phone: logo, a search icon, bell and avatar in one row; the icon expands the box over the row.
-@media (max-width: 599.98px) {
+@include t.phone {
   .header {
-    display: flex;
     gap: var(--tms-space-8);
     padding-inline: var(--tms-space-16);
   }
@@ -210,7 +212,6 @@
   }
 
   .search-area {
-    flex: none;
     inline-size: auto;
   }
 
@@ -253,31 +254,7 @@
 
     // iOS zooms into a field with text smaller than 16px when it takes focus.
     .search input {
-      font-size: 1rem;
+      font-size: var(--tms-font-size-input-touch);
     }
   }
-}
-
-.bell {
-  position: relative;
-}
-
-// The unread count on the bell. It sits on the bell's top end corner, mirrored in RTL.
-.badge {
-  position: absolute;
-  inset-block-start: var(--tms-space-4);
-  inset-inline-end: var(--tms-space-4);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 16px;
-  block-size: 16px;
-  padding-inline: var(--tms-space-3);
-  border-radius: 8px;
-  background-color: var(--tms-color-danger-strong);
-  color: var(--tms-color-surface);
-  font-size: var(--tms-font-size-11);
-  font-weight: var(--tms-font-weight-bold);
-  line-height: 1;
-  pointer-events: none;
 }

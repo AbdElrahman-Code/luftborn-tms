@@ -9,11 +9,11 @@
         [attr.aria-expanded]="menuOpen()"
         (click)="menuToggle.emit()"
       >
-        <mat-icon aria-hidden="true">menu</mat-icon>
+        <app-svg-icon name="menu" />
       </button>
     }
     <a class="logo" routerLink="/dashboard">
-      <span class="logo-tile" aria-hidden="true"><mat-icon>assignment</mat-icon></span>
+      <span class="logo-tile" aria-hidden="true">{{ emoji.logo }}</span>
       <span class="logo-title">{{ 'header.logo' | transloco }}</span>
     </a>
   </div>
@@ -30,7 +30,7 @@
       [attr.aria-expanded]="searchOpen()"
       (click)="openSearch()"
     >
-      <mat-icon aria-hidden="true">search</mat-icon>
+      <app-svg-icon name="search" />
     </button>
 
     <div class="search-field">
@@ -41,18 +41,17 @@
         [attr.aria-label]="'header.search.close' | transloco"
         (click)="closeSearch()"
       >
-        <mat-icon aria-hidden="true" class="tms-mirror-rtl">arrow_back</mat-icon>
+        <app-svg-icon name="back" class="tms-mirror-rtl" />
       </button>
 
       <div class="search">
-        <span class="search-icon"><mat-icon aria-hidden="true">search</mat-icon></span>
         <input
           #searchInput
           id="app-search"
           type="search"
           autocomplete="off"
           [value]="searchQuery()"
-          [placeholder]="'header.search.placeholder' | transloco"
+          [placeholder]="emoji.search + ' ' + ('header.search.placeholder' | transloco)"
           [attr.aria-label]="'header.search.label' | transloco"
           (input)="onSearchInput($event)"
           (keydown.escape)="onSearchEscape($event)"
@@ -72,7 +71,7 @@
       [attr.aria-expanded]="activityOpen()"
       (click)="activityToggle.emit()"
     >
-      <mat-icon aria-hidden="true">notifications</mat-icon>
+      <span class="bell-glyph" aria-hidden="true">{{ emoji.bell }}</span>
       @if (unreadActivity() > 0) {
         <span class="badge" aria-hidden="true">{{ unreadBadge() }}</span>
       }
@@ -110,9 +109,11 @@
         [attr.aria-checked]="item.code === language()"
         (click)="languageChange.emit(item.code)"
       >
-        <mat-icon aria-hidden="true" [class.menu-check--hidden]="item.code !== language()">
-          check
-        </mat-icon>
+        <app-svg-icon
+          name="check"
+          class="menu-check"
+          [class.menu-check--hidden]="item.code !== language()"
+        />
         <span>{{ item.nativeName }}</span>
       </button>
     }

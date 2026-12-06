@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { EMOJI } from '@shared/ui/icon/emoji';
 import { NAV_ITEMS } from '../nav-items';
 
 /**
@@ -12,13 +12,14 @@ import { NAV_ITEMS } from '../nav-items';
  */
 @Component({
   selector: 'app-sidebar',
-  imports: [MatIconModule, MatTooltipModule, RouterLink, RouterLinkActive, TranslocoPipe],
+  imports: [MatTooltipModule, RouterLink, RouterLinkActive, TranslocoPipe],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sidebar {
   protected readonly items = NAV_ITEMS;
+  protected readonly emoji = EMOJI;
 
   /** Whether there is anything that "New Task" could open. */
   readonly showNewTask = input(true);

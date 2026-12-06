@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { SvgIcon } from '@shared/ui/icon/svg-icon';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import { NOW } from '@shared/utils/clock';
 import { ActivityEntry, ActivityFeed } from '@core/state/activity-feed';
@@ -25,7 +25,7 @@ interface ActivityLine {
  */
 @Component({
   selector: 'app-activity-drawer',
-  imports: [MatIconModule, TranslocoPipe],
+  imports: [SvgIcon, TranslocoPipe],
   templateUrl: './activity-drawer.html',
   styleUrl: './activity-drawer.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

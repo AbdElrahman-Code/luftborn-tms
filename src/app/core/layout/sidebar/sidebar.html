@@ -5,13 +5,14 @@
         @if (item.route) {
           <a
             class="nav-item"
+            [attr.data-nav]="item.id"
             routerLinkActive="nav-item--active"
             ariaCurrentWhenActive="page"
             [routerLink]="item.route"
             (click)="navigated.emit()"
           >
-            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-            <span>{{ item.labelKey | transloco }}</span>
+            <span class="nav-glyph" aria-hidden="true">{{ emoji[item.emoji] }}</span>
+            <span class="nav-label">{{ item.labelKey | transloco }}</span>
           </a>
         } @else {
           <!--
@@ -22,10 +23,11 @@
             type="button"
             class="nav-item"
             aria-disabled="true"
+            [attr.data-nav]="item.id"
             [matTooltip]="'nav.comingSoon' | transloco"
           >
-            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-            <span>{{ item.labelKey | transloco }}</span>
+            <span class="nav-glyph" aria-hidden="true">{{ emoji[item.emoji] }}</span>
+            <span class="nav-label">{{ item.labelKey | transloco }}</span>
           </button>
         }
       </li>
@@ -35,7 +37,6 @@
 
 @if (showNewTask()) {
   <button type="button" class="tms-btn tms-btn--primary new-task" (click)="newTask.emit()">
-    <mat-icon aria-hidden="true">add</mat-icon>
-    {{ 'nav.newTask' | transloco }}
+    <span aria-hidden="true">+&nbsp;</span>{{ 'nav.newTask' | transloco }}
   </button>
 }

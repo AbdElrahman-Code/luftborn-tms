@@ -1,4 +1,5 @@
-// Figma: 24px padding, the nav and the button 52px apart, items 45px high with 4px between them.
+// The aside of Figma (2, 3.5, 3.6): 24px padding, the nav and the "+ New Task" button 52px apart,
+// nav items 45px high with 4px between them.
 :host {
   display: flex;
   flex-direction: column;
@@ -15,43 +16,84 @@
   list-style: none;
 }
 
+// Nav item (3.5): the glyph and the label 8px apart, padded 8px 16px, 4px radius. Every item has
+// its own glyph and label size in Figma; `data-nav` picks them.
 .nav-item {
+  --glyph-size: var(--tms-nav-dashboard-glyph-size);
+  --label-size: var(--tms-nav-dashboard-label-size);
+
   display: flex;
   align-items: center;
   gap: var(--tms-space-8);
   inline-size: 100%;
-  min-block-size: 45px;
+  min-block-size: var(--tms-nav-item-min-height);
   padding: var(--tms-space-8) var(--tms-space-16);
   border: 0;
   border-radius: var(--tms-radius-sm);
   background-color: transparent;
   color: var(--tms-color-text);
-  font-size: var(--tms-font-size-13);
-  line-height: var(--tms-line-height-base);
+  font-weight: var(--tms-font-weight-regular);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
   transition: background-color var(--tms-duration-hover) var(--tms-ease-out);
 }
 
-// The current page: Figma's blue fill with white text, and no hover state of its own.
+.nav-glyph {
+  font-size: var(--glyph-size);
+  line-height: var(--tms-nav-glyph-line-height);
+}
+
+.nav-label {
+  font-size: var(--label-size);
+  line-height: var(--tms-nav-label-line-height);
+}
+
+[data-nav='tasks'] {
+  --glyph-size: var(--tms-nav-tasks-glyph-size);
+  --label-size: var(--tms-nav-tasks-label-size);
+}
+
+[data-nav='calendar'] {
+  --glyph-size: var(--tms-nav-calendar-glyph-size);
+  --label-size: var(--tms-nav-calendar-label-size);
+}
+
+[data-nav='analytics'] {
+  --glyph-size: var(--tms-nav-analytics-glyph-size);
+  --label-size: var(--tms-nav-analytics-label-size);
+}
+
+[data-nav='team'] {
+  --glyph-size: var(--tms-nav-team-glyph-size);
+  --label-size: var(--tms-nav-team-label-size);
+}
+
+[data-nav='settings'] {
+  --glyph-size: var(--tms-nav-settings-glyph-size);
+  --label-size: var(--tms-nav-settings-label-size);
+}
+
+// The current page (set 2 variant 10): the primary fill with white text, and no hover state.
 .nav-item--active {
   background-color: var(--tms-color-primary);
   color: var(--tms-color-surface);
 }
 
-// A page that is not there yet: dimmed, and it does nothing.
+// A page that is not there yet (Calendar) looks like every other item, as in Figma, and does
+// nothing: it is `aria-disabled` and its tooltip says "Coming soon".
 .nav-item[aria-disabled='true'] {
-  opacity: var(--tms-opacity-disabled);
   cursor: not-allowed;
 }
 
 @media (hover: hover) {
-  .nav-item:not(.nav-item--active, [aria-disabled='true']):hover {
+  .nav-item:not(.nav-item--active):hover {
     background-color: var(--tms-color-hover-overlay);
   }
 }
 
+// "+ New Task" (set 1 variant 2): the full 192px width of the nav.
 .new-task {
   inline-size: 100%;
+  gap: 0;
 }
