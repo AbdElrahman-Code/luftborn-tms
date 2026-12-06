@@ -1,12 +1,14 @@
 @use '../../styles/tokens' as t;
 
 // Doughnut chart. The ring is SVG and carries no words; the total, the legend and the data table
-// are HTML, so they follow the language, the reading direction and the text size. Sizes the
-// design tokens do not cover are named here once.
+// are HTML, so they follow the language, the reading direction and the text size. The text wears
+// the card's: the total is a stat card's number, the names and counts are the card's title and
+// name, the shares and captions its muted lines.
 :host {
-  --donut-size: 10rem;
-  --swatch-size: 0.75rem;
-  --legend-min-width: 10rem;
+  // A ring is ten 16px steps across; a legend key is half a step.
+  --donut-size: calc(var(--tms-space-16) * 10);
+  --swatch-size: var(--tms-space-8);
+  --legend-min-width: calc(var(--tms-space-16) * 10);
 
   // The visually hidden table is absolutely positioned: anchor it here, so it cannot scroll the page.
   position: relative;
@@ -41,8 +43,9 @@
   }
 }
 
+// With nothing to show, the ring is the divider colour, the line the card draws between its parts.
 .track {
-  stroke: var(--tms-color-page-bg);
+  stroke: var(--tms-color-border);
 }
 
 .center {
@@ -58,14 +61,15 @@
 
 .total {
   color: var(--tms-color-text);
-  font-size: var(--tms-font-size-heading);
+  font-size: var(--tms-stat-total-value-size);
   font-weight: var(--tms-font-weight-bold);
-  line-height: var(--tms-line-height-heading);
+  line-height: var(--tms-stat-value-line-height);
 }
 
 .caption {
   color: var(--tms-color-text-muted);
-  font-size: var(--tms-font-size-small);
+  font-size: var(--tms-card-description-size);
+  line-height: var(--tms-card-description-line-height);
 }
 
 .legend {
@@ -85,31 +89,35 @@
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--tms-space-8);
-  font-size: var(--tms-font-size-body);
-  line-height: var(--tms-line-height-body);
 }
 
 .swatch {
   inline-size: var(--swatch-size);
   block-size: var(--swatch-size);
-  border-radius: var(--tms-radius-sm);
+  border-radius: var(--tms-radius-circle);
   background-color: var(--swatch);
 }
 
 .name {
   color: var(--tms-color-text);
+  font-size: var(--tms-card-name-size);
+  line-height: var(--tms-card-meta-line-height);
   overflow-wrap: anywhere;
 }
 
 .count {
   color: var(--tms-color-text);
-  font-weight: var(--tms-font-weight-bold);
+  font-size: var(--tms-card-title-size);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-card-title-line-height);
 }
 
 .share {
   color: var(--tms-color-text-muted);
+  font-size: var(--tms-card-tag-size);
   font-variant-numeric: tabular-nums;
+  line-height: var(--tms-card-meta-line-height);
   text-align: end;
 }
 

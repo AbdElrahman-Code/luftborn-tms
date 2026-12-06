@@ -1,17 +1,16 @@
 @use '../../styles/tokens' as t;
 
 // Bar chart. The bars are SVG and carry no words; the names and the numbers are HTML, so they
-// follow the language, the reading direction and the text size. Sizes the design tokens do not
-// cover are named here once.
+// follow the language, the reading direction and the text size. The text wears the card's: the
+// name is the card's name, the number its bold title size. The axis is the 1px divider the card
+// draws between its parts.
 :host {
-  // Marks stay thin (at most 24px); a number needs room past the longest bar; a column needs a
-  // height to grow into, and headroom above it for its number.
-  --bar-thickness: 1.25rem;
-  --bar-value-room: 3rem;
-  --bar-plot-height: 8rem;
-  --bar-value-height: calc(
-    var(--tms-font-size-body) * var(--tms-line-height-body) + var(--tms-space-4)
-  );
+  // Marks stay thin (one 16px step; at most 24px). A number needs room past the longest bar, and
+  // a column needs a height to grow into, with headroom above it for its number.
+  --bar-thickness: var(--tms-space-16);
+  --bar-value-room: calc(var(--tms-space-16) * 3);
+  --bar-plot-height: calc(var(--tms-space-16) * 8);
+  --bar-value-height: calc(var(--tms-card-title-line-height) + var(--tms-space-4));
 
   // The visually hidden table is absolutely positioned: anchor it here, so it cannot scroll the page.
   position: relative;
@@ -39,17 +38,18 @@
 
 .name {
   color: var(--tms-color-text);
-  font-size: var(--tms-font-size-body);
-  line-height: var(--tms-line-height-body);
+  font-size: var(--tms-card-name-size);
+  line-height: var(--tms-card-meta-line-height);
   overflow-wrap: anywhere;
 }
 
-// The box the bar and its number are placed in. The number is placed by `--share`, so it sits
-// just past the end of the bar, wherever that is.
+// The box the bar and its number are placed in, with the axis the bars start from. The number is
+// placed by `--share`, so it sits just past the end of the bar, wherever that is.
 .track {
   position: relative;
   block-size: var(--bar-thickness);
   margin-inline-end: var(--bar-value-room);
+  border-inline-start: var(--tms-border-width) solid var(--tms-color-border);
 }
 
 .mark {
@@ -77,9 +77,10 @@
   display: flex;
   align-items: center;
   color: var(--tms-color-text);
-  font-size: var(--tms-font-size-body);
-  font-weight: var(--tms-font-weight-bold);
+  font-size: var(--tms-card-title-size);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-card-title-line-height);
   white-space: nowrap;
 }
 
@@ -101,13 +102,15 @@
   }
 
   .name {
-    font-size: var(--tms-font-size-small);
     text-align: center;
   }
 
+  // The axis is under the column, not beside it.
   .track {
     block-size: var(--bar-plot-height);
     margin-inline-end: 0;
+    border-inline-start: 0;
+    border-block-end: var(--tms-border-width) solid var(--tms-color-border);
   }
 
   .mark {
