@@ -4,6 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
 import type { Task } from '@features/tasks';
+import { DemoData } from '@core/state/demo-data';
+import { DemoDataService } from './demo-data.service';
 import { provideMockApi } from './provide-mock-api';
 
 describe('provideMockApi', () => {
@@ -57,5 +59,9 @@ describe('provideMockApi', () => {
 
     expect(task.id).toBe(tasks[0].id);
     expect(buildXhr).not.toHaveBeenCalled();
+  });
+
+  it('binds the DemoData port to the demo backend, so a reset restores the seed', () => {
+    expect(TestBed.inject(DemoData)).toBe(TestBed.inject(DemoDataService));
   });
 });

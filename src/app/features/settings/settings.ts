@@ -5,9 +5,9 @@ import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
-import { isLanguageCode, LanguageService } from '../../core/i18n/language.service';
-import { DemoDataService } from '@mock-backend/demo-data.service';
-import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
+import { isLanguageCode, LanguageService } from '@core/i18n/language.service';
+import { DemoData } from '@core/state/demo-data';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 /** Language of the interface, and the way back to the sample data of the demo. */
 @Component({
@@ -19,7 +19,8 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
 })
 export class Settings {
   protected readonly language = inject(LanguageService);
-  private readonly demoData = inject(DemoDataService);
+  /** Only the demo backend can reset its data; with a real API the section is not shown. */
+  protected readonly demoData = inject(DemoData, { optional: true });
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
@@ -51,7 +52,7 @@ export class Settings {
     if (!confirmed) {
       return;
     }
-    this.demoData.reset();
+    this.demoData?.reset();
     this.snackBar.open(this.transloco.translate('settings.demoData.done'));
   }
 }

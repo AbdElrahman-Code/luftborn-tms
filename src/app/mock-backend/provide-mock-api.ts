@@ -16,6 +16,8 @@ import {
   InMemoryDbService,
 } from 'angular-in-memory-web-api';
 
+import { DemoData } from '@core/state/demo-data';
+import { DemoDataService } from './demo-data.service';
 import { InMemoryDataService, MOCK_API_CONFIG } from './in-memory-data.service';
 
 /**
@@ -35,7 +37,8 @@ class MockHttpBackend extends HttpClientBackendService {
 
 /**
  * Serves `api/*` from memory (see {@link InMemoryDataService}) and lets every other URL, such as
- * the translation files, through to the network.
+ * the translation files, through to the network. It also binds the {@link DemoData} port, so the
+ * settings page can offer "Reset demo data".
  *
  * Register it after `provideHttpClient()`: it replaces `HttpBackend`, and the last provider for a
  * token wins.
@@ -62,5 +65,6 @@ export function provideMockApi(
           inject(XhrFactory),
         ),
     },
+    { provide: DemoData, useExisting: DemoDataService },
   ]);
 }

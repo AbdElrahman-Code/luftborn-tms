@@ -1,28 +1,23 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { InMemoryDbService } from 'angular-in-memory-web-api';
 
 import { HTTP_CACHE } from '@core/http/cache.interceptor';
+import { DemoData } from '@core/state/demo-data';
 import { InMemoryDataService } from './in-memory-data.service';
 
 /**
- * "Reset demo data": puts the app back in the state of a first visit.
+ * The demo backend's side of "Reset demo data" (the {@link DemoData} port that core declares):
+ * restores the seed in the in-memory database and forgets what this browser saved.
  *
- * It exists for the demo only, which is why it sits next to the in-memory backend and not in a
- * feature: with a real API there is no such thing as resetting the data from the browser.
+ * It exists for the demo only, which is why it sits next to the in-memory backend: with a real API
+ * there is no such thing as resetting the data from the browser. `provideMockApi()` binds the port
+ * to it.
  */
 @Injectable({ providedIn: 'root' })
-export class DemoDataService {
+export class DemoDataService extends DemoData {
   /** Absent when the app runs without the mock backend, which leaves only the cache to clear. */
   private readonly database = inject(InMemoryDbService, { optional: true });
   private readonly cache = inject(HTTP_CACHE);
-  private readonly resets = signal(0);
-
-  /**
-   * How many times the data has been reset. Whatever loaded data earlier reads this signal in its
-   * request, so that a reset makes it load again; for an `httpResource` that is a dependency of the
-   * URL function.
-   */
-  readonly version = this.resets.asReadonly();
 
   /**
    * Forgets every change made in this browser and restores the seeded tasks, with their dates moved
@@ -31,11 +26,10 @@ export class DemoDataService {
    * The HTTP cache is cleared as well. Otherwise the next list would come from it, for up to a
    * minute, and still show the tasks as they were before the reset.
    */
-  reset(): void {
+  protected override restore(): void {
     if (this.database instanceof InMemoryDataService) {
       this.database.resetDb();
     }
     this.cache.clear();
-    this.resets.update((count) => count + 1);
   }
 }

@@ -13,11 +13,13 @@
   </mat-form-field>
 </section>
 
-<section class="panel" aria-labelledby="settings-demo-data-title">
-  <h2 id="settings-demo-data-title">{{ 'settings.demoData.title' | transloco }}</h2>
-  <p>{{ 'settings.demoData.description' | transloco }}</p>
-  <button type="button" class="tms-btn tms-btn--outline" (click)="resetDemoData()">
-    <mat-icon aria-hidden="true">restart_alt</mat-icon>
-    {{ 'settings.demoData.reset' | transloco }}
-  </button>
-</section>
+@if (demoData) {
+  <section class="panel" aria-labelledby="settings-demo-data-title">
+    <h2 id="settings-demo-data-title">{{ 'settings.demoData.title' | transloco }}</h2>
+    <p>{{ 'settings.demoData.description' | transloco }}</p>
+    <button type="button" class="tms-btn tms-btn--outline" (click)="resetDemoData()">
+      <mat-icon aria-hidden="true">restart_alt</mat-icon>
+      {{ 'settings.demoData.reset' | transloco }}
+    </button>
+  </section>
+}

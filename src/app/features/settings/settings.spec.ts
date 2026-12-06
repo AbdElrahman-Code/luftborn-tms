@@ -6,22 +6,23 @@ import { InMemoryDbService } from 'angular-in-memory-web-api';
 
 import ar from '../../../../public/i18n/ar.json';
 import en from '../../../../public/i18n/en.json';
-import { provideMaterialTesting } from '../../../testing/material';
-import { UI_TEST_TIMEOUT_MS } from '../../../testing/timeouts';
-import { provideTestTransloco } from '../../../testing/transloco';
-import { CacheEntry, HTTP_CACHE } from '../../core/http/cache.interceptor';
-import { LANGUAGE_STORAGE_KEY, LanguageService } from '../../core/i18n/language.service';
+import { provideMaterialTesting } from '@testing/material';
+import { UI_TEST_TIMEOUT_MS } from '@testing/timeouts';
+import { provideTestTransloco } from '@testing/transloco';
+import { CacheEntry, HTTP_CACHE } from '@core/http/cache.interceptor';
+import { LANGUAGE_STORAGE_KEY, LanguageService } from '@core/i18n/language.service';
+import { DemoData } from '@core/state/demo-data';
 import { DemoDataService } from '@mock-backend/demo-data.service';
 import { InMemoryDataService, MockDb } from '@mock-backend/in-memory-data.service';
 import { createSeedTasks } from '@mock-backend/seed-data';
-import { provideMaterialDefaults } from '../../core/theme/provide-material-defaults';
+import { provideMaterialDefaults } from '@core/theme/provide-material-defaults';
 import { Settings } from './settings';
 
 describe('Settings', { timeout: UI_TEST_TIMEOUT_MS }, () => {
   const root = document.documentElement;
   let db: MockDb;
 
-  async function setUp() {
+  async function setUp({ demoBackend = true } = {}) {
     const backend = new InMemoryDataService();
     db = backend.createDb();
     const view = await render(Settings, {
@@ -30,6 +31,7 @@ describe('Settings', { timeout: UI_TEST_TIMEOUT_MS }, () => {
         provideMaterialTesting(),
         provideMaterialDefaults(),
         { provide: InMemoryDbService, useValue: backend },
+        demoBackend ? [{ provide: DemoData, useExisting: DemoDataService }] : [],
       ],
     });
     return { ...view, user: userEvent.setup() };
@@ -60,6 +62,13 @@ describe('Settings', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       screen.getByRole('heading', { level: 2, name: en.settings.demoData.title }),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: en.settings.demoData.reset })).toBeTruthy();
+  });
+
+  it('leaves the demo data out when there is no demo backend to reset', async () => {
+    await setUp({ demoBackend: false });
+
+    expect(screen.queryByRole('heading', { name: en.settings.demoData.title })).toBeNull();
+    expect(screen.queryByRole('button', { name: en.settings.demoData.reset })).toBeNull();
   });
 
   describe('language', () => {
