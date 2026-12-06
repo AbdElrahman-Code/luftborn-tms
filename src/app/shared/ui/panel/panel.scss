@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+// The board's column (DESIGN 2): a white panel, 16px padding, 8px radius, the panel shadow, the
+// header and the content 16px apart. Panels side by side in a grid are as tall as the tallest.
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-16);
+  block-size: 100%;
+  padding: var(--tms-space-16);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
+}
+
+// Header (3.11): the uppercase title and the count badge, over a 2px #E0E0E0 line 10px below them
+// (the line is drawn inside Figma's 10px).
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: calc(
+    var(--tms-column-header-content-height) + var(--tms-column-header-padding-block-end)
+  );
+  padding-block-end: calc(
+    var(--tms-column-header-padding-block-end) - var(--tms-border-width-header)
+  );
+  border-block-end: var(--tms-border-width-header) solid var(--tms-color-border);
+}
+
+.title {
+  margin: 0;
+  color: var(--tms-color-text);
+  font-size: var(--tms-column-title-size);
+  font-weight: var(--tms-font-weight-bold);
+  letter-spacing: var(--tms-letter-spacing-wide);
+  line-height: var(--tms-column-title-line-height);
+  text-transform: uppercase;
+}
+
+// Count badge: a #E0E0E0 pill, 30px wide, Bold, at the size of the To Do column's.
+.count {
+  min-inline-size: var(--tms-count-badge-min-width);
+  padding-block: var(--tms-count-badge-padding-block-start) var(--tms-count-badge-padding-block-end);
+  padding-inline: var(--tms-space-8);
+  border-radius: var(--tms-radius-pill);
+  background-color: var(--tms-color-border);
+  color: var(--tms-color-text);
+  font-size: var(--tms-count-badge-todo-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-count-badge-line-height);
+  text-align: center;
+}
+
+.body {
+  min-inline-size: 0;
+}
