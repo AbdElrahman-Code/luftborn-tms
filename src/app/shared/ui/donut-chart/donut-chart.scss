@@ -1,0 +1,118 @@
+@use '../../styles/tokens' as t;
+
+// Doughnut chart. The ring is SVG and carries no words; the total, the legend and the data table
+// are HTML, so they follow the language, the reading direction and the text size. Sizes the
+// design tokens do not cover are named here once.
+:host {
+  --donut-size: 10rem;
+  --swatch-size: 0.75rem;
+  --legend-min-width: 10rem;
+
+  // The visually hidden table is absolutely positioned: anchor it here, so it cannot scroll the page.
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tms-space-24);
+}
+
+.plot {
+  position: relative;
+  flex: none;
+  inline-size: var(--donut-size);
+  block-size: var(--donut-size);
+}
+
+// Circles start at three o'clock; turned a quarter back, the first arc starts at twelve. A clock
+// runs clockwise in right-to-left languages too, so the ring is not mirrored.
+.ring {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  transform: rotate(-90deg);
+  // Only opacity, and the duration token drops to nearly zero under prefers-reduced-motion.
+  animation: ring-enter var(--tms-duration-enter) var(--tms-ease-out);
+}
+
+@keyframes ring-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.track {
+  stroke: var(--tms-color-page-bg);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+
+.total {
+  color: var(--tms-color-text);
+  font-size: var(--tms-font-size-heading);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-line-height-heading);
+}
+
+.caption {
+  color: var(--tms-color-text-muted);
+  font-size: var(--tms-font-size-small);
+}
+
+.legend {
+  display: flex;
+  flex: 1 1 var(--legend-min-width);
+  flex-direction: column;
+  gap: var(--tms-space-8);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Swatch, name, count, share. Text wears the text colours; the swatch carries the series colour.
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--tms-space-8);
+  font-size: var(--tms-font-size-body);
+  line-height: var(--tms-line-height-body);
+}
+
+.swatch {
+  inline-size: var(--swatch-size);
+  block-size: var(--swatch-size);
+  border-radius: var(--tms-radius-sm);
+  background-color: var(--swatch);
+}
+
+.name {
+  color: var(--tms-color-text);
+  overflow-wrap: anywhere;
+}
+
+.count {
+  color: var(--tms-color-text);
+  font-weight: var(--tms-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.share {
+  color: var(--tms-color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.table {
+  @include t.visually-hidden;
+}
