@@ -13,19 +13,19 @@
 }
 
 :host([data-priority='high']) {
-  background-color: var(--tms-color-danger-bg);
-  color: var(--tms-color-danger);
+  background-color: var(--tms-priority-high-bg);
+  color: var(--tms-priority-high-fg);
   font-size: var(--tms-priority-high-size);
 }
 
 :host([data-priority='medium']) {
-  background-color: var(--tms-color-warning-bg);
-  color: var(--tms-color-warning);
+  background-color: var(--tms-priority-medium-bg);
+  color: var(--tms-priority-medium-fg);
   font-size: var(--tms-priority-medium-size);
 }
 
 :host([data-priority='low']) {
-  background-color: var(--tms-color-warning-bg);
-  color: var(--tms-color-success);
+  background-color: var(--tms-priority-low-bg);
+  color: var(--tms-priority-low-fg);
   font-size: var(--tms-priority-low-size);
 }

@@ -55,6 +55,9 @@
   // letters and digits fall through to Inter. base.scss swaps this in for `html:lang(ar)`.
   --tms-font-family-ar:
     'Noto Sans Arabic', 'Inter Variable', Inter, system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
+  // The icons (`<app-icon>`): Figma draws its emoji with Apple Color Emoji; elsewhere the system's
+  // own emoji font stands in.
+  --tms-font-family-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
   --tms-font-weight-regular: 400;
   --tms-font-weight-medium: 500;
   --tms-font-weight-bold: 700;
@@ -261,6 +264,14 @@
   --tms-priority-badge-padding-block: 4px;
   --tms-priority-badge-padding-inline: 8px;
   --tms-priority-badge-line-height: #{rem(17.6)};
+  // The priority colours (DESIGN 3.13), named once per priority from Figma's palette. Low uses the
+  // Medium fill in Figma. No priority draws a card stripe: the stripe belongs to overdue cards.
+  --tms-priority-high-fg: var(--tms-color-danger);
+  --tms-priority-high-bg: var(--tms-color-danger-bg);
+  --tms-priority-medium-fg: var(--tms-color-warning);
+  --tms-priority-medium-bg: var(--tms-color-warning-bg);
+  --tms-priority-low-fg: var(--tms-color-success);
+  --tms-priority-low-bg: var(--tms-color-warning-bg);
   --tms-priority-high-size: #{rem(10.8)};
   --tms-priority-medium-size: #{rem(10.7)};
   --tms-priority-low-size: #{rem(11)};
