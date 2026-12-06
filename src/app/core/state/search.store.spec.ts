@@ -77,17 +77,36 @@ describe('SearchStore', () => {
     expect(store.debouncedQuery()).toBe('');
   });
 
-  it('empties the box, and the filters follow after the pause', () => {
+  it('empties the box, and the filters follow at once', () => {
     type('bug');
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
     store.clear();
-    TestBed.tick();
 
     expect(store.query()).toBe('');
-    expect(store.debouncedQuery()).toBe('bug');
+    expect(store.debouncedQuery()).toBe('');
 
+    // The pending debounce of the cleared box must not bring an old text back.
+    TestBed.tick();
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
     expect(store.debouncedQuery()).toBe('');
+  });
+
+  it('clears a search that is still waiting for its pause', () => {
+    type('bug');
+
+    store.clear();
+    TestBed.tick();
+    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+
+    expect(store.query()).toBe('');
+    expect(store.debouncedQuery()).toBe('');
+  });
+
+  it('sets the box and applies the text at once, trimmed', () => {
+    store.set('  login ');
+
+    expect(store.query()).toBe('  login ');
+    expect(store.debouncedQuery()).toBe('login');
   });
 });
