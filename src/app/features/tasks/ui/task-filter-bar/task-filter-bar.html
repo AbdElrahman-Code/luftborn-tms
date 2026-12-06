@@ -23,7 +23,7 @@
     >
       {{ 'tasks.filters.priority' | transloco }}
       @if (priority(); as value) {
-        <strong class="value">{{ 'tasks.priority.' + value | transloco }}</strong>
+        <strong class="value">{{ 'tasks.priority.' + value | transloco }}</strong>&ngsp;
       }
       <span aria-hidden="true">{{ icons.caret }}</span>
     </button>
@@ -59,7 +59,7 @@
     >
       {{ 'tasks.filters.assignee' | transloco }}
       @if (assigneeName(); as name) {
-        <strong class="value">{{ name }}</strong>
+        <strong class="value">{{ name }}</strong>&ngsp;
       }
       <span aria-hidden="true">{{ icons.caret }}</span>
     </button>
