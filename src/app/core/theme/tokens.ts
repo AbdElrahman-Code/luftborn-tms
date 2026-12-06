@@ -1,6 +1,7 @@
 /**
  * The design's colours as values the code can compute with, for the one question CSS cannot
- * answer: is this text readable on this background?
+ * answer: is this text readable on this background? The answer is documented, not enforced, for
+ * Figma's own colours: the app copies Figma exactly (DESIGN 9).
  *
  * `src/styles/_tokens.scss` owns the colours. This file mirrors them, and `tokens.spec.ts` reads
  * the SCSS and fails when the two differ, so the contrast checks below are about what actually
@@ -13,36 +14,33 @@ export const WCAG_AA_TEXT = 4.5;
 /** WCAG 2.1 AA, borders of controls and focus indicators (1.4.11). */
 export const WCAG_AA_NON_TEXT = 3;
 
-/** Every `--tms-color-*` token; the key `textMutedStrong` is `--tms-color-text-muted-strong`. */
+/** Every `--tms-color-*` token; the key `dangerText` is `--tms-color-danger-text`. */
 export const COLORS = {
+  // Figma (DESIGN 1.1).
   primary: '#1976d2',
   primaryHover: '#1565c0',
-  surface: '#ffffff',
-  pageBg: '#f5f7fa',
-  border: '#e0e0e0',
-  black: '#000000',
-  hoverOverlay: 'rgba(0, 0, 0, 0.05)',
-  dangerBg: '#ffebee',
-  warningBg: '#fff3e0',
-  orangeStrong: '#ff6f00',
-  // Accents: Figma's values, for borders, shadows and fills. Not for text.
-  success: '#388e3c',
-  danger: '#d32f2f',
-  warning: '#f57c00',
-  // Text (DESIGN 8.1).
   text: '#212121',
   textMuted: '#757575',
-  textMutedStrong: '#616161',
-  successText: '#2e7d32',
+  border: '#e0e0e0',
+  surface: '#ffffff',
+  black: '#000000',
+  pageBg: '#f5f7fa',
+  success: '#388e3c',
+  danger: '#d32f2f',
+  dangerBg: '#ffebee',
+  warning: '#f57c00',
+  warningBg: '#fff3e0',
+  orangeStrong: '#ff6f00',
+  hoverOverlay: 'rgba(0, 0, 0, 0.05)',
+  // What Figma does not draw: errors, destructive buttons, the drop placeholder.
   dangerText: '#c62828',
-  warningText: '#ae5700',
-  successBg: '#e8f5e9',
   dangerStrong: '#b71c1c',
+  dropPlaceholder: 'rgba(25, 118, 210, 0.08)',
 } as const;
 
 export type ColorName = keyof typeof COLORS;
 
-/** The CSS custom property that carries a colour, for example `--tms-color-text-muted-strong`. */
+/** The CSS custom property that carries a colour, for example `--tms-color-danger-text`. */
 export function cssVariableOf(name: ColorName): string {
   return `--tms-color-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
@@ -55,22 +53,12 @@ export interface ColorPair {
   readonly background: string;
 }
 
-/** Text as it ships. Every pair has to reach {@link WCAG_AA_TEXT}. */
+/** Text as it ships that reaches {@link WCAG_AA_TEXT}. */
 export const TEXT_PAIRS: readonly ColorPair[] = [
   { name: 'body text on a panel', foreground: COLORS.text, background: COLORS.surface },
   { name: 'body text on the page', foreground: COLORS.text, background: COLORS.pageBg },
   { name: 'body text on an overdue card', foreground: COLORS.text, background: COLORS.dangerBg },
   { name: 'muted text on a panel', foreground: COLORS.textMuted, background: COLORS.surface },
-  {
-    name: 'muted text on an overdue card',
-    foreground: COLORS.textMutedStrong,
-    background: COLORS.dangerBg,
-  },
-  {
-    name: 'muted text on the page',
-    foreground: COLORS.textMutedStrong,
-    background: COLORS.pageBg,
-  },
   { name: 'logo title on the header', foreground: COLORS.primary, background: COLORS.surface },
   { name: 'label of a primary button', foreground: COLORS.surface, background: COLORS.primary },
   {
@@ -78,6 +66,12 @@ export const TEXT_PAIRS: readonly ColorPair[] = [
     foreground: COLORS.surface,
     background: COLORS.primaryHover,
   },
+  {
+    name: 'negative change on a stat card',
+    foreground: COLORS.danger,
+    background: COLORS.surface,
+  },
+  { name: 'unread count on the bell', foreground: COLORS.surface, background: COLORS.danger },
   {
     name: 'label of a destructive button',
     foreground: COLORS.surface,
@@ -88,28 +82,10 @@ export const TEXT_PAIRS: readonly ColorPair[] = [
     foreground: COLORS.surface,
     background: COLORS.dangerStrong,
   },
-  { name: 'High priority badge', foreground: COLORS.dangerText, background: COLORS.dangerBg },
-  { name: 'Medium priority badge', foreground: COLORS.warningText, background: COLORS.warningBg },
-  { name: 'Low priority badge', foreground: COLORS.successText, background: COLORS.successBg },
-  {
-    name: 'overdue text on an overdue card',
-    foreground: COLORS.dangerText,
-    background: COLORS.dangerBg,
-  },
-  {
-    name: 'positive change on a stat card',
-    foreground: COLORS.successText,
-    background: COLORS.surface,
-  },
-  {
-    name: 'negative change on a stat card',
-    foreground: COLORS.dangerText,
-    background: COLORS.surface,
-  },
   { name: 'error text on a panel', foreground: COLORS.dangerText, background: COLORS.surface },
   {
-    name: 'error text on the error container',
-    foreground: COLORS.dangerStrong,
+    name: 'error text on the error banner',
+    foreground: COLORS.dangerText,
     background: COLORS.dangerBg,
   },
 ];
@@ -118,7 +94,6 @@ export const TEXT_PAIRS: readonly ColorPair[] = [
 export const NON_TEXT_PAIRS: readonly ColorPair[] = [
   { name: 'focus ring on a panel', foreground: COLORS.primary, background: COLORS.surface },
   { name: 'focus ring on the page', foreground: COLORS.primary, background: COLORS.pageBg },
-  { name: 'border of a form field', foreground: COLORS.textMuted, background: COLORS.surface },
   {
     name: 'overdue stripe on an overdue card',
     foreground: COLORS.danger,
@@ -126,16 +101,16 @@ export const NON_TEXT_PAIRS: readonly ColorPair[] = [
   },
 ];
 
-/** A pair as Figma draws it, with the ratio DESIGN 8.1 documents for it. */
-export interface FigmaPair extends ColorPair {
+/** A pair as Figma draws it that falls short of AA, with the ratio DESIGN 8.1 documents for it. */
+export interface KnownLimitationPair extends ColorPair {
   readonly documentedRatio: number;
 }
 
 /**
- * The pairs of DESIGN 8.1 in their original Figma colours. All of them fall short of
- * {@link WCAG_AA_TEXT}, which is why the shipped text colours above differ from Figma's.
+ * Figma's text colours that do not reach {@link WCAG_AA_TEXT}. DESIGN 9 keeps them on purpose (the
+ * app is a pixel-exact copy of Figma), and the README lists them under "Known limitations".
  */
-export const FIGMA_TEXT_PAIRS: readonly FigmaPair[] = [
+export const KNOWN_LIMITATION_PAIRS: readonly KnownLimitationPair[] = [
   {
     name: 'Medium badge',
     foreground: COLORS.warning,
@@ -149,7 +124,7 @@ export const FIGMA_TEXT_PAIRS: readonly FigmaPair[] = [
     documentedRatio: 3.75,
   },
   {
-    name: 'High badge and overdue text',
+    name: 'High badge on an overdue card',
     foreground: COLORS.danger,
     background: COLORS.dangerBg,
     documentedRatio: 4.36,

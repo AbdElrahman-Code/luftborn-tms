@@ -6,12 +6,12 @@
 @mixin board-layout {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--tms-space-24);
 
   @include t.tablet {
     display: flex;
-    gap: 16px;
-    padding-block-end: 8px;
+    gap: var(--tms-space-16);
+    padding-block-end: var(--tms-space-8);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
 
@@ -24,6 +24,6 @@
   @include t.phone {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--tms-space-16);
   }
 }

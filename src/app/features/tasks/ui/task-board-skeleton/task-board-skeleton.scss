@@ -1,6 +1,6 @@
-@use '../../../../shared/styles/tokens' as t;
 @use '../board-layout' as layout;
 
+// The board while it loads, in the shapes of the columns and cards it stands in for (DESIGN 8.5).
 :host {
   display: block;
 }
@@ -12,33 +12,39 @@
 .column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  border-radius: t.token('radius-md');
-  background: t.token('color-surface');
-  box-shadow: t.token('shadow-panel');
+  gap: var(--tms-space-16);
+  padding: var(--tms-space-16);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block-end: 10px;
-  border-block-end: 2px solid t.token('color-border');
+  min-block-size: calc(
+    var(--tms-column-header-content-height) + var(--tms-column-header-padding-block-end)
+  );
+  padding-block-end: calc(
+    var(--tms-column-header-padding-block-end) - var(--tms-border-width-header)
+  );
+  border-block-end: var(--tms-border-width-header) solid var(--tms-color-border);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid t.token('color-border');
-  border-radius: t.token('radius-md');
+  gap: var(--tms-space-8);
+  min-block-size: var(--tms-card-min-height);
+  padding: calc(var(--tms-card-inset) - var(--tms-border-width));
+  border: var(--tms-border-width) solid var(--tms-color-border);
+  border-radius: var(--tms-radius-md);
 }
 
 .assignee {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-block-start: 8px;
+  gap: var(--tms-space-4);
+  margin-block-start: auto;
 }

@@ -1,4 +1,5 @@
-// Global base: reset, page defaults, the focus ring, reduced motion and the Arabic font stack.
+// Global base: reset, page defaults, the focus ring and the Arabic font stack. Reduced motion is
+// handled by the duration tokens, which drop to nearly zero (tokens.scss).
 // Logical properties only (inline/block, start/end), so nothing here needs an RTL twin.
 
 *,
@@ -25,7 +26,7 @@ body {
   min-block-size: 100dvh;
   background-color: var(--tms-color-page-bg);
   color: var(--tms-color-text);
-  font: var(--tms-font-weight-regular) var(--tms-font-size-14) / var(--tms-line-height-base)
+  font: var(--tms-font-weight-regular) var(--tms-font-size-body) / var(--tms-line-height-body)
     var(--tms-font-family);
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
@@ -40,9 +41,9 @@ p {
 }
 
 h1 {
-  font-size: var(--tms-font-size-24);
+  font-size: var(--tms-font-size-heading);
   font-weight: var(--tms-font-weight-bold);
-  line-height: var(--tms-line-height-tight);
+  line-height: var(--tms-line-height-heading);
 }
 
 button,
@@ -56,19 +57,6 @@ select {
 :focus-visible {
   outline: var(--tms-focus-ring-width) solid var(--tms-color-primary);
   outline-offset: var(--tms-focus-ring-offset);
-}
-
-// Motion (8.8): every duration drops to nearly zero. Not zero, so that `transitionend` and
-// `animationend` still fire for the code that waits for them.
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 // Text that is read out but not shown, for icon-only controls that also need a visible label for
@@ -96,7 +84,7 @@ select {
   border-radius: var(--tms-radius-sm);
   background-color: var(--tms-color-surface);
   color: var(--tms-color-primary);
-  font-size: var(--tms-font-size-13);
+  font-size: var(--tms-button-font-size);
   font-weight: var(--tms-font-weight-medium);
   box-shadow: var(--tms-shadow-hover-primary);
   transform: translateY(-300%);

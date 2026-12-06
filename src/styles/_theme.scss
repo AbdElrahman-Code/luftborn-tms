@@ -63,7 +63,7 @@ html {
       on-background: var(--tms-color-text),
       surface: var(--tms-color-surface),
       on-surface: var(--tms-color-text),
-      on-surface-variant: var(--tms-color-text-muted-strong),
+      on-surface-variant: var(--tms-color-text-muted),
       surface-container-lowest: var(--tms-color-surface),
       surface-container-low: var(--tms-color-surface),
       surface-container: var(--tms-color-surface),
@@ -83,7 +83,7 @@ html {
       // Shape: Figma's radii are 4px for controls and 8px for panels, so dialogs follow the panels.
       corner-extra-large: var(--tms-radius-md),
       corner-extra-large-top: (
-        8px 8px 0 0,
+        var(--tms-radius-md) var(--tms-radius-md) 0 0,
       ),
       // State: Figma's hover is a 5% black overlay.
       hover-state-layer-opacity: 0.05,

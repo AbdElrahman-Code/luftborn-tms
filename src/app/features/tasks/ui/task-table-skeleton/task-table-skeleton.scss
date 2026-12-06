@@ -1,26 +1,24 @@
-@use '../../../../shared/styles/tokens' as t;
-
 :host {
   display: block;
   overflow-x: auto;
-  border-radius: t.token('radius-md');
-  background: t.token('color-surface');
-  box-shadow: t.token('shadow-panel');
+  border-radius: var(--tms-radius-md);
+  background: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
 }
 
 // The columns of the table it stands in for, so nothing jumps when the rows arrive.
 .table {
-  min-inline-size: 760px;
+  min-inline-size: var(--tms-table-min-width);
 }
 
 .row {
   display: grid;
   grid-template-columns: minmax(0, 3fr) 120px 110px minmax(0, 2fr) 130px;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
+  gap: var(--tms-space-16);
+  padding: 0 var(--tms-space-16);
   min-block-size: 52px;
-  border-block-end: 1px solid t.token('color-border');
+  border-block-end: var(--tms-border-width) solid var(--tms-color-border);
 }
 
 .row--head {
@@ -30,5 +28,5 @@
 .assignee {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--tms-space-8);
 }

@@ -1,0 +1,28 @@
+@use '@angular/material' as mat;
+
+// Figma's looks for Material components, through Material's own override API only (no internal
+// class names): the values are the `--tms-*` tokens.
+
+/// A filled Material button that looks like Figma's primary button (DESIGN 3.10): the primary fill,
+/// a white label, and on hover the darker fill instead of Material's translucent state layer.
+@mixin primary-flat-button {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--tms-color-primary),
+      filled-label-text-color: var(--tms-color-surface),
+      filled-container-shape: var(--tms-radius-sm),
+      filled-hover-state-layer-opacity: 0,
+      filled-focus-state-layer-opacity: 0,
+    )
+  );
+
+  @media (hover: hover) {
+    &:hover {
+      @include mat.button-overrides(
+        (
+          filled-container-color: var(--tms-color-primary-hover),
+        )
+      );
+    }
+  }
+}

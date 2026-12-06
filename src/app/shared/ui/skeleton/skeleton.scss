@@ -2,7 +2,7 @@
 
 :host {
   display: block;
-  background: t.token('color-border');
+  background: var(--tms-color-border);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
 

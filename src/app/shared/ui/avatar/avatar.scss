@@ -1,25 +1,25 @@
-@use '../../styles/tokens' as t;
-
+// Avatars (DESIGN 3.4): a primary circle with the initials in Bold white. The card's is 24px with
+// 10px letters, the header's 40px with 15.9px letters.
 :host {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: 24px;
-  block-size: 24px;
-  border-radius: 50%;
-  background: t.token('color-primary');
-  color: t.token('color-surface');
-  // Bold uppercase may go down to 11px (section 8.3).
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
+  inline-size: var(--tms-avatar-size-sm);
+  block-size: var(--tms-avatar-size-sm);
+  border-radius: var(--tms-radius-circle);
+  background-color: var(--tms-color-primary);
+  color: var(--tms-color-surface);
+  font-size: var(--tms-avatar-font-size-sm);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-avatar-line-height-sm);
   text-transform: uppercase;
   user-select: none;
 }
 
 :host(.avatar--md) {
-  inline-size: 40px;
-  block-size: 40px;
-  font-size: 16px;
+  inline-size: var(--tms-avatar-size-md);
+  block-size: var(--tms-avatar-size-md);
+  font-size: var(--tms-avatar-font-size-md);
+  line-height: var(--tms-avatar-line-height-md);
 }

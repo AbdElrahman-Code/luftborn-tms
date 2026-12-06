@@ -4,7 +4,7 @@ import {
   ColorName,
   contrastRatio,
   cssVariableOf,
-  FIGMA_TEXT_PAIRS,
+  KNOWN_LIMITATION_PAIRS,
   NON_TEXT_PAIRS,
   parseHexColor,
   relativeLuminance,
@@ -59,7 +59,7 @@ describe('relativeLuminance and parseHexColor', () => {
   });
 });
 
-describe('shipped colours (DESIGN 8.1)', () => {
+describe('shipped colours', () => {
   it.each(TEXT_PAIRS)('$name is at least 4.5:1', ({ foreground, background }) => {
     expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
   });
@@ -69,23 +69,23 @@ describe('shipped colours (DESIGN 8.1)', () => {
   });
 
   it('covers every text colour token against at least one background', () => {
-    const used = new Set(TEXT_PAIRS.map((pair) => pair.foreground));
+    const used = new Set([...TEXT_PAIRS, ...KNOWN_LIMITATION_PAIRS].map((pair) => pair.foreground));
 
     for (const name of [
       'text',
       'textMuted',
-      'textMutedStrong',
-      'successText',
+      'success',
+      'danger',
+      'warning',
       'dangerText',
-      'warningText',
     ] as const) {
       expect(used, name).toContain(COLORS[name]);
     }
   });
 
-  describe('why Figma’s own colours were changed', () => {
-    it.each(FIGMA_TEXT_PAIRS)(
-      '$name measures $documentedRatio:1 in Figma, which is not enough',
+  describe('Figma colours kept below AA on purpose (DESIGN 9, README "Known limitations")', () => {
+    it.each(KNOWN_LIMITATION_PAIRS)(
+      '$name measures $documentedRatio:1',
       ({ foreground, background, documentedRatio }) => {
         const ratio = contrastRatio(foreground, background);
 
@@ -93,15 +93,6 @@ describe('shipped colours (DESIGN 8.1)', () => {
         expect(ratio).toBeLessThan(WCAG_AA_TEXT);
       },
     );
-
-    it('has a Medium badge colour darker than the #B35A00 that DESIGN 8.1 proposes, which is only 4.37:1', () => {
-      expect(contrastRatio('#b35a00', COLORS.warningBg)).toBeCloseTo(4.37, 2);
-      expect(contrastRatio('#b35a00', COLORS.warningBg)).toBeLessThan(WCAG_AA_TEXT);
-      expect(contrastRatio(COLORS.warningText, COLORS.warningBg)).toBeGreaterThanOrEqual(
-        WCAG_AA_TEXT,
-      );
-      expect(relativeLuminance(COLORS.warningText)).toBeLessThan(relativeLuminance('#b35a00'));
-    });
   });
 });
 
@@ -127,7 +118,7 @@ describe('_tokens.scss', () => {
   });
 
   it('names the variable of a colour in kebab case', () => {
-    expect(cssVariableOf('textMutedStrong')).toBe('--tms-color-text-muted-strong');
+    expect(cssVariableOf('dangerText')).toBe('--tms-color-danger-text');
     expect(cssVariableOf('primary')).toBe('--tms-color-primary');
   });
 });
