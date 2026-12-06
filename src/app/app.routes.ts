@@ -8,23 +8,24 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: 'dashboard',
-    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+    loadComponent: () => import('@features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
     path: 'tasks',
-    loadComponent: () => import('./features/tasks/tasks').then((m) => m.Tasks),
+    loadComponent: () =>
+      import('@features/tasks/pages/task-list-page/task-list-page').then((m) => m.TaskListPage),
   },
   {
     path: 'analytics',
-    loadComponent: () => import('./features/analytics/analytics').then((m) => m.Analytics),
+    loadComponent: () => import('@features/analytics/analytics').then((m) => m.Analytics),
   },
   {
     path: 'team',
-    loadComponent: () => import('./features/team/team').then((m) => m.Team),
+    loadComponent: () => import('@features/team/team').then((m) => m.Team),
   },
   {
     path: 'settings',
-    loadComponent: () => import('./features/settings/settings').then((m) => m.Settings),
+    loadComponent: () => import('@features/settings/settings').then((m) => m.Settings),
   },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: '**', redirectTo: 'dashboard' },

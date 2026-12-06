@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import en from '../../public/i18n/en.json';
-import { FakeBreakpointObserver, provideFakeBreakpoints } from '../testing/breakpoints';
-import { provideMaterialTesting } from '../testing/material';
-import { stubScrolling } from '../testing/scrolling';
-import { UI_TEST_TIMEOUT_MS } from '../testing/timeouts';
-import { provideTestTransloco } from '../testing/transloco';
+import tasksEn from '../../public/i18n/tasks/en.json';
+import { provideFakeTaskGateway } from '@testing/fake-task-gateway';
+import { FakeBreakpointObserver, provideFakeBreakpoints } from '@testing/breakpoints';
+import { provideMaterialTesting } from '@testing/material';
+import { stubScrolling } from '@testing/scrolling';
+import { UI_TEST_TIMEOUT_MS } from '@testing/timeouts';
+import { provideTestTransloco } from '@testing/transloco';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -19,6 +20,7 @@ describe('App', { timeout: UI_TEST_TIMEOUT_MS }, () => {
         provideRouter(routes),
         provideTestTransloco(),
         provideMaterialTesting(),
+        provideFakeTaskGateway(),
         provideFakeBreakpoints(new FakeBreakpointObserver(1280)),
       ],
     }).compileComponents();
@@ -45,7 +47,9 @@ describe('App', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     await fixture.whenStable();
 
     const main = (fixture.nativeElement as HTMLElement).querySelector('main');
-    expect(main?.querySelector('app-tasks')).not.toBeNull();
-    expect(main?.querySelector('h1')?.textContent).toBe(en.nav.tasks);
+    expect(main?.querySelector('app-task-list-page')).not.toBeNull();
+    await vi.waitFor(() =>
+      expect(main?.querySelector('h1')?.textContent?.trim()).toBe(tasksEn.list.title),
+    );
   });
 });

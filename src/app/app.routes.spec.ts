@@ -3,7 +3,9 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import en from '../../public/i18n/en.json';
-import { provideTestTransloco } from '../testing/transloco';
+import tasksEn from '../../public/i18n/tasks/en.json';
+import { provideFakeTaskGateway } from '@testing/fake-task-gateway';
+import { provideTestTransloco } from '@testing/transloco';
 import { routes } from './app.routes';
 
 describe('routes', () => {
@@ -12,7 +14,7 @@ describe('routes', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideTestTransloco()],
+      providers: [provideRouter(routes), provideTestTransloco(), provideFakeTaskGateway()],
     });
     harness = await RouterTestingHarness.create();
     router = TestBed.inject(Router);
@@ -20,7 +22,7 @@ describe('routes', () => {
 
   it.each([
     ['/dashboard', en.nav.dashboard],
-    ['/tasks', en.nav.tasks],
+    ['/tasks', tasksEn.list.title],
     ['/analytics', en.nav.analytics],
     ['/team', en.nav.team],
     ['/settings', en.nav.settings],
@@ -28,7 +30,9 @@ describe('routes', () => {
     await harness.navigateByUrl(url);
 
     expect(router.url).toBe(url);
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(heading);
+    await vi.waitFor(() =>
+      expect(harness.routeNativeElement?.querySelector('h1')?.textContent?.trim()).toBe(heading),
+    );
   });
 
   it.each([
@@ -40,7 +44,9 @@ describe('routes', () => {
     await harness.navigateByUrl(url);
 
     expect(router.url).toBe('/dashboard');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(en.nav.dashboard);
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent?.trim()).toBe(
+      en.nav.dashboard,
+    );
   });
 
   it('loads every feature lazily, so none of them lands in the initial bundle', () => {
@@ -53,5 +59,11 @@ describe('routes', () => {
       expect(route.component).toBeUndefined();
       expect(route.loadComponent).toBeTypeOf('function');
     }
+  });
+
+  it('shows the board of tasks on the dashboard', async () => {
+    await harness.navigateByUrl('/dashboard');
+
+    expect(harness.routeNativeElement?.querySelector('app-board-page')).not.toBeNull();
   });
 });

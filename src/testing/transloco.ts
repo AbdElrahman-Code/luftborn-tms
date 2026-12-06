@@ -10,11 +10,22 @@ import { firstValueFrom, Observable, of, throwError } from 'rxjs';
 
 import ar from '../../public/i18n/ar.json';
 import en from '../../public/i18n/en.json';
-import { DEFAULT_LANGUAGE, LANGUAGES } from '../app/core/i18n/language.service';
+import tasksAr from '../../public/i18n/tasks/ar.json';
+import tasksEn from '../../public/i18n/tasks/en.json';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '@core/i18n/language.service';
 
-const TRANSLATIONS: Record<string, Translation> = { en, ar };
+/** The root files, and the scopes under the names Transloco asks for (`<scope>/<lang>`). */
+const TRANSLATIONS: Record<string, Translation> = {
+  en,
+  ar,
+  'tasks/en': tasksEn,
+  'tasks/ar': tasksAr,
+};
 
-/** Serves the real `public/i18n` files from memory, so a test needs no HTTP. */
+/**
+ * Serves the real `public/i18n` files, scopes included, from memory, so a test needs no HTTP. A
+ * test of the shell or the routes renders feature pages, which load their scope themselves.
+ */
 class InMemoryLoader implements TranslocoLoader {
   getTranslation(lang: string): Observable<Translation> {
     const translation = TRANSLATIONS[lang];
