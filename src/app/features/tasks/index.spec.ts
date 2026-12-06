@@ -8,6 +8,7 @@ describe('the tasks feature barrel', () => {
       'TaskEventsService',
       'TaskListPage',
       'TaskStore',
+      'provideTasks',
       'provideTasksData',
     ]);
   });

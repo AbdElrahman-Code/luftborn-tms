@@ -1,17 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { Injectable } from '@angular/core';
 import { Subject, throwError } from 'rxjs';
 
-import { FakeTaskGateway, provideFakeTaskGateway } from '../../../../testing/fake-task-gateway';
-import {
-  draftOf,
-  JOHN,
-  makeTask,
-  makeTasks,
-  MIKE,
-  SARAH,
-  USERS,
-} from '../../../../testing/task-fixtures';
-import { AppError } from '../../../core/http/app-error';
+import { FakeTaskGateway, provideFakeTaskGateway } from '@testing/fake-task-gateway';
+import { draftOf, JOHN, makeTask, makeTasks, MIKE, SARAH, USERS } from '@testing/task-fixtures';
+import { AppError } from '@core/http/app-error';
+import { DemoData } from '@core/state/demo-data';
+import { SEARCH_DEBOUNCE_MS, SearchStore } from '@core/state/search.store';
 import { isOverdue } from '../domain/task-rules';
 import { TaskGateway } from '../data/task-gateway';
 import { Task, TaskDraft } from '../domain/task';
@@ -19,6 +14,14 @@ import { ORDER_STORAGE_KEY } from './order-storage';
 import { TaskEventsService } from './task-events.service';
 import { TaskNotifier } from './task-notifier';
 import { TaskStore } from './task.store';
+
+/** A demo backend that has nothing to restore: only the reset's notification matters here. */
+@Injectable()
+class FakeDemoData extends DemoData {
+  protected override restore(): void {
+    // Nothing to restore.
+  }
+}
 
 const serverError = new AppError({
   kind: 'server',
@@ -35,7 +38,11 @@ describe('TaskStore', () => {
 
   function setup(): void {
     TestBed.configureTestingModule({
-      providers: [provideFakeTaskGateway(), { provide: TaskNotifier, useValue: notifier }],
+      providers: [
+        provideFakeTaskGateway(),
+        { provide: TaskNotifier, useValue: notifier },
+        { provide: DemoData, useClass: FakeDemoData },
+      ],
     });
     gateway = TestBed.inject(TaskGateway) as FakeTaskGateway;
     gateway.tasks.succeed(makeTasks());
@@ -225,6 +232,42 @@ describe('TaskStore', () => {
         query: '',
       });
       expect(store.filteredTasks()).toHaveLength(7);
+    });
+
+    describe('and the header search', () => {
+      afterEach(() => vi.useRealTimers());
+
+      it('filters by what is typed in the header, once typing has paused', () => {
+        vi.useFakeTimers();
+        const search = TestBed.inject(SearchStore);
+
+        search.query.set('authentication');
+        TestBed.tick();
+        expect(store.filteredTasks()).toHaveLength(7);
+
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+        expect(store.query()).toBe('authentication');
+        expect(ids(store.filteredTasks())).toEqual(['task-3']);
+        expect(store.hasActiveFilters()).toBe(true);
+      });
+
+      it('writes its query into the header search box, so the two never disagree', () => {
+        store.setQuery('login');
+
+        expect(TestBed.inject(SearchStore).query()).toBe('login');
+      });
+
+      it('empties the header search box when the filters are cleared', () => {
+        const search = TestBed.inject(SearchStore);
+        search.set('authentication');
+        expect(ids(store.filteredTasks())).toEqual(['task-3']);
+
+        store.clearFilters();
+
+        expect(search.query()).toBe('');
+        expect(store.query()).toBe('');
+        expect(store.filteredTasks()).toHaveLength(7);
+      });
     });
   });
 
@@ -610,6 +653,22 @@ describe('TaskStore', () => {
 
       expect(ids(store.byStatus().todo)).toEqual(['task-1', 'task-2']);
       expect(storedOrder()).toEqual({ todo: [], in_progress: [], done: [] });
+    });
+  });
+
+  describe('on "Reset demo data"', () => {
+    beforeEach(setup);
+
+    it('forgets the dragged order and fetches the restored list', async () => {
+      await store.moveTo('task-2', 'todo', 0);
+      const reloads = gateway.tasks.reloads;
+
+      TestBed.inject(DemoData).reset();
+
+      expect(ids(store.byStatus().todo)).toEqual(['task-1', 'task-2']);
+      expect(storedOrder()).toEqual({ todo: [], in_progress: [], done: [] });
+      expect(gateway.tasks.reloads).toBe(reloads + 1);
+      expect(gateway.users.reloads).toBeGreaterThan(0);
     });
   });
 

@@ -2,13 +2,16 @@
  * The public face of the tasks feature: what the rest of the app may import, and nothing else.
  * Everything under `domain/`, `data/`, `state/`, `ui/` and `forms/` is private to the feature.
  *
- * - `provideTasksData()` goes in `app.config.ts`, after `provideHttpClient()`.
+ * - `provideTasks()` goes in `app.config.ts`, after `provideHttpClient()`. It binds the data
+ *   adapter and core's ports (the activity feed, the shell's "New Task" action, the demo reset).
  * - `BoardPage` is what the dashboard embeds, `TaskListPage` is the `/tasks` route.
- * - `TaskStore` is the one source of tasks, filters and statistics for the header search, the
- *   dashboard's cards and the settings reset; `TaskDialogService` opens the form and the delete
- *   question; `TaskEventsService.events` feeds the activity drawer.
+ * - `TaskStore` is the one source of tasks, filters and statistics, for the dashboard's cards;
+ *   `TaskDialogService` opens the form and the delete question; `TaskEventsService` is the log
+ *   behind the activity drawer.
+ * - The types are the API's contract, which the demo backend serves as well.
  */
 export { provideTasksData } from './data/provide-tasks-data';
+export { provideTasks } from './provide-tasks';
 export type {
   Assignee,
   Statistic,

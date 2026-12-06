@@ -1,6 +1,9 @@
 import { computed, inject, Injectable, linkedSignal, signal, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { DemoData } from '@core/state/demo-data';
+import { SearchStore } from '@core/state/search.store';
+
 import { TaskGateway } from '../data/task-gateway';
 import { completeDraft, hasContentChanges, withStatus } from '../domain/task-changes';
 import {
@@ -60,10 +63,21 @@ export class TaskStore {
   private readonly gateway = inject(TaskGateway);
   private readonly events = inject(TaskEventsService);
   private readonly notifier = inject(TaskNotifier);
+  private readonly search = inject(SearchStore);
 
   private readonly working = linkedSignal(() => this.gateway.tasks.value());
-  private readonly filterState = signal<TaskFilters>(NO_FILTERS);
+  /** The filters the store owns. The search text is the header's, see {@link SearchStore}. */
+  private readonly filterState = signal<Omit<TaskFilters, 'query'>>(NO_FILTERS);
   private readonly order = signal<TaskOrder>(readOrder());
+
+  constructor() {
+    // "Reset demo data" restored the seed on the server side: drop the dragged positions, which
+    // belong to tasks that may no longer exist, and fetch the restored list.
+    inject(DemoData, { optional: true })?.onReset(() => {
+      this.clearOrder();
+      this.reload();
+    });
+  }
 
   // ---- data ----
 
@@ -87,16 +101,22 @@ export class TaskStore {
   // ---- filters ----
 
   /** All four filters at once. */
-  readonly filters: Signal<TaskFilters> = this.filterState.asReadonly();
+  readonly filters: Signal<TaskFilters> = computed(() => ({
+    ...this.filterState(),
+    query: this.search.debouncedQuery(),
+  }));
   readonly status: Signal<StatusFilter> = computed(() => this.filterState().status);
   readonly priority: Signal<TaskPriority | null> = computed(() => this.filterState().priority);
   readonly assigneeId: Signal<string | null> = computed(() => this.filterState().assigneeId);
 
-  /** The search text, as typed. */
-  readonly query: Signal<string> = computed(() => this.filterState().query);
+  /**
+   * The search text the list is filtered by: the header's search box, once typing has paused
+   * (see {@link SearchStore.debouncedQuery}).
+   */
+  readonly query: Signal<string> = computed(() => this.filters().query);
 
   /** Whether anything, search text included, narrows the list; "Clear filters" shows then. */
-  readonly hasActiveFilters = computed(() => isFiltering(this.filterState()));
+  readonly hasActiveFilters = computed(() => isFiltering(this.filters()));
 
   // ---- derived ----
 
@@ -104,7 +124,7 @@ export class TaskStore {
 
   /** The tasks that pass every filter, in API order. */
   readonly filteredTasks: Signal<readonly Task[]> = computed(() =>
-    filterTasks(this.tasks(), this.filterState(), this.searchIndex()),
+    filterTasks(this.tasks(), this.filters(), this.searchIndex()),
   );
 
   /** The filtered tasks per column, in the order the cards are shown. */
@@ -135,13 +155,15 @@ export class TaskStore {
     this.filterState.update((filters) => ({ ...filters, assigneeId }));
   }
 
+  /** Puts `query` in the header's search box and filters by it at once. */
   setQuery(query: string): void {
-    this.filterState.update((filters) => ({ ...filters, query }));
+    this.search.set(query);
   }
 
-  /** Resets the status, priority, assignee and search text. */
+  /** Resets the status, priority and assignee, and empties the header's search box. */
   clearFilters(): void {
     this.filterState.set(NO_FILTERS);
+    this.search.clear();
   }
 
   // ---- loading ----
