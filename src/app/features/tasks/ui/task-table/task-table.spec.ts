@@ -1,4 +1,5 @@
 import { HarnessLoader } from '@angular/cdk/testing';
+import { ICONS } from '@shared/ui/icon/icons';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
@@ -153,9 +154,9 @@ describe('TaskTable', () => {
       const [first, second] = rows();
 
       expect(first.classList).not.toContain('row--overdue');
-      expect(first.querySelector('.due mat-icon')).toBeNull();
+      expect(first.querySelector('.due app-icon')).toBeNull();
       expect(second.classList).toContain('row--overdue');
-      expect(text(second.querySelector('.due mat-icon'))).toBe('warning');
+      expect(text(second.querySelector('.due app-icon'))).toBe(ICONS.warning);
       expect(text(second.querySelector('.due .visually-hidden'))).toBe('Overdue');
       expect(second.querySelector('.due--overdue')).not.toBeNull();
     });

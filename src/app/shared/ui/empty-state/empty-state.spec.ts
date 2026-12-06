@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import type { EmojiIconName } from '../icon/icons';
+import { ICONS } from '../icon/icons';
 import { EmptyState } from './empty-state';
 
 @Component({
@@ -14,7 +16,7 @@ import { EmptyState } from './empty-state';
 })
 class Host {
   hint: string | undefined;
-  icon: string | undefined;
+  icon: EmojiIconName | undefined;
   live = false;
 }
 
@@ -46,18 +48,18 @@ describe('EmptyState', () => {
     await render();
 
     expect(root.querySelector('.hint')).toBeNull();
-    expect(root.querySelector('mat-icon')).toBeNull();
+    expect(root.querySelector('app-icon')).toBeNull();
   });
 
   it('shows the hint and a decorative icon when given', async () => {
     await render((host) => {
       host.hint = 'Try another search.';
-      host.icon = 'search_off';
+      host.icon = 'search';
     });
 
     expect(root.querySelector('.hint')?.textContent).toBe('Try another search.');
-    const icon = root.querySelector('mat-icon');
-    expect(icon?.textContent?.trim()).toBe('search_off');
+    const icon = root.querySelector('app-icon');
+    expect(icon?.textContent?.trim()).toBe(ICONS.search);
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
   });
 

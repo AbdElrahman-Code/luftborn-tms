@@ -2,7 +2,7 @@ import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
-import { MatSelectHarness } from '@angular/material/select/testing';
+import { MatMenuHarness } from '@angular/material/menu/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { By } from '@angular/platform-browser';
@@ -178,22 +178,17 @@ describe('BoardPage', () => {
     });
 
     it('sends the priority and assignee dropdowns to the store, and clears them again', async () => {
-      const priority = await page.getHarness(MatSelectHarness.with({ selector: '.priority' }));
-      await priority.open();
-      await priority.clickOptions({ text: 'High' });
-      const assignee = await page.getHarness(MatSelectHarness.with({ selector: '.assignee' }));
-      await assignee.open();
-      await assignee.clickOptions({ text: 'John Doe' });
+      const priority = await page.getHarness(MatMenuHarness.with({ selector: '.priority' }));
+      await priority.clickItem({ text: 'High' });
+      const assignee = await page.getHarness(MatMenuHarness.with({ selector: '.assignee' }));
+      await assignee.clickItem({ text: 'John Doe' });
       await settle();
 
       expect([store.priority(), store.assigneeId()]).toEqual(['high', 'user-001']);
       expect(titles('todo')).toEqual(['Prepare Q4 budget report']);
 
-      await (
-        await page.getHarness(
-          MatButtonHarness.with({ ancestor: 'app-task-filter-bar', text: 'Clear filters' }),
-        )
-      ).click();
+      host().querySelector<HTMLButtonElement>('app-task-filter-bar .clear')?.click();
+      await settle();
 
       expect(store.hasActiveFilters()).toBe(false);
     });
@@ -242,7 +237,7 @@ describe('BoardPage', () => {
     });
 
     it('opens the form for a new task from the filter bar', async () => {
-      await (await page.getHarness(MatButtonHarness.with({ selector: '.new-task' }))).click();
+      host().querySelector<HTMLButtonElement>('app-task-filter-bar .new-task')?.click();
 
       expect(dialogs.openCreate).toHaveBeenCalledTimes(1);
       expect(dialogs.openCreate.mock.calls[0][0]).toBeUndefined();

@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/angular';
+import { ICONS } from '@shared/ui/icon/icons';
 import userEvent from '@testing-library/user-event';
 import { provideRouter } from '@angular/router';
 
@@ -85,7 +86,7 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       await setUp();
 
       expect(screen.getByRole('search')).toBeTruthy();
-      expect(searchBox().placeholder).toBe(en.header.search.placeholder);
+      expect(searchBox().placeholder).toBe(`${ICONS.search} ${en.header.search.placeholder}`);
     });
 
     it('shows the text it is given', async () => {
@@ -186,7 +187,7 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     it('mirrors the back arrow in right-to-left layouts', async () => {
       await setUp();
 
-      expect(backButton().querySelector('mat-icon')?.classList.contains('tms-mirror-rtl')).toBe(
+      expect(backButton().querySelector('app-svg-icon')?.classList.contains('tms-mirror-rtl')).toBe(
         true,
       );
     });

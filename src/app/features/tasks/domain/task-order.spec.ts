@@ -4,6 +4,7 @@ import {
   columnIds,
   EMPTY_ORDER,
   groupByStatus,
+  overdueFirst,
   parseOrder,
   placeTask,
   removeFromOrder,
@@ -277,6 +278,23 @@ describe('task order', () => {
         in_progress: [],
         done: [],
       });
+    });
+  });
+
+  describe('overdueFirst', () => {
+    it('moves the overdue tasks to the front and keeps the order within each group', () => {
+      const tasks = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
+
+      expect(ids(overdueFirst(tasks, new Set(['c', 'a'])))).toEqual(['a', 'c', 'b', 'd']);
+    });
+
+    it('returns a copy and leaves the list alone when nothing is overdue', () => {
+      const tasks = [{ id: 'a' }, { id: 'b' }];
+
+      const result = overdueFirst(tasks, new Set());
+
+      expect(result).toEqual(tasks);
+      expect(result).not.toBe(tasks);
     });
   });
 

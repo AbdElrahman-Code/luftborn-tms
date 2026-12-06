@@ -3,9 +3,11 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatBottomSheetHarness } from '@angular/material/bottom-sheet/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
+import { MatMenuHarness } from '@angular/material/menu/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
+import { ICONS } from '@shared/ui/icon/icons';
 import { provideNoMaterialAnimations } from '@testing/material-animations';
 import { USERS } from '@testing/task-fixtures';
 import { provideTasksTestTransloco } from '@testing/tasks-transloco';
@@ -67,14 +69,14 @@ describe('TaskFilterBar', () => {
   const chips = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>('.chip')];
   const chip = (name: string): HTMLButtonElement =>
     chips().find((candidate) => candidate.textContent?.trim() === name)!;
-  const select = (field: 'priority' | 'assignee'): Promise<MatSelectHarness> =>
-    loader.getHarness(MatSelectHarness.with({ selector: `.${field}` }));
+  const menu = (field: 'priority' | 'assignee'): Promise<MatMenuHarness> =>
+    loader.getHarness(MatMenuHarness.with({ selector: `.${field}` }));
   const text = (selector: string): string | undefined =>
     host.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
 
-  async function optionsOf(harness: MatSelectHarness): Promise<string[]> {
+  async function optionsOf(harness: MatMenuHarness): Promise<string[]> {
     await harness.open();
-    const options = await Promise.all((await harness.getOptions()).map((o) => o.getText()));
+    const options = await Promise.all((await harness.getItems()).map((item) => item.getText()));
     await harness.close();
     return options;
   }
@@ -152,21 +154,21 @@ describe('TaskFilterBar', () => {
     it('is labelled "Priority" while no priority is chosen', async () => {
       await render();
 
-      expect(await (await select('priority')).getValueText()).toBe('Priority');
+      expect(text('.priority')).toBe(`Priority ${ICONS.caret}`);
       expect(host.querySelector('.priority')?.classList).not.toContain('dropdown--active');
     });
 
     it('names the chosen priority beside the label and stands out', async () => {
       await render({ priority: 'high' });
 
-      expect(await (await select('priority')).getValueText()).toBe('Priority High');
+      expect(text('.priority')).toBe(`Priority High ${ICONS.caret}`);
       expect(host.querySelector('.priority')?.classList).toContain('dropdown--active');
     });
 
     it('lists "All priorities" and the three priorities', async () => {
       await render();
 
-      expect(await optionsOf(await select('priority'))).toEqual([
+      expect(await optionsOf(await menu('priority'))).toEqual([
         'All priorities',
         'High',
         'Medium',
@@ -177,7 +179,7 @@ describe('TaskFilterBar', () => {
     it('reports the priority picked', async () => {
       await render();
 
-      await (await select('priority')).clickOptions({ text: 'Medium' });
+      await (await menu('priority')).clickItem({ text: 'Medium' });
 
       expect(events).toEqual(['priority:medium']);
     });
@@ -185,7 +187,7 @@ describe('TaskFilterBar', () => {
     it('reports null when "All priorities" is picked', async () => {
       await render({ priority: 'low' });
 
-      await (await select('priority')).clickOptions({ text: 'All priorities' });
+      await (await menu('priority')).clickItem({ text: 'All priorities' });
 
       expect(events).toEqual(['priority:null']);
     });
@@ -201,21 +203,21 @@ describe('TaskFilterBar', () => {
     it('is labelled "Assignee" while nobody is chosen', async () => {
       await render();
 
-      expect(await (await select('assignee')).getValueText()).toBe('Assignee');
+      expect(text('.assignee')).toBe(`Assignee ${ICONS.caret}`);
       expect(host.querySelector('.assignee')?.classList).not.toContain('dropdown--active');
     });
 
     it('names the chosen person beside the label and stands out', async () => {
       await render({ assigneeId: 'user-002' });
 
-      expect(await (await select('assignee')).getValueText()).toBe('Assignee Sarah Smith');
+      expect(text('.assignee')).toBe(`Assignee Sarah Smith ${ICONS.caret}`);
       expect(host.querySelector('.assignee')?.classList).toContain('dropdown--active');
     });
 
     it('lists "All assignees" and everyone', async () => {
       await render();
 
-      expect(await optionsOf(await select('assignee'))).toEqual([
+      expect(await optionsOf(await menu('assignee'))).toEqual([
         'All assignees',
         'John Doe',
         'Sarah Smith',
@@ -226,7 +228,7 @@ describe('TaskFilterBar', () => {
     it('reports the id of the person picked', async () => {
       await render();
 
-      await (await select('assignee')).clickOptions({ text: 'Mike Johnson' });
+      await (await menu('assignee')).clickItem({ text: 'Mike Johnson' });
 
       expect(events).toEqual(['assignee:user-003']);
     });
@@ -234,7 +236,7 @@ describe('TaskFilterBar', () => {
     it('reports null when "All assignees" is picked', async () => {
       await render({ assigneeId: 'user-001' });
 
-      await (await select('assignee')).clickOptions({ text: 'All assignees' });
+      await (await menu('assignee')).clickItem({ text: 'All assignees' });
 
       expect(events).toEqual(['assignee:null']);
     });
@@ -242,7 +244,7 @@ describe('TaskFilterBar', () => {
     it('shows only the label when the chosen person is not in the list', async () => {
       await render({ assigneeId: 'nobody' });
 
-      expect(await (await select('assignee')).getValueText()).toBe('Assignee');
+      expect(text('.assignee')).toBe(`Assignee ${ICONS.caret}`);
     });
   });
 
@@ -256,8 +258,9 @@ describe('TaskFilterBar', () => {
     it('is offered, and reported, while something does', async () => {
       await render({ hasActiveFilters: true });
 
-      const clear = await loader.getHarness(MatButtonHarness.with({ text: 'Clear filters' }));
-      await clear.click();
+      const clear = host.querySelector<HTMLButtonElement>('.clear');
+      expect(clear?.textContent?.trim()).toBe('Clear filters');
+      clear?.click();
 
       expect(events).toEqual(['clear']);
     });
@@ -267,8 +270,9 @@ describe('TaskFilterBar', () => {
     it('is reported when "+ New Task" is pressed', async () => {
       await render();
 
-      const button = await loader.getHarness(MatButtonHarness.with({ text: '+ New Task' }));
-      await button.click();
+      const button = host.querySelector<HTMLButtonElement>('.new-task');
+      expect(button?.textContent?.trim()).toBe('+ New Task');
+      button?.click();
 
       expect(events).toEqual(['new']);
     });
@@ -294,7 +298,7 @@ describe('TaskFilterBar', () => {
     it('is plain while neither Priority nor Assignee is set', async () => {
       await render({ status: 'done', hasActiveFilters: true });
 
-      expect(text('.sheet-trigger')).toBe('tune Filters');
+      expect(text('.sheet-trigger')).toBe('Filters');
       expect(trigger().getAttribute('aria-label')).toBeNull();
       expect(host.querySelector('.count')).toBeNull();
     });

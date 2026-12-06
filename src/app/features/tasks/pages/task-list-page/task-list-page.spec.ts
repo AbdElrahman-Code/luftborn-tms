@@ -200,7 +200,7 @@ describe('TaskListPage', () => {
     });
 
     it('opens the form for a new task from the filter bar', async () => {
-      await (await page.getHarness(MatButtonHarness.with({ selector: '.new-task' }))).click();
+      host().querySelector<HTMLButtonElement>('app-task-filter-bar .new-task')?.click();
 
       expect(dialogs.openCreate).toHaveBeenCalledTimes(1);
       expect(dialogs.openCreate.mock.calls[0][0]).toBeUndefined();

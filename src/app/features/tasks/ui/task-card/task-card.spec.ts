@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
+import { ICONS } from '@shared/ui/icon/icons';
 import { makeTask, SARAH } from '@testing/task-fixtures';
 import { provideTasksTestTransloco } from '@testing/tasks-transloco';
 import { NOW } from '@shared/utils/clock';
@@ -32,10 +33,7 @@ describe('TaskCard', () => {
     fixture.componentInstance.move.subscribe((status) => calls.push(`move:${status}`));
   });
 
-  async function render(
-    task: Task,
-    inputs: { overdue?: boolean; draggable?: boolean } = {},
-  ): Promise<void> {
+  async function render(task: Task, inputs: { overdue?: boolean } = {}): Promise<void> {
     fixture.componentRef.setInput('task', task);
     for (const [name, value] of Object.entries(inputs)) {
       fixture.componentRef.setInput(name, value);
@@ -100,14 +98,14 @@ describe('TaskCard', () => {
       await render(makeTask({ dueDate }), { overdue: false });
 
       expect(text('.due')).toContain(expected);
-      expect(host.querySelector('.due mat-icon')?.textContent?.trim()).toBe('event');
+      expect(host.querySelector('.due app-icon')?.textContent?.trim()).toBe(ICONS.calendar);
     });
 
     it('says by how many days an overdue task is late', async () => {
       await render(makeTask({ dueDate: '2026-12-02' }), { overdue: true });
 
       expect(text('.due')).toContain('Overdue by 2 days');
-      expect(host.querySelector('.due mat-icon')?.textContent?.trim()).toBe('warning');
+      expect(host.querySelector('.due app-icon')?.textContent?.trim()).toBe(ICONS.warning);
     });
 
     it('says when a done task was completed', async () => {
@@ -119,7 +117,7 @@ describe('TaskCard', () => {
       );
 
       expect(text('.due')).toContain('Completed yesterday');
-      expect(host.querySelector('.due mat-icon')?.textContent?.trim()).toBe('check_circle');
+      expect(host.querySelector('.due app-icon')?.textContent?.trim()).toBe(ICONS.done);
     });
 
     it('leaves the line out when the due date cannot be read', async () => {
@@ -159,17 +157,9 @@ describe('TaskCard', () => {
     );
   });
 
-  describe('the drag handle', () => {
-    it('is an image with a translated description, because dragging has no keyboard form', async () => {
+  describe('dragging', () => {
+    it('has no handle: the whole card is dragged, as Figma draws no handle', async () => {
       await render(makeTask());
-
-      const handle = host.querySelector('.handle');
-      expect(handle?.getAttribute('role')).toBe('img');
-      expect(handle?.getAttribute('aria-label')).toBe('Drag to move this task');
-    });
-
-    it('is left out where the card cannot be dragged', async () => {
-      await render(makeTask(), { draggable: false });
 
       expect(host.querySelector('.handle')).toBeNull();
     });

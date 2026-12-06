@@ -34,6 +34,6 @@ describe('ErrorBanner', () => {
   });
 
   it('keeps its icon out of the accessibility tree', () => {
-    expect(host.querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('app-icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
