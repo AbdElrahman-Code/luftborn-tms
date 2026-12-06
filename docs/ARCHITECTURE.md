@@ -38,24 +38,42 @@ A layered, feature-first Angular architecture that applies Clean Architecture's 
 ## 2. Folder map
 
 ```
-src/app/
-├── core/                    app-wide plumbing, created once
-│   ├── http/                interceptors: error → cache → retry
-│   ├── i18n/                Transloco loader, LanguageService (lang/dir sync)
-│   ├── layout/              shell: header, sidebar, activity drawer
-│   └── theme/               design tokens, contrast utility
-├── mock-backend/            DEMO-ONLY infrastructure: in-memory API + localStorage
-├── shared/ui/               generic presentational parts (avatar, skeleton, empty state, error banner, confirm dialog)
-├── features/
-│   ├── tasks/               the core feature (layers above)
-│   │   ├── domain/  data/  state/  ui/  forms/  pages/
-│   │   └── index.ts         PUBLIC API: the only file other features may import
-│   ├── dashboard/           composes tasks' BoardPage + stat cards
-│   ├── analytics/           charts (lazy, @defer)
-│   ├── team/                users and their workload
-│   └── settings/            language, reset demo data
-└── app.config.ts / app.routes.ts   composition root: the only place adapters are chosen
+src/
+├── main.ts                     bootstrap
+├── app/
+│   ├── app.config.ts           composition root: picks the adapters, binds the ports
+│   ├── app.routes.ts           lazy routes (dashboard, tasks, analytics, team, settings)
+│   ├── app.ts                  root component: just the shell
+│   ├── core/                   app-wide plumbing, created once; imports no feature
+│   │   ├── http/               interceptors: error → cache → retry, AppError
+│   │   ├── i18n/               Transloco loader, LanguageService (lang/dir sync)
+│   │   ├── layout/             shell, header, sidebar, activity drawer, NEW_TASK_ACTION port
+│   │   ├── state/              SearchStore, ports: ActivityFeed, DemoData
+│   │   └── theme/              design tokens, Material defaults
+│   ├── mock-backend/           DEMO-ONLY: in-memory API, localStorage, seed, DemoDataService
+│   ├── shared/                 generic, feature-agnostic; imports neither core nor features
+│   │   ├── styles/             SCSS tokens and mixins
+│   │   ├── ui/                 avatar, skeleton, empty state, error banner, confirm dialog
+│   │   └── utils/              clock (NOW), active language, delayed flag, phone breakpoint
+│   └── features/
+│       ├── tasks/              the core feature (layers in section 1)
+│       │   ├── domain/         task model, isOverdue, search, sort, order, stats, due labels
+│       │   ├── data/           TaskGateway (port), HttpTaskGateway (adapter), provideTasksData
+│       │   ├── state/          TaskStore, TaskEventsService, notifier, order storage
+│       │   ├── forms/          form factory, validators, error messages
+│       │   ├── ui/             board, column, card, table, filter bar/sheet, form dialog, ...
+│       │   ├── pages/          BoardPage, TaskListPage, shared page logic (task-view)
+│       │   ├── task-dialog.service.ts   opens the form and the delete question
+│       │   ├── provide-tasks.ts         binds the adapter and implements core's ports
+│       │   └── index.ts        PUBLIC API: the only file other features may import
+│       ├── dashboard/          embeds tasks' BoardPage (stat cards: later phase)
+│       ├── analytics/          charts (placeholder)
+│       ├── team/               users and their workload (placeholder)
+│       └── settings/           language, reset demo data (through the DemoData port)
+└── testing/                    test-only helpers: fakes, fixtures, harnesses, Transloco
 ```
+
+Path aliases (`tsconfig.json`): `@core/*`, `@shared/*`, `@features/*`, `@mock-backend/*`, `@testing/*`. Imports inside the same folder stay relative.
 
 ## 3. Why these choices (short ADRs)
 
@@ -76,11 +94,32 @@ src/app/
 
 **ADR-7: Public API per feature.** Each feature exposes an `index.ts`. Lint stops anything outside a feature from reaching into its internals.
 
+**ADR-8: Core declares ports, features implement them.** The shell lives in `core/` but needs three things only a feature has: the "New Task" action, the activity feed for the bell, and a reaction to "Reset demo data". Core may not import a feature, so it declares the shape and the feature fills it in:
+
+| Port (in core) | Kind | Implemented by | Bound in |
+|---|---|---|---|
+| `NEW_TASK_ACTION` (`core/layout/new-task-action.ts`) | `InjectionToken<() => void>` | a lazy `import()` of `TaskDialogService.open()` | `provideTasks()` |
+| `ActivityFeed` (`core/state/activity-feed.ts`) | abstract class, `events` signal | `TaskEventsService` | `provideTasks()` |
+| `DemoData` (`core/state/demo-data.ts`) | abstract class: `reset()`, `version`, `onReset()` | `DemoDataService` (mock-backend) | `provideMockApi()` |
+
+`app.config.ts` lists `provideMockApi()` and `provideTasks()`; that is the only place the pieces meet. Consequences: every port is optional where it is injected (no feature → no New Task button, an empty drawer, no reset section), so dropping the mock backend or a feature does not break core. The New Task action loads the dialog service, and the store behind it, on the first press, so neither weighs on the initial bundle. The search is the opposite direction and needs no port: `TaskStore` (a feature) reads `SearchStore` (core) directly, and `SearchStore` is the single source of truth for the search text (`clearFilters()` empties the box).
+
+Alternatives rejected: moving "New Task" handling into `app.ts` would make the root component a second composition root with UI logic; an event bus would hide the dependency instead of naming it.
+
 ## 4. Enforcement
 
-- **ESLint `eslint-plugin-boundaries`** encodes the table in §1. A wrong-way import (for example `ui → state`, `domain → @angular/*`, or `dashboard → tasks/state/task.store`) fails `npm run lint` and the pre-commit hook.
-- **Path aliases** (`@core/*`, `@shared/*`, `@features/*`) keep imports readable and layer-revealing.
-- **Cycle check:** the architecture scan reports no circular dependencies (see README "Verification").
+- **ESLint `eslint-plugin-boundaries`** (v7, `boundaries/dependencies` in `eslint.config.js`) encodes the table in §1. A wrong-way import fails `npm run lint` and the pre-commit hook:
+  - `domain` imports only `domain`, and no package at all (its specs may use `@testing`);
+  - `ui` may not import `state`, `data` or `pages`;
+  - `state` may not import `ui`, `pages` or `@angular/common/http`;
+  - `data` may not import `ui`, `state` or `pages`;
+  - `core` may not import any feature, nor `mock-backend` outside specs;
+  - `shared` may not import `core` or a feature;
+  - only specs import `src/testing`;
+  - a feature, and the demo backend, reach another feature only through its `index.ts`;
+  - the composition root (`main.ts`, `app.config.ts`, `app.routes.ts`, `app.ts`) may wire everything.
+- **Path aliases** (`@core/*`, `@shared/*`, `@features/*`, `@mock-backend/*`, `@testing/*`) keep imports readable and layer-revealing.
+- **Cycle check:** `npx madge --circular` and the clean-architecture scan report no circular dependencies.
 
 ## 5. Data flow example: dragging a card to "Done"
 
@@ -88,5 +127,5 @@ src/app/
 2. `BoardPage` (page) calls `store.moveTo(id, 'done', index)`.
 3. `TaskStore` (state) applies an **optimistic** update to its signal, so the UI reacts in the same frame. It then calls `gateway.patchStatus(...)`.
 4. `HttpTaskGateway` (data) sends `PATCH api/tasks/:id`, which passes through error → cache → retry.
-5. On success, the cache interceptor runs `invalidateFor()` and the store reloads the resource. On failure, the store **rolls back** to the snapshot and shows a snackbar.
+5. On success, the cache interceptor runs `invalidateFor()`, so the cached GET of the list is dropped, and the gateway reloads the list once the last mutation has settled. On failure, the store **rolls back** to the snapshot and shows a snackbar.
 6. `TaskEventsService` records a `moved` event, and the activity feed in the bell drawer shows it.
