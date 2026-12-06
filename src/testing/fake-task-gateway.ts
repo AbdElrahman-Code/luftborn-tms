@@ -1,9 +1,9 @@
 import { Provider, signal, WritableSignal } from '@angular/core';
 import { defer, Observable, of } from 'rxjs';
 
-import { ReadResource } from '../app/features/tasks/data/read-resource';
-import { StatusPatch, TaskGateway } from '../app/features/tasks/data/task-gateway';
-import { Assignee, Statistic, Task, TaskDraft } from '../app/features/tasks/domain/task';
+import { ReadResource } from '@features/tasks/data/read-resource';
+import { StatusPatch, TaskGateway } from '@features/tasks/data/task-gateway';
+import { Assignee, Statistic, Task, TaskDraft } from '@features/tasks/domain/task';
 
 /** A {@link ReadResource} whose state a test sets directly. It starts loaded and empty. */
 export class FakeResource<T> implements ReadResource<T> {

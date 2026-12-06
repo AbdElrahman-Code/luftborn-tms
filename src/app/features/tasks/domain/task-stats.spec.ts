@@ -1,4 +1,4 @@
-import { makeTask, makeTasks } from '../../../../testing/task-fixtures';
+import { makeTask, makeTasks } from '@testing/task-fixtures';
 import { Task } from './task';
 import { isOverdue } from './task-rules';
 import { computeStats, countByStatus, overdueTaskIds } from './task-stats';

@@ -4,10 +4,10 @@ import { provideRouter } from '@angular/router';
 
 import ar from '../../../../../public/i18n/ar.json';
 import en from '../../../../../public/i18n/en.json';
-import { pressEscape } from '../../../../testing/keyboard';
-import { provideMaterialTesting } from '../../../../testing/material';
-import { UI_TEST_TIMEOUT_MS } from '../../../../testing/timeouts';
-import { provideTestTransloco, switchTestLanguage } from '../../../../testing/transloco';
+import { pressEscape } from '@testing/keyboard';
+import { provideMaterialTesting } from '@testing/material';
+import { UI_TEST_TIMEOUT_MS } from '@testing/timeouts';
+import { provideTestTransloco, switchTestLanguage } from '@testing/transloco';
 import { Header } from './header';
 
 describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {

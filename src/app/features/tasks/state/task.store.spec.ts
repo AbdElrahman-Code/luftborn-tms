@@ -12,7 +12,7 @@ import {
   USERS,
 } from '../../../../testing/task-fixtures';
 import { AppError } from '../../../core/http/app-error';
-import { isOverdue } from '../../../core/utils/task-rules';
+import { isOverdue } from '../domain/task-rules';
 import { TaskGateway } from '../data/task-gateway';
 import { Task, TaskDraft } from '../domain/task';
 import { ORDER_STORAGE_KEY } from './order-storage';

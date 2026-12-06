@@ -2,7 +2,7 @@ import { HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { InMemoryDbService } from 'angular-in-memory-web-api';
 
-import { CacheEntry, HTTP_CACHE } from '../http/cache.interceptor';
+import { CacheEntry, HTTP_CACHE } from '@core/http/cache.interceptor';
 import { DemoDataService } from './demo-data.service';
 import { InMemoryDataService, MOCK_DB_STORAGE_KEY, MockDb } from './in-memory-data.service';
 import { createSeedTasks } from './seed-data';

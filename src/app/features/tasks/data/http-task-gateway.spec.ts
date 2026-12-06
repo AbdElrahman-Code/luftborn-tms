@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { draftOf, makeTask, makeTasks, USERS } from '../../../../testing/task-fixtures';
+import { draftOf, makeTask, makeTasks, USERS } from '@testing/task-fixtures';
 import { Task } from '../domain/task';
 import { HttpTaskGateway } from './http-task-gateway';
 import { provideTasksData } from './provide-tasks-data';

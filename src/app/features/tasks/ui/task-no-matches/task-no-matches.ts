@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { MatButtonModule } from '@angular/material/button';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
-import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
 
 /**
  * What replaces the tasks when the search and the filters leave none: it names the search text

@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 
-import { Task, TaskStatus } from '../app/features/tasks/domain/task';
+import { Task, TaskStatus } from '@features/tasks/domain/task';
 
 export interface DropOptions {
   readonly task: Task;

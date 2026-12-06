@@ -3,7 +3,7 @@ import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { Task } from '../../models/task.model';
+import type { Task } from '@features/tasks';
 import { provideMockApi } from './provide-mock-api';
 
 describe('provideMockApi', () => {

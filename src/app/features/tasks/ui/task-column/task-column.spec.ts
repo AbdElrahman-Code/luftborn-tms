@@ -3,10 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { dropEvent } from '../../../../../testing/drop-events';
-import { makeTask } from '../../../../../testing/task-fixtures';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
-import { NOW } from '../../../../shared/utils/clock';
+import { dropEvent } from '@testing/drop-events';
+import { makeTask } from '@testing/task-fixtures';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { NOW } from '@shared/utils/clock';
 import { Task, TaskStatus } from '../../domain/task';
 import { TaskCard } from '../task-card/task-card';
 import { TaskColumn, TaskDrop, TaskMoveRequest } from './task-column';

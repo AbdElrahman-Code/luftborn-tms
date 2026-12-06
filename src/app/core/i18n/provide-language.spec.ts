@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
 import ar from '../../../../public/i18n/ar.json';
-import { provideTestTransloco } from '../../../testing/transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { LANGUAGE_STORAGE_KEY } from './language.service';
 import { provideLanguage } from './provide-language';
 

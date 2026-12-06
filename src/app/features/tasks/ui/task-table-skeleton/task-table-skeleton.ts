@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { Skeleton } from '../../../../shared/ui/skeleton/skeleton';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
 
 /**
  * What the list shows while the first load is slow: a header and rows of grey blocks, laid out

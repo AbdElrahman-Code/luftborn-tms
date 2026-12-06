@@ -10,7 +10,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
 
-import { provideMockApi } from '../mock-api/provide-mock-api';
+import { provideMockApi } from '@mock-backend/provide-mock-api';
 import { AppError, AppErrorKind } from './app-error';
 import { errorInterceptor } from './error.interceptor';
 

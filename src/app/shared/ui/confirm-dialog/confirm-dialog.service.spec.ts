@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { pressEscape } from '../../../../testing/keyboard';
-import { provideMaterialTesting } from '../../../../testing/material';
-import { UI_TEST_TIMEOUT_MS } from '../../../../testing/timeouts';
+import { pressEscape } from '@testing/keyboard';
+import { provideMaterialTesting } from '@testing/material';
+import { UI_TEST_TIMEOUT_MS } from '@testing/timeouts';
 import { ConfirmDialogData } from './confirm-dialog';
 import { ConfirmDialogService } from './confirm-dialog.service';
 

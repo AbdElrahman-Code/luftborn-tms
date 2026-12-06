@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { Skeleton } from '../../../../shared/ui/skeleton/skeleton';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
 
 /**
  * What the board shows while the first load is slow: the same three columns, each with a header

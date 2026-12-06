@@ -10,7 +10,7 @@ import { retryInterceptor } from './core/http/retry.interceptor';
 import { DEFAULT_LANGUAGE, LANGUAGES } from './core/i18n/language.service';
 import { provideLanguage } from './core/i18n/provide-language';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
-import { provideMockApi } from './core/mock-api/provide-mock-api';
+import { provideMockApi } from '@mock-backend/provide-mock-api';
 import { provideMaterialDefaults } from './core/theme/provide-material-defaults';
 
 export const appConfig: ApplicationConfig = {

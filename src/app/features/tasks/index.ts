@@ -18,6 +18,7 @@ export type {
   TaskPriority,
   TaskStatus,
 } from './domain/task';
+export type { StatisticsResponse, TasksResponse } from './domain/task.model';
 export type { TaskFilters } from './domain/task-search';
 export type { TaskCounts, TaskStats } from './domain/task-stats';
 export { BoardPage } from './pages/board-page/board-page';

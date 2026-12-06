@@ -3,9 +3,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
-import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
-import { injectActiveLang } from '../../../../shared/utils/active-lang';
-import { injectIsPhone } from '../../../../shared/utils/is-phone';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { injectActiveLang } from '@shared/utils/active-lang';
+import { injectIsPhone } from '@shared/utils/is-phone';
 import { clampPageIndex, pageOf } from '../../domain/paging';
 import { sortTasks, TaskSort } from '../../domain/task-sort';
 import { TaskFilterBar } from '../../ui/task-filter-bar/task-filter-bar';

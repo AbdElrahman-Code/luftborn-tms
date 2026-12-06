@@ -6,9 +6,9 @@ import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { provideNoMaterialAnimations } from '../../../../../testing/material-animations';
-import { USERS } from '../../../../../testing/task-fixtures';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
+import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { USERS } from '@testing/task-fixtures';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
 import { StatusFilter, TaskPriority } from '../../domain/task';
 import { TaskFilterBar } from './task-filter-bar';
 

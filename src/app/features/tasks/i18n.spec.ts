@@ -1,6 +1,6 @@
 import ar from '../../../../public/i18n/tasks/ar.json';
 import en from '../../../../public/i18n/tasks/en.json';
-import { AppErrorKind } from '../../core/http/app-error';
+import { AppErrorKind } from '@core/http/app-error';
 import { dueLabel } from './domain/due-label';
 import { TASK_PRIORITIES, TASK_STATUSES } from './domain/task';
 

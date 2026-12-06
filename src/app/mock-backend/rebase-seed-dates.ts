@@ -1,4 +1,4 @@
-import { Task } from '../../models/task.model';
+import type { Task } from '@features/tasks';
 
 const MS_PER_DAY = 86_400_000;
 

@@ -6,7 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { isLanguageCode, LanguageService } from '../../core/i18n/language.service';
-import { DemoDataService } from '../../core/mock-api/demo-data.service';
+import { DemoDataService } from '@mock-backend/demo-data.service';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 
 /** Language of the interface, and the way back to the sample data of the demo. */

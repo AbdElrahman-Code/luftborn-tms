@@ -8,12 +8,12 @@ import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { By } from '@angular/platform-browser';
 import { throwError } from 'rxjs';
 
-import { FakeTaskGateway, provideFakeTaskGateway } from '../../../../../testing/fake-task-gateway';
-import { provideNoMaterialAnimations } from '../../../../../testing/material-animations';
-import { makeTasks, MIKE, USERS } from '../../../../../testing/task-fixtures';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
-import { AppError } from '../../../../core/http/app-error';
-import { NOW } from '../../../../shared/utils/clock';
+import { FakeTaskGateway, provideFakeTaskGateway } from '@testing/fake-task-gateway';
+import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { makeTasks, MIKE, USERS } from '@testing/task-fixtures';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { AppError } from '@core/http/app-error';
+import { NOW } from '@shared/utils/clock';
 import { TaskGateway } from '../../data/task-gateway';
 import { TaskStore } from '../../state/task.store';
 import { TaskDialogService } from '../../task-dialog.service';

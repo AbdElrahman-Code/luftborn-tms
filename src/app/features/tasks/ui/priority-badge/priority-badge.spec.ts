@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
 import { TaskPriority } from '../../domain/task';
 import { PriorityBadge } from './priority-badge';
 

@@ -22,11 +22,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 
-import { ConfirmDialogService } from '../../../../shared/ui/confirm-dialog/confirm-dialog.service';
-import { ErrorBanner } from '../../../../shared/ui/error-banner/error-banner';
-import { injectActiveLang } from '../../../../shared/utils/active-lang';
-import { NOW } from '../../../../shared/utils/clock';
-import { injectIsPhone } from '../../../../shared/utils/is-phone';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
+import { ErrorBanner } from '@shared/ui/error-banner/error-banner';
+import { injectActiveLang } from '@shared/utils/active-lang';
+import { NOW } from '@shared/utils/clock';
+import { injectIsPhone } from '@shared/utils/is-phone';
 import { Assignee, Task, TASK_PRIORITIES, TASK_STATUSES, TaskDraft } from '../../domain/task';
 import {
   createTaskForm,

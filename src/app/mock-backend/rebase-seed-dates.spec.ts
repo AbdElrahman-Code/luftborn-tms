@@ -1,4 +1,4 @@
-import { Task } from '../../models/task.model';
+import type { Task } from '@features/tasks';
 import {
   addDaysToDateOnly,
   addDaysToTimestamp,

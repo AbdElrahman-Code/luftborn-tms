@@ -1,6 +1,6 @@
-import statisticsJson from '../../../../senior-frontend-test/data-fetching/statistics.json';
-import tasksJson from '../../../../senior-frontend-test/data-fetching/tasks.json';
-import { Assignee, StatisticsResponse, Task, TasksResponse } from '../../models/task.model';
+import statisticsJson from '../../../senior-frontend-test/data-fetching/statistics.json';
+import tasksJson from '../../../senior-frontend-test/data-fetching/tasks.json';
+import type { Assignee, StatisticsResponse, Task, TasksResponse } from '@features/tasks';
 import { rebaseTasks } from './rebase-seed-dates';
 
 /*

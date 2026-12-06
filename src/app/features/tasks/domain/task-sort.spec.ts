@@ -1,4 +1,4 @@
-import { makeTask } from '../../../../testing/task-fixtures';
+import { makeTask } from '@testing/task-fixtures';
 import { Task } from './task';
 import { isSortField, SORT_FIELDS, sortTasks, TaskSort, toTaskSort } from './task-sort';
 

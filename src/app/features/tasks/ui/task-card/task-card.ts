@@ -3,9 +3,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { MatIconModule } from '@angular/material/icon';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
-import { Avatar } from '../../../../shared/ui/avatar/avatar';
-import { injectActiveLang } from '../../../../shared/utils/active-lang';
-import { NOW } from '../../../../shared/utils/clock';
+import { Avatar } from '@shared/ui/avatar/avatar';
+import { injectActiveLang } from '@shared/utils/active-lang';
+import { NOW } from '@shared/utils/clock';
 import { DueLabel, DueLabelKind, dueLabel } from '../../domain/due-label';
 import { Task, TaskStatus } from '../../domain/task';
 import { PriorityBadge } from '../priority-badge/priority-badge';

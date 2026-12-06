@@ -1,4 +1,4 @@
-import { draftOf, makeTask, MIKE } from '../../../../testing/task-fixtures';
+import { draftOf, makeTask, MIKE } from '@testing/task-fixtures';
 import { TaskDraft } from './task';
 import { completeDraft, hasContentChanges, resolveCompletedAt, withStatus } from './task-changes';
 

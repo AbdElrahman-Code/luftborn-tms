@@ -4,8 +4,8 @@ import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
-import { Avatar } from '../../../../shared/ui/avatar/avatar';
-import { injectActiveLang } from '../../../../shared/utils/active-lang';
+import { Avatar } from '@shared/ui/avatar/avatar';
+import { injectActiveLang } from '@shared/utils/active-lang';
 import { parseDateOnly } from '../../domain/date-only';
 import { Task } from '../../domain/task';
 import { TaskSort, toTaskSort } from '../../domain/task-sort';

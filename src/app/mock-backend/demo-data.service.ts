@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { InMemoryDbService } from 'angular-in-memory-web-api';
 
-import { HTTP_CACHE } from '../http/cache.interceptor';
+import { HTTP_CACHE } from '@core/http/cache.interceptor';
 import { InMemoryDataService } from './in-memory-data.service';
 
 /**

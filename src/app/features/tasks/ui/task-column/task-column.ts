@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { MatButtonModule } from '@angular/material/button';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
-import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
 import { Task, TaskStatus } from '../../domain/task';
 import { TaskCard } from '../task-card/task-card';
 

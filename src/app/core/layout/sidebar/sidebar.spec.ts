@@ -5,9 +5,9 @@ import userEvent from '@testing-library/user-event';
 
 import ar from '../../../../../public/i18n/ar.json';
 import en from '../../../../../public/i18n/en.json';
-import { provideMaterialTesting } from '../../../../testing/material';
-import { UI_TEST_TIMEOUT_MS } from '../../../../testing/timeouts';
-import { provideTestTransloco, switchTestLanguage } from '../../../../testing/transloco';
+import { provideMaterialTesting } from '@testing/material';
+import { UI_TEST_TIMEOUT_MS } from '@testing/timeouts';
+import { provideTestTransloco, switchTestLanguage } from '@testing/transloco';
 import { routes } from '../../../app.routes';
 import { NAV_ITEMS } from '../nav-items';
 import { Sidebar } from './sidebar';

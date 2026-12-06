@@ -1,4 +1,4 @@
-import { AppError } from '../../../core/http/app-error';
+import { AppError } from '@core/http/app-error';
 
 /**
  * The translation key (inside the `tasks` scope) that explains a failure to the user.

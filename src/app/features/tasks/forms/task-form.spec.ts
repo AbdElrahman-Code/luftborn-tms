@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { FormControl, NonNullableFormBuilder } from '@angular/forms';
 
-import { draftOf, JOHN, makeTask, SARAH, USERS } from '../../../../testing/task-fixtures';
+import { draftOf, JOHN, makeTask, SARAH, USERS } from '@testing/task-fixtures';
 import { TaskDraft } from '../domain/task';
 import {
   createTaskForm,

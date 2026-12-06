@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
-import { ErrorBanner } from '../../../../shared/ui/error-banner/error-banner';
+import { ErrorBanner } from '@shared/ui/error-banner/error-banner';
 
 /**
  * "We could not load your tasks", followed by the reason, and a button to try again. The reason

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import tasksAr from '../../../../../../public/i18n/tasks/ar.json';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
 import { TaskNoMatches } from './task-no-matches';
 
 describe('TaskNoMatches', () => {

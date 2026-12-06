@@ -11,9 +11,9 @@ import { UI_TEST_TIMEOUT_MS } from '../../../testing/timeouts';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { CacheEntry, HTTP_CACHE } from '../../core/http/cache.interceptor';
 import { LANGUAGE_STORAGE_KEY, LanguageService } from '../../core/i18n/language.service';
-import { DemoDataService } from '../../core/mock-api/demo-data.service';
-import { InMemoryDataService, MockDb } from '../../core/mock-api/in-memory-data.service';
-import { createSeedTasks } from '../../core/mock-api/seed-data';
+import { DemoDataService } from '@mock-backend/demo-data.service';
+import { InMemoryDataService, MockDb } from '@mock-backend/in-memory-data.service';
+import { createSeedTasks } from '@mock-backend/seed-data';
 import { provideMaterialDefaults } from '../../core/theme/provide-material-defaults';
 import { Settings } from './settings';
 

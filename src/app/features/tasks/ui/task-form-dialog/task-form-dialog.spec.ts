@@ -8,8 +8,8 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { provideNoMaterialAnimations } from '../../../../../testing/material-animations';
-import { JOHN, makeTask, SARAH, USERS } from '../../../../../testing/task-fixtures';
+import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { JOHN, makeTask, SARAH, USERS } from '@testing/task-fixtures';
 import {
   dateField,
   fillTaskForm,
@@ -17,10 +17,10 @@ import {
   selectField,
   tagsField,
   textField,
-} from '../../../../../testing/task-form-harness';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
-import { clickPlainButton } from '../../../../../testing/plain-button-harness';
-import { NOW } from '../../../../shared/utils/clock';
+} from '@testing/task-form-harness';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { clickPlainButton } from '@testing/plain-button-harness';
+import { NOW } from '@shared/utils/clock';
 import { Assignee, Task, TaskDraft } from '../../domain/task';
 import { TaskFormDialog, TaskFormDialogData, TaskSaveResult } from './task-form-dialog';
 

@@ -11,12 +11,12 @@ import { By } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
 
 import tasksAr from '../../../../../../public/i18n/tasks/ar.json';
-import { FakeTaskGateway, provideFakeTaskGateway } from '../../../../../testing/fake-task-gateway';
-import { provideNoMaterialAnimations } from '../../../../../testing/material-animations';
-import { makeTask, makeTasks, USERS } from '../../../../../testing/task-fixtures';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
-import { AppError } from '../../../../core/http/app-error';
-import { NOW } from '../../../../shared/utils/clock';
+import { FakeTaskGateway, provideFakeTaskGateway } from '@testing/fake-task-gateway';
+import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { makeTask, makeTasks, USERS } from '@testing/task-fixtures';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { AppError } from '@core/http/app-error';
+import { NOW } from '@shared/utils/clock';
 import { Task } from '../../domain/task';
 import { TaskGateway } from '../../data/task-gateway';
 import { TaskStore } from '../../state/task.store';

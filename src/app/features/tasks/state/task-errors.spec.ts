@@ -1,4 +1,4 @@
-import { AppError, AppErrorKind } from '../../../core/http/app-error';
+import { AppError, AppErrorKind } from '@core/http/app-error';
 import { errorMessageKey } from './task-errors';
 
 describe('errorMessageKey', () => {

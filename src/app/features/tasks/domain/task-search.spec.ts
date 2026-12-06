@@ -1,4 +1,4 @@
-import { makeTask, makeTasks, MIKE, SARAH } from '../../../../testing/task-fixtures';
+import { makeTask, makeTasks, MIKE, SARAH } from '@testing/task-fixtures';
 import { Task } from './task';
 import {
   buildSearchIndex,

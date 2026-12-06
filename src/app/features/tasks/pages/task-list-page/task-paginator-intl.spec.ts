@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
 import tasksAr from '../../../../../../public/i18n/tasks/ar.json';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
 import { TaskPaginatorIntl } from './task-paginator-intl';
 
 describe('TaskPaginatorIntl', () => {

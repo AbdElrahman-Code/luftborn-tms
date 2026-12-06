@@ -4,9 +4,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { makeTask, SARAH } from '../../../../../testing/task-fixtures';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
-import { NOW } from '../../../../shared/utils/clock';
+import { makeTask, SARAH } from '@testing/task-fixtures';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { NOW } from '@shared/utils/clock';
 import { Task } from '../../domain/task';
 import { TaskCard } from './task-card';
 

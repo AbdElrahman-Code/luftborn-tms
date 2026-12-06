@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { InMemoryDbService } from 'angular-in-memory-web-api';
 import { firstValueFrom } from 'rxjs';
 
-import { Assignee, Statistic, Task, TaskDraft } from '../../models/task.model';
+import type { Assignee, Statistic, Task, TaskDraft } from '@features/tasks';
 import { InMemoryDataService, MOCK_DB_STORAGE_KEY } from './in-memory-data.service';
 import { provideMockApi } from './provide-mock-api';
 import { STATISTICS_SEED, TASKS_SEED } from './seed-data';

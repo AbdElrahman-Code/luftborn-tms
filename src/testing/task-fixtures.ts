@@ -1,4 +1,4 @@
-import { Assignee, Task, TaskDraft } from '../app/features/tasks/domain/task';
+import { Assignee, Task, TaskDraft } from '@features/tasks/domain/task';
 
 /** Three of the seed data's people, so tests read like the real app. */
 export const JOHN: Assignee = {

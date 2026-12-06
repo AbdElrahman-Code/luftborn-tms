@@ -11,7 +11,7 @@ import {
 } from 'angular-in-memory-web-api';
 import { Observable } from 'rxjs';
 
-import { Assignee, Statistic, Task, TaskDraft } from '../../models/task.model';
+import type { Assignee, Statistic, Task, TaskDraft } from '@features/tasks';
 import { createSeedTasks, STATISTICS_SEED, USERS_SEED } from './seed-data';
 
 /** localStorage key holding the persisted tasks. Bump the suffix when the stored shape changes. */

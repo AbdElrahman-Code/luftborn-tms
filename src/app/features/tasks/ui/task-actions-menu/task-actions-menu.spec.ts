@@ -4,8 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
-import { makeTask } from '../../../../../testing/task-fixtures';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { makeTask } from '@testing/task-fixtures';
 import { TaskStatus } from '../../domain/task';
 import { TaskActionsMenu } from './task-actions-menu';
 

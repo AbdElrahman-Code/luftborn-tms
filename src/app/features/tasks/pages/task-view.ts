@@ -1,6 +1,6 @@
 import { computed, inject, Signal } from '@angular/core';
 
-import { delayedFlag } from '../../../shared/utils/delayed-flag';
+import { delayedFlag } from '@shared/utils/delayed-flag';
 import { Task, TaskDraft } from '../domain/task';
 import { errorMessageKey } from '../state/task-errors';
 import { TaskNotifier } from '../state/task-notifier';

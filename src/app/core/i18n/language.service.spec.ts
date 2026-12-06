@@ -5,7 +5,7 @@ import { Observable, of, Subject, throwError } from 'rxjs';
 
 import ar from '../../../../public/i18n/ar.json';
 import en from '../../../../public/i18n/en.json';
-import { provideTestTransloco } from '../../../testing/transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import {
   DEFAULT_LANGUAGE,
   isLanguageCode,

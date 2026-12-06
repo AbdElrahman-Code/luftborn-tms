@@ -8,9 +8,9 @@ import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { provideNoMaterialAnimations } from '../../../../../testing/material-animations';
-import { USERS } from '../../../../../testing/task-fixtures';
-import { provideTasksTestTransloco } from '../../../../../testing/tasks-transloco';
+import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { USERS } from '@testing/task-fixtures';
+import { provideTasksTestTransloco } from '@testing/tasks-transloco';
 import { TaskFilterSelection, TaskFilterSheet, TaskFilterSheetData } from './task-filter-sheet';
 
 @Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })

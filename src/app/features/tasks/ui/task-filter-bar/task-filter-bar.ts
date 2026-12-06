@@ -6,7 +6,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
-import { injectActiveLang } from '../../../../shared/utils/active-lang';
+import { injectActiveLang } from '@shared/utils/active-lang';
 import {
   Assignee,
   StatusFilter,
