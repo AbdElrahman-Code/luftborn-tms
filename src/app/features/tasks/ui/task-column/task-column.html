@@ -13,7 +13,7 @@
     @if (tasks().length > 0) {
       <ul class="cards" role="list">
         @for (task of tasks(); track task.id) {
-          <li class="item" cdkDrag [cdkDragData]="task">
+          <li class="item" cdkDrag [cdkDragData]="task" [cdkDragStartDelay]="dragDelay">
             <app-task-card
               [task]="task"
               [overdue]="overdueIds().has(task.id)"

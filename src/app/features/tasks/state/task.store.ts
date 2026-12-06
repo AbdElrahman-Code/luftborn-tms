@@ -9,6 +9,7 @@ import { completeDraft, hasContentChanges, withStatus } from '../domain/task-cha
 import {
   EMPTY_ORDER,
   groupByStatus,
+  overdueFirst,
   placeTask,
   removeFromOrder,
   restoreInOrder,
@@ -127,9 +128,12 @@ export class TaskStore {
     filterTasks(this.tasks(), this.filters(), this.searchIndex()),
   );
 
-  /** The filtered tasks per column, in the order the cards are shown. */
+  /**
+   * The filtered tasks per column, in the order the cards are shown: the dragged order, and for
+   * cards never dragged the API order with the overdue ones first.
+   */
   readonly byStatus: Signal<TasksByStatus> = computed(() =>
-    groupByStatus(this.filteredTasks(), this.order()),
+    groupByStatus(overdueFirst(this.filteredTasks(), this.overdueIds()), this.order()),
   );
 
   /** How many filtered tasks each column holds, and how many there are in all. */
@@ -215,7 +219,7 @@ export class TaskStore {
     if (previous && previous.status !== saved.status) {
       this.setOrder(
         placeTask({
-          tasks: this.tasks(),
+          tasks: overdueFirst(this.tasks(), this.overdueIds()),
           order: this.order(),
           taskId: id,
           status: saved.status,
@@ -289,7 +293,7 @@ export class TaskStore {
       );
     }
     const appliedOrder = placeTask({
-      tasks: this.tasks(),
+      tasks: overdueFirst(this.tasks(), this.overdueIds()),
       order: previousOrder,
       taskId,
       status,

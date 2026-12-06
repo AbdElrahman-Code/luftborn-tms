@@ -4,14 +4,19 @@
   display: inline-flex;
 }
 
+// The kebab (DESIGN 3.17): the ⋮ glyph in muted Regular 18px on a 28.8px line, with no fill and no
+// hover change. Its hit area grows invisibly to 24px (44px for fingers).
 .trigger {
-  // A 32px target, comfortably above the 24px minimum, and 44px for fingers.
-  --mat-icon-button-state-layer-size: 32px;
-  --mat-icon-button-icon-size: 20px;
-  --mat-icon-button-icon-color: #{t.token('color-text-muted')};
-  padding: 6px;
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tms-radius-sm);
+  background: none;
+  color: var(--tms-color-text-muted);
+  font-size: var(--tms-kebab-size);
+  font-weight: var(--tms-font-weight-regular);
+  line-height: var(--tms-kebab-line-height);
+  cursor: pointer;
 
-  @include t.coarse-pointer {
-    --mat-icon-button-state-layer-size: 44px;
-  }
+  @include t.hit-area;
 }

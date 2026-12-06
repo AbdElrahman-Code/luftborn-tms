@@ -1,18 +1,7 @@
 <article class="card" [class.card--overdue]="overdue()" [attr.data-status]="task().status">
   <header class="top">
-    @if (draggable()) {
-      <span
-        class="handle"
-        cdkDragHandle
-        role="img"
-        [attr.aria-label]="'tasks.card.dragHandle' | transloco"
-      >
-        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">drag_indicator</mat-icon>
-      </span>
-    }
     <app-priority-badge [priority]="task().priority" />
     <app-task-actions-menu
-      class="menu"
       [task]="task()"
       (edit)="edit.emit()"
       (move)="move.emit($event)"
@@ -28,15 +17,18 @@
     <p class="description">{{ task().description }}</p>
   }
 
-  @if (due(); as due) {
-    <p class="meta due">
-      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">{{ due.icon }}</mat-icon>
-      <span>{{ due.key | transloco: due.params }}</span>
-    </p>
-  }
-
-  @if (task().tags.length > 0) {
-    <p class="meta tags">{{ tags() }}</p>
+  @if (due() || task().tags.length > 0) {
+    <div class="meta">
+      @if (due(); as due) {
+        <p class="due" [attr.data-kind]="due.kind">
+          <span aria-hidden="true">{{ due.glyph }}</span>
+          {{ due.key | transloco: due.params }}
+        </p>
+      }
+      @if (task().tags.length > 0) {
+        <p class="tags">{{ tags() }}</p>
+      }
+    </div>
   }
 
   <footer class="assignee">

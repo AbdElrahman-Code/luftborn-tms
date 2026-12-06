@@ -1,25 +1,21 @@
 <button
-  mat-icon-button
   type="button"
   class="trigger"
   [matMenuTriggerFor]="menu"
   [attr.aria-label]="'tasks.card.actions' | transloco: { title: task().title }"
 >
-  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">more_vert</mat-icon>
+  <span aria-hidden="true">{{ kebab }}</span>
 </button>
 
 <mat-menu #menu="matMenu" xPosition="before">
   <button mat-menu-item type="button" (click)="edit.emit()">
-    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
-    <span>{{ 'tasks.card.edit' | transloco }}</span>
+    {{ 'tasks.card.edit' | transloco }}
   </button>
   <button mat-menu-item type="button" [matMenuTriggerFor]="moveMenu">
-    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">drive_file_move</mat-icon>
-    <span>{{ 'tasks.card.moveTo' | transloco }}</span>
+    {{ 'tasks.card.moveTo' | transloco }}
   </button>
   <button mat-menu-item type="button" (click)="remove.emit()">
-    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">delete</mat-icon>
-    <span>{{ 'tasks.card.delete' | transloco }}</span>
+    {{ 'tasks.card.delete' | transloco }}
   </button>
 </mat-menu>
 

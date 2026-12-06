@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
+import { EMOJI } from '@shared/ui/icon/emoji';
 import { Task, TASK_STATUSES, TaskStatus } from '../../domain/task';
 
 /**
- * The kebab menu of a task: Edit, Move to (a submenu of the three states, the current one
+ * The kebab menu of a task, behind Figma's ⋮ glyph (DESIGN 3.17): Edit, Move to (a submenu of the three states, the current one
  * disabled) and Delete.
  *
  * It is also the keyboard and screen-reader way to change a task's status, since dragging a card
@@ -15,7 +14,7 @@ import { Task, TASK_STATUSES, TaskStatus } from '../../domain/task';
  */
 @Component({
   selector: 'app-task-actions-menu',
-  imports: [MatButtonModule, MatIconModule, MatMenuModule, TranslocoPipe],
+  imports: [MatMenuModule, TranslocoPipe],
   providers: [provideTranslocoScope('tasks')],
   templateUrl: './task-actions-menu.html',
   styleUrl: './task-actions-menu.scss',
@@ -34,4 +33,5 @@ export class TaskActionsMenu {
   readonly remove = output<void>();
 
   protected readonly statuses = TASK_STATUSES;
+  protected readonly kebab = EMOJI.kebab;
 }

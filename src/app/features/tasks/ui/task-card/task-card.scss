@@ -1,38 +1,51 @@
 @use '../../../../shared/styles/tokens' as t;
 
+// Task card (DESIGN 3.12 to 3.17, set 3). Figma places the rows absolutely from the card's outer
+// edge; the paddings and gaps below put them at the same offsets (top row 16, title 51.8,
+// description 76.39, meta 110.89, divider 170.27, avatar 188.27, bottom 229.27). Paddings next to a
+// border are Figma's inset minus that border, because Figma draws strokes inside the frame.
+
 :host {
   display: block;
 }
 
 .card {
+  --border-start: var(--tms-border-width);
+  --accent: var(--tms-color-primary);
+  --accent-shadow: var(--tms-shadow-hover-primary);
+
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border: 1px solid t.token('color-border');
-  border-radius: t.token('radius-md');
-  background: t.token('color-surface');
-  color: t.token('color-text');
+  min-block-size: var(--tms-card-min-height);
+  padding-block: calc(var(--tms-card-inset) - var(--tms-border-width))
+    calc(var(--tms-card-inset-block-end) - var(--tms-border-width));
+  padding-inline: calc(var(--tms-card-inset) - var(--border-start))
+    calc(var(--tms-card-inset) - var(--tms-border-width));
+  border: var(--tms-border-width) solid var(--tms-color-border);
+  border-inline-start-width: var(--border-start);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  color: var(--tms-color-text);
+  cursor: grab;
 
-  // The hover shadow lives on a pseudo-element that fades in, so only opacity is animated
-  // (section 8.8). The border changes at once.
-  --card-accent: #{t.token('color-primary')};
-  --card-shadow: #{t.token('shadow-hover-primary')};
-
+  // Hover (set 3, `:hover=true`): only the border colour and a tinted shadow change, in the accent
+  // of the card's column: blue for To Do, orange for In Progress, green for Done. The shadow is on
+  // a pseudo-element that fades in, so only opacity is animated (8.8); the border changes at once.
   &::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: calc(-1 * var(--tms-border-width));
+    inset-inline-start: calc(-1 * var(--border-start));
     border-radius: inherit;
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--accent-shadow);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--tms-duration-hover) var(--tms-ease-out);
   }
 
-  &:hover {
-    border-color: var(--card-accent);
+  @include t.hover {
+    border-color: var(--accent);
 
     &::after {
       opacity: 1;
@@ -40,80 +53,53 @@
   }
 
   &[data-status='in_progress'] {
-    --card-accent: #{t.token('color-orange-strong')};
-    --card-shadow: #{t.token('shadow-hover-orange')};
+    --accent: var(--tms-color-orange-strong);
+    --accent-shadow: var(--tms-shadow-hover-orange);
   }
 
   &[data-status='done'] {
-    --card-accent: #{t.token('color-success')};
-    --card-shadow: #{t.token('shadow-hover-success')};
+    --accent: var(--tms-color-success);
+    --accent-shadow: var(--tms-shadow-hover-success);
   }
 }
 
-// Overdue: pink fill, red border, and a 4px stripe on the inline-start edge, which is the right
-// edge in Arabic.
+// Overdue (V1, V5): pink fill, red border with a 4px stripe on the inline-start edge (the right
+// edge in Arabic). On hover the border stays red and the red shadow is added.
 .card--overdue {
-  --card-accent: #{t.token('color-danger')};
-  --card-shadow: #{t.token('shadow-hover-danger')};
-  border-color: t.token('color-danger');
-  border-inline-start-width: 4px;
-  background: t.token('color-danger-bg');
+  --border-start: var(--tms-border-width-accent);
+  --accent: var(--tms-color-danger);
+  --accent-shadow: var(--tms-shadow-hover-danger);
 
-  .meta {
-    color: t.token('color-text-muted-strong');
-  }
+  border-color: var(--tms-color-danger);
+  background-color: var(--tms-color-danger-bg);
 }
 
+// Top row: the priority badge at the start, the kebab at the end, both at the top of a 28.8px row.
 .top {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-block-size: var(--tms-card-top-row-height);
 }
 
-.menu {
-  margin-inline-start: auto;
-}
-
-.handle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 24px;
-  block-size: 24px;
-  border-radius: t.token('radius-sm');
-  color: t.token('color-text-muted');
-  cursor: grab;
-
-  &:hover {
-    background: t.token('color-hover-overlay');
-  }
-
-  mat-icon {
-    inline-size: 20px;
-    block-size: 20px;
-    font-size: 20px;
-  }
-
-  @include t.coarse-pointer {
-    inline-size: 44px;
-    block-size: 44px;
-  }
+p {
+  margin: 0;
 }
 
 .title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.4;
+  margin: var(--tms-card-title-gap) 0 0;
+  font-size: var(--tms-card-title-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-card-title-line-height);
 }
 
 .title-button {
-  min-block-size: 24px;
+  position: relative;
   max-inline-size: 100%;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: t.token('radius-sm');
+  border-radius: var(--tms-radius-sm);
   background: none;
   color: inherit;
   font: inherit;
@@ -121,56 +107,69 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 
-  &:hover {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    @include t.focus-ring;
-  }
+  @include t.hit-area;
 }
 
+// Figma's descriptions are one line (V2 two); longer ones are clamped to three lines.
 .description {
   display: -webkit-box;
-  margin: 0;
+  margin-block-start: var(--tms-card-description-gap);
   overflow: hidden;
   overflow-wrap: anywhere;
-  color: t.token('color-text-muted');
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--tms-color-text-muted);
+  font-size: var(--tms-card-description-size);
+  line-height: var(--tms-card-description-line-height);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
 
+// Meta: the due line and the tags, 3px apart, muted Regular. Overdue text is not red in Figma.
 .meta {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  color: t.token('color-text-muted');
-  font-size: 12px;
-  line-height: 1.6;
+  flex-direction: column;
+  gap: var(--tms-space-3);
+  margin-block-start: var(--tms-card-meta-gap);
+  color: var(--tms-color-text-muted);
+  line-height: var(--tms-card-meta-line-height);
+}
 
-  mat-icon {
-    inline-size: 16px;
-    block-size: 16px;
-    font-size: 16px;
+.due {
+  font-size: var(--tms-card-due-size);
+}
+
+.due[data-kind='overdue'] {
+  font-size: var(--tms-card-overdue-size);
+}
+
+.due[data-kind='completed'] {
+  font-size: var(--tms-card-completed-size);
+}
+
+.tags {
+  font-size: var(--tms-card-tag-size);
+
+  // Figma's tag text starts with U+FE0F and a space (DESIGN 3.15), which indents it by a space.
+  // Drawn here so the indent stays out of the text that is read out.
+  &::before {
+    content: '\FE0F\20';
+    white-space: pre;
   }
 }
 
+// Assignee: under a 1px divider, the 24px avatar and the "@name", 4px apart.
 .assignee {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-block-start: 8px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid t.token('color-border');
-  font-size: 12px;
+  gap: var(--tms-space-4);
+  margin-block-start: var(--tms-card-footer-gap);
+  padding-block-start: var(--tms-card-footer-padding-block-start);
+  border-block-start: var(--tms-border-width) solid var(--tms-color-border);
 }
 
 .name {
-  line-height: 1.6;
+  font-size: var(--tms-card-name-size);
+  line-height: var(--tms-card-meta-line-height);
 }
 
 .visually-hidden {

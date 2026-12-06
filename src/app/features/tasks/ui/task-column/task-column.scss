@@ -5,63 +5,76 @@
   min-inline-size: 0;
 }
 
+// Column (DESIGN 2): a white panel, 16px padding, 8px radius, the panel shadow, the header and the
+// cards 16px apart. The three columns are as tall as the tallest.
 .column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  box-sizing: border-box;
+  gap: var(--tms-space-16);
   block-size: 100%;
-  padding: 16px;
-  border-radius: t.token('radius-md');
-  background: t.token('color-surface');
-  box-shadow: t.token('shadow-panel');
+  padding: var(--tms-space-16);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  box-shadow: var(--tms-shadow-panel);
 }
 
+// Header (3.11): the uppercase title and the count badge, over a 2px #E0E0E0 line 10px below them
+// (the line is drawn inside Figma's 10px).
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block-end: 10px;
-  border-block-end: 2px solid t.token('color-border');
+  min-block-size: calc(
+    var(--tms-column-header-content-height) + var(--tms-column-header-padding-block-end)
+  );
+  padding-block-end: calc(
+    var(--tms-column-header-padding-block-end) - var(--tms-border-width-header)
+  );
+  border-block-end: var(--tms-border-width-header) solid var(--tms-color-border);
 }
 
 .title {
   margin: 0;
-  color: t.token('color-text');
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  line-height: 1.6;
+  color: var(--tms-color-text);
+  font-size: var(--tms-column-title-size);
+  font-weight: var(--tms-font-weight-bold);
+  letter-spacing: var(--tms-letter-spacing-wide);
+  line-height: var(--tms-column-title-line-height);
   text-transform: uppercase;
-
-  // Letter-spacing pulls the joined letters of Arabic apart.
-  &:lang(ar) {
-    letter-spacing: 0;
-  }
 }
 
+// Count badge: a #E0E0E0 pill, 30px wide, Bold; each column's count has its own size in Figma.
 .count {
-  min-inline-size: 30px;
-  padding: 1px 8px;
-  border-radius: t.token('radius-pill');
-  background: t.token('color-border');
-  color: t.token('color-text');
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.6;
+  min-inline-size: var(--tms-count-badge-min-width);
+  padding-block: var(--tms-count-badge-padding-block-start) var(--tms-count-badge-padding-block-end);
+  padding-inline: var(--tms-space-8);
+  border-radius: var(--tms-radius-pill);
+  background-color: var(--tms-color-border);
+  color: var(--tms-color-text);
+  font-size: var(--tms-count-badge-todo-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-count-badge-line-height);
   text-align: center;
+}
+
+[data-status='in_progress'] .count {
+  font-size: var(--tms-count-badge-in-progress-size);
+}
+
+[data-status='done'] .count {
+  font-size: var(--tms-count-badge-done-size);
 }
 
 // The drop list is as tall as the column, so a card can be dropped on an empty one.
 .body {
   flex: 1;
-  min-block-size: 160px;
+  min-block-size: var(--tms-column-body-min-height);
 }
 
 .cards {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--tms-space-16);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -74,10 +87,10 @@
 // What the CDK adds while a card is dragged: the slot it left (a clone, so it keeps the size),
 // the card under the pointer, and the cards that make room.
 .item.cdk-drag-placeholder {
-  border-radius: t.token('radius-md');
-  background: rgba(25, 118, 210, 0.08);
-  outline: 2px dashed t.token('color-primary');
-  outline-offset: -2px;
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-drop-placeholder);
+  outline: var(--tms-focus-ring-width) dashed var(--tms-color-primary);
+  outline-offset: calc(-1 * var(--tms-focus-ring-width));
 
   app-task-card {
     visibility: hidden;
@@ -85,24 +98,12 @@
 }
 
 .item.cdk-drag-preview {
-  box-sizing: border-box;
-  border-radius: t.token('radius-md');
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+  border-radius: var(--tms-radius-md);
+  box-shadow: var(--tms-shadow-drag);
   cursor: grabbing;
-  opacity: 0.96;
 }
 
-.item.cdk-drag-animating {
-  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
-}
-
+.item.cdk-drag-animating,
 .body.cdk-drop-list-dragging .item:not(.cdk-drag-placeholder) {
-  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-@include t.reduced-motion {
-  .item.cdk-drag-animating,
-  .body.cdk-drop-list-dragging .item:not(.cdk-drag-placeholder) {
-    transition: none;
-  }
+  transition: transform var(--tms-duration-drag) var(--tms-ease-out);
 }

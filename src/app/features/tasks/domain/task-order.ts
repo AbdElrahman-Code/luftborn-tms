@@ -26,6 +26,20 @@ export function sortByOrder<T extends { readonly id: string }>(
     .map(({ item }) => item);
 }
 
+/**
+ * `tasks` with the overdue ones first, each group keeping its order: the order a column starts in
+ * before anything is dragged, as Figma draws it (the overdue card heads To Do and In Progress).
+ */
+export function overdueFirst<T extends { readonly id: string }>(
+  tasks: readonly T[],
+  overdueIds: ReadonlySet<string>,
+): T[] {
+  return [
+    ...tasks.filter((task) => overdueIds.has(task.id)),
+    ...tasks.filter((task) => !overdueIds.has(task.id)),
+  ];
+}
+
 /** Splits `tasks` into the three columns and puts each column in display order. */
 export function groupByStatus(tasks: readonly Task[], order: TaskOrder): TasksByStatus {
   const groups: Record<TaskStatus, Task[]> = { todo: [], in_progress: [], done: [] };

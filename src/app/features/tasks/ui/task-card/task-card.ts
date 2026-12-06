@@ -1,9 +1,8 @@
-import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 import { Avatar } from '@shared/ui/avatar/avatar';
+import { EMOJI } from '@shared/ui/icon/emoji';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import { NOW } from '@shared/utils/clock';
 import { DueLabel, DueLabelKind, dueLabel } from '../../domain/due-label';
@@ -11,10 +10,11 @@ import { Task, TaskStatus } from '../../domain/task';
 import { PriorityBadge } from '../priority-badge/priority-badge';
 import { TaskActionsMenu } from '../task-actions-menu/task-actions-menu';
 
-const DUE_ICONS: Record<DueLabelKind, string> = {
-  overdue: 'warning',
-  due: 'event',
-  completed: 'check_circle',
+/** The glyph in front of the due line, as in Figma (DESIGN 3.14). */
+const DUE_GLYPHS: Record<DueLabelKind, string> = {
+  overdue: EMOJI.warning,
+  due: EMOJI.calendar,
+  completed: EMOJI.done,
 };
 
 /**
@@ -25,12 +25,12 @@ const DUE_ICONS: Record<DueLabelKind, string> = {
  * the border and a tinted shadow change, in the colour of the card's status. The title opens the
  * editor and the kebab menu holds Edit, Move to and Delete.
  *
- * Inside a CDK drop list item, the drag handle in the corner starts the drag. Everything here is
- * presentational: it shows what it is given and reports what the user chose.
+ * Figma draws no drag handle, so inside a CDK drop list item the whole card is what is dragged.
+ * Everything here is presentational: it shows what it is given and reports what the user chose.
  */
 @Component({
   selector: 'app-task-card',
-  imports: [Avatar, CdkDragHandle, MatIconModule, PriorityBadge, TaskActionsMenu, TranslocoPipe],
+  imports: [Avatar, PriorityBadge, TaskActionsMenu, TranslocoPipe],
   providers: [provideTranslocoScope('tasks')],
   templateUrl: './task-card.html',
   styleUrl: './task-card.scss',
@@ -45,9 +45,6 @@ export class TaskCard {
   /** Whether the task is overdue; the owner knows, because the rule is not the card's business. */
   readonly overdue = input(false);
 
-  /** Shows the drag handle. Turn it off where the card cannot be dragged. */
-  readonly draggable = input(true);
-
   /** The title was activated: open the editor. */
   readonly edit = output<void>();
 
@@ -58,7 +55,7 @@ export class TaskCard {
   readonly remove = output<void>();
 
   /** The "due in 3 days" line, with the count written in the digits of the active language. */
-  protected readonly due = computed<(DueLabel & { icon: string }) | undefined>(() => {
+  protected readonly due = computed<(DueLabel & { glyph: string }) | undefined>(() => {
     const lang = this.lang();
     const label = dueLabel(this.task(), this.now(), { lang, overdue: this.overdue() });
     if (!label) {
@@ -71,7 +68,7 @@ export class TaskCard {
         typeof value === 'number' ? numbers.format(value) : value,
       ]),
     );
-    return { ...label, params, icon: DUE_ICONS[label.kind] };
+    return { ...label, params, glyph: DUE_GLYPHS[label.kind] };
   });
 
   /** "Backend, Security", joined the way the active language joins a list. */

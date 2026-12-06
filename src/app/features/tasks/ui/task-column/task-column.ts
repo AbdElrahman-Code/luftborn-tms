@@ -21,6 +21,12 @@ const NO_IDS: ReadonlySet<string> = new Set();
 let nextColumnId = 0;
 
 /**
+ * The whole card is dragged (Figma draws no handle). A finger has to rest on it first, so that a
+ * swipe over the cards still scrolls the page; a mouse drags at once.
+ */
+const DRAG_START_DELAY = { touch: 250, mouse: 0 };
+
+/**
  * One column of the board: an uppercase title with a count badge, and the cards of one status as
  * a drop list. An empty column says so and offers "+ Add task".
  *
@@ -56,4 +62,5 @@ export class TaskColumn {
   readonly add = output<void>();
 
   protected readonly headingId = `task-column-${nextColumnId++}`;
+  protected readonly dragDelay = DRAG_START_DELAY;
 }

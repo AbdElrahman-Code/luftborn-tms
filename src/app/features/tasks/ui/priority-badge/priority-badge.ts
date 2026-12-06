@@ -4,8 +4,8 @@ import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 import { TaskPriority } from '../../domain/task';
 
 /**
- * The priority of a task as a small coloured label. The colours are the contrast-safe ones of
- * docs/DESIGN.md section 8.1; the text is always there, so colour is never the only signal.
+ * The priority of a task as a small coloured label, in Figma's colours (docs/DESIGN.md 3.13). The
+ * text is always there, so colour is never the only signal.
  */
 @Component({
   selector: 'app-priority-badge',
