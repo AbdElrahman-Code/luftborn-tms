@@ -1,4 +1,5 @@
 import { Provider, signal, WritableSignal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { defer, Observable, of } from 'rxjs';
 
 import { ReadResource } from '@features/tasks/data/read-resource';
@@ -138,7 +139,16 @@ export class FakeTaskGateway extends TaskGateway {
   }
 }
 
-/** Binds the gateway port to {@link FakeTaskGateway}; read it back with `TestBed.inject(TaskGateway)`. */
+/** Binds the gateway port to {@link FakeTaskGateway}; read it back with `injectFakeTaskGateway()`. */
 export function provideFakeTaskGateway(): Provider {
   return { provide: TaskGateway, useClass: FakeTaskGateway };
+}
+
+/**
+ * The fake that {@link provideFakeTaskGateway} bound, for a test that fills its reads or makes
+ * them load or fail. It lets a spec outside the tasks feature reach the fake without importing the
+ * port, which only `@features/tasks` is allowed to expose.
+ */
+export function injectFakeTaskGateway(): FakeTaskGateway {
+  return TestBed.inject(TaskGateway) as FakeTaskGateway;
 }
