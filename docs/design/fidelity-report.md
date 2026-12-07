@@ -166,19 +166,20 @@ Every glyph comes from `ICONS` in `src/app/shared/ui/icon/icons.ts`, written as 
 | Header logo tile | 1:629 | 📋 | U+1F4CB | `logo` | U+1F4CB | yes |
 | Search placeholder | 1:637 | 🔍 | U+1F50D | `search` | U+1F50D | yes |
 | Header bell | 1:640 | 🔔 | U+1F514 | `bell` | U+1F514 | yes |
-| Nav Dashboard, Total Tasks stat | 1:138, 1:108 | 📊 | U+1F4CA | `dashboard` | U+1F4CA | yes |
-| Nav Tasks, Completed stat, completed due line | 1:59, 1:118 | ✅ | U+2705 | `done` | U+2705 | yes |
+| Nav Dashboard, Total Tasks stat, Team Open tasks stat, member card To Do count | 1:138, 1:108 | 📊 | U+1F4CA | `dashboard` | U+1F4CA | yes |
+| Nav Tasks, Completed stat, completed due line, Team Completed stat, member card Done count | 1:59, 1:118 | ✅ | U+2705 | `done` | U+2705 | yes |
 | Nav Calendar, due line | 1:71, 1:422 | 📅 | U+1F4C5 | `calendar` | U+1F4C5 | yes |
 | Nav Analytics | 1:82 | 📈 | U+1F4C8 | `analytics` | U+1F4C8 | yes |
-| Nav Team | 1:92 | 👥 | U+1F465 | `team` | U+1F465 | yes |
+| Nav Team, Team members stat, Team panel header | 1:92 | 👥 | U+1F465 | `team` | U+1F465 | yes |
 | Nav Settings | 1:103 | ⚙️ | U+2699 U+FE0F | `settings` | U+2699 U+FE0F | yes |
-| In Progress stat | 1:125 | 🔄 | U+1F504 | `inProgress` | U+1F504 | yes |
-| Overdue stat, overdue due line | 1:131, 1:195 | ⚠️ | U+26A0 U+FE0F | `warning` | U+26A0 U+FE0F | yes |
+| In Progress stat, member card In Progress count | 1:125 | 🔄 | U+1F504 | `inProgress` | U+1F504 | yes |
+| Overdue stat, overdue due line, Team Overdue stat, member card Overdue count | 1:131, 1:195 | ⚠️ | U+26A0 U+FE0F | `warning` | U+26A0 U+FE0F | yes |
 | Card kebab | 1:188 | ⋮ | U+22EE | `kebab` | U+22EE | yes |
 | Priority dropdown caret | 1:34 | ▾ | U+25BE | `caret` | U+25BE | yes |
 
 - `<app-icon name>` renders the glyph with `aria-hidden="true"` and the stack `"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`. Sizes come from the `--tms-*` tokens of the place where the icon is used.
 - Figma draws the stat ⚠️ as a grey monochrome glyph. The app sends the same characters, which most emoji fonts draw in colour.
+- The Team page has no frame in Figma, so it adds no glyph. Its stat row, the header of its panel and the counts of its member cards use the glyphs above, in the places the table names. To Do has no stat card of its own, so its count wears the Total Tasks glyph, as the Open tasks card of the page does. The counts take the glyph size and the label size of the stat card of the same name (12, 12, 21 and 24px), and the row's line height of 22.4px instead of the stat header's 38.4px, so that four rows do not stand as tall as four headers.
 - Controls that Figma doesn't show use inline SVGs: hamburger, close, back, filter, add (FAB) and the phone search.
 - The Material Symbols font is removed.
 
