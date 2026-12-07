@@ -1,5 +1,7 @@
-import ar from '../../../../public/i18n/analytics/ar.json';
-import en from '../../../../public/i18n/analytics/en.json';
+import analyticsAr from '../../../../public/i18n/analytics/ar.json';
+import analyticsEn from '../../../../public/i18n/analytics/en.json';
+import rootAr from '../../../../public/i18n/ar.json';
+import rootEn from '../../../../public/i18n/en.json';
 import { AppErrorKind } from '@core/http/app-error';
 import {
   categoriesOf,
@@ -13,7 +15,10 @@ import {
 import { PRIORITY_ORDER, STATUS_ORDER } from './domain/task-counts';
 
 describe('analytics translations', () => {
-  const flat = { en: flatten(en as TranslationTree), ar: flatten(ar as TranslationTree) };
+  const flat = {
+    en: flatten(analyticsEn as TranslationTree),
+    ar: flatten(analyticsAr as TranslationTree),
+  };
 
   it('has the same keys in English and Arabic', () => {
     expect(withoutPlurals(flat.ar)).toEqual(withoutPlurals(flat.en));
@@ -24,6 +29,12 @@ describe('analytics translations', () => {
     const empty = Object.entries(flat[lang]).filter(([, text]) => text.trim() === '');
 
     expect(empty).toEqual([]);
+  });
+
+  it('titles the page with the name of its item in the navigation, in both languages', () => {
+    // The page keeps its heading in its own scope, so that it does not wait for the root file.
+    expect(analyticsEn.heading).toBe(rootEn.nav.analytics);
+    expect(analyticsAr.heading).toBe(rootAr.nav.analytics);
   });
 
   it('counts the tasks of the summary cards with a message per plural form', () => {

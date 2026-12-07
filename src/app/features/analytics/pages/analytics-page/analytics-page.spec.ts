@@ -91,12 +91,8 @@ describe('AnalyticsPage', () => {
     gateway.users.succeed(USERS);
   }
 
-  beforeEach(async () => {
-    configure();
-    // The app has the root file loaded before any page renders, for the labels of the shell; the
-    // heading of this page comes from it (`nav.analytics`), the rest from its own scope.
-    await switchTestLanguage('en');
-  });
+  // Only the page's own scope is loaded, never the root file: the page needs nothing from it.
+  beforeEach(() => configure());
 
   async function render(): Promise<void> {
     await TestBed.compileComponents();
