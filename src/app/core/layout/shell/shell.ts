@@ -23,6 +23,7 @@ import { ACTIVITY_DRAWER_TITLE_ID, ActivityDrawer } from '../activity-drawer/act
 import { countUnread } from '../activity-drawer/activity-time';
 import { Header } from '../header/header';
 import { NEW_TASK_ACTION } from '../new-task-action';
+import { DEFAULT_SEARCH_SCOPE, searchScopeOf } from '../search-scope';
 import { Sidebar } from '../sidebar/sidebar';
 
 /** From this width the sidebar is a fixed column; below it, a drawer behind the hamburger. */
@@ -45,6 +46,7 @@ const SIDEBAR_COLUMN_QUERY = '(min-width: 960px)';
 })
 export class Shell {
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly router = inject(Router);
   /** Provided by the tasks feature; the shell itself knows no feature (see NEW_TASK_ACTION). */
   protected readonly newTaskAction = inject(NEW_TASK_ACTION, { optional: true });
   private readonly activityFeed = inject(ActivityFeed, { optional: true });
@@ -66,6 +68,20 @@ export class Shell {
     { initialValue: this.breakpoints.isMatched(SIDEBAR_COLUMN_QUERY) },
   );
   protected readonly sidenavMode = computed(() => (this.sidebarIsColumn() ? 'side' : 'over'));
+
+  /** A page is open: the router has finished with it, lazy chunk and all. */
+  private readonly navigationEnd$ = this.router.events.pipe(
+    filter((event) => event instanceof NavigationEnd),
+  );
+
+  /**
+   * What the search box looks through on this page, as the route declares it in `data.search`. The
+   * shell reads the data and the header only gets the answer, so the header knows no route.
+   */
+  protected readonly searchScope = toSignal(
+    this.navigationEnd$.pipe(map(() => searchScopeOf(this.router.routerState.snapshot.root))),
+    { initialValue: DEFAULT_SEARCH_SCOPE },
+  );
 
   /**
    * Whether the sidebar drawer is open. It starts closed, and closes again whenever the layout
@@ -93,11 +109,8 @@ export class Shell {
   constructor() {
     // The page scrolls inside the content area, which the router knows nothing about. Without this
     // a new page would open as far down as the previous one was scrolled.
-    inject(Router)
-      .events.pipe(
-        filter((event) => event instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
+    this.navigationEnd$
+      .pipe(takeUntilDestroyed())
       .subscribe(() => this.content().scrollTo({ top: 0 }));
   }
 

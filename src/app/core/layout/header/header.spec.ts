@@ -27,9 +27,12 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     return { ...view, ...outputs, user: userEvent.setup() };
   }
 
-  /** The search box. It is a text field of its own kind, so it is found by that role. */
-  function searchBox(): HTMLInputElement {
-    return screen.getByRole('searchbox', { name: en.header.search.label });
+  /**
+   * The search box. It is a text field of its own kind, so it is found by that role. Its name is
+   * the one for what it looks through, which is the tasks unless the test says otherwise.
+   */
+  function searchBox(name: string = en.header.search.tasks.label): HTMLInputElement {
+    return screen.getByRole('searchbox', { name });
   }
 
   it('is the banner of the page', async () => {
@@ -86,7 +89,26 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       await setUp();
 
       expect(screen.getByRole('search')).toBeTruthy();
-      expect(searchBox().placeholder).toBe(`${ICONS.search} ${en.header.search.placeholder}`);
+      expect(searchBox().placeholder).toBe(`${ICONS.search} ${en.header.search.tasks.placeholder}`);
+    });
+
+    it('says that it looks through the team, in its words and its name, when it is told so', async () => {
+      await setUp({ searchScope: 'team' });
+
+      expect(searchBox(en.header.search.team.label).placeholder).toBe(
+        `${ICONS.search} ${en.header.search.team.placeholder}`,
+      );
+      expect(screen.queryByRole('searchbox', { name: en.header.search.tasks.label })).toBeNull();
+    });
+
+    it('changes its words and its name when the page changes', async () => {
+      const { fixture } = await setUp({ searchScope: 'team' });
+
+      fixture.componentRef.setInput('searchScope', 'tasks');
+      await fixture.whenStable();
+
+      expect(searchBox().placeholder).toBe(`${ICONS.search} ${en.header.search.tasks.placeholder}`);
+      expect(screen.queryByRole('searchbox', { name: en.header.search.team.label })).toBeNull();
     });
 
     it('shows the text it is given', async () => {
@@ -290,8 +312,19 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     await fixture.whenStable();
 
     expect(screen.getByRole('link', { name: ar.header.logo })).toBeTruthy();
-    expect(screen.getByRole('searchbox', { name: ar.header.search.label })).toBeTruthy();
+    expect(screen.getByRole('searchbox', { name: ar.header.search.tasks.label })).toBeTruthy();
     expect(screen.getByRole('button', { name: ar.header.activity })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'قائمة الحساب (JD)' })).toBeTruthy();
+  });
+
+  it('says in Arabic too what the box looks through on the team page', async () => {
+    const { fixture } = await setUp({ language: 'ar', searchScope: 'team' });
+
+    await switchTestLanguage('ar');
+    await fixture.whenStable();
+
+    expect(searchBox(ar.header.search.team.label).placeholder).toBe(
+      `${ICONS.search} ${ar.header.search.team.placeholder}`,
+    );
   });
 });

@@ -1,9 +1,14 @@
 import { Routes } from '@angular/router';
 
+import type { SearchScope } from '@core/layout/search-scope';
+
 /**
  * Every feature is loaded on demand with `loadComponent`, so each one ends up in its own chunk and
  * none of them weighs on the initial bundle. A redirect and a wildcard keep every URL landing on a
  * real page.
+ *
+ * The search box in the header says what it looks through. That is the tasks, unless a route
+ * declares otherwise in `data.search`; the team page narrows the cards by name.
  */
 export const routes: Routes = [
   {
@@ -24,6 +29,7 @@ export const routes: Routes = [
   },
   {
     path: 'team',
+    data: { search: 'team' satisfies SearchScope },
     loadComponent: () => import('@features/team/pages/team-page/team-page').then((m) => m.TeamPage),
   },
   {

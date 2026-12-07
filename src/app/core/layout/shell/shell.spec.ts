@@ -11,6 +11,7 @@ import { provideFakeTaskGateway } from '@testing/fake-task-gateway';
 import { FakeBreakpointObserver, provideFakeBreakpoints } from '@testing/breakpoints';
 import { pressEscape } from '@testing/keyboard';
 import { provideMaterialTesting } from '@testing/material';
+import { ICONS } from '@shared/ui/icon/icons';
 import { stubScrolling } from '@testing/scrolling';
 import { UI_TEST_TIMEOUT_MS } from '@testing/timeouts';
 import { provideTestTransloco } from '@testing/transloco';
@@ -327,7 +328,7 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     it('hands what is typed to the search store', async () => {
       const { user } = await setUp();
 
-      await user.type(screen.getByRole('searchbox', { name: en.header.search.label }), 'bug');
+      await user.type(screen.getByRole('searchbox', { name: en.header.search.tasks.label }), 'bug');
 
       expect(TestBed.inject(SearchStore).query()).toBe('bug');
     });
@@ -339,15 +340,53 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       await fixture.whenStable();
 
       expect(
-        (screen.getByRole('searchbox', { name: en.header.search.label }) as HTMLInputElement).value,
+        (screen.getByRole('searchbox', { name: en.header.search.tasks.label }) as HTMLInputElement)
+          .value,
       ).toBe('login');
 
       store.clear();
       await fixture.whenStable();
 
       expect(
-        (screen.getByRole('searchbox', { name: en.header.search.label }) as HTMLInputElement).value,
+        (screen.getByRole('searchbox', { name: en.header.search.tasks.label }) as HTMLInputElement)
+          .value,
       ).toBe('');
+    });
+
+    describe('looks through', () => {
+      const wording = (scope: 'tasks' | 'team') =>
+        `${ICONS.search} ${en.header.search[scope].placeholder}`;
+      const box = (scope: 'tasks' | 'team') =>
+        screen.getByRole('searchbox', { name: en.header.search[scope].label }) as HTMLInputElement;
+
+      it('the tasks on the page of the tasks', async () => {
+        const view = await setUp();
+        await goTo('/tasks', view);
+
+        expect(box('tasks').placeholder).toBe(wording('tasks'));
+      });
+
+      it('the team on the team page, and the tasks again once that page is left', async () => {
+        const view = await setUp();
+
+        await goTo('/team', view);
+
+        expect(box('team').placeholder).toBe(wording('team'));
+        expect(screen.queryByRole('searchbox', { name: en.header.search.tasks.label })).toBeNull();
+
+        await goTo('/tasks', view);
+
+        expect(box('tasks').placeholder).toBe(wording('tasks'));
+        expect(screen.queryByRole('searchbox', { name: en.header.search.team.label })).toBeNull();
+      });
+
+      it('the tasks, as Figma draws the box, on a page that declares nothing, such as analytics', async () => {
+        const view = await setUp();
+
+        await goTo('/analytics', view);
+
+        expect(box('tasks').placeholder).toBe(wording('tasks'));
+      });
     });
   });
 
@@ -514,7 +553,8 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       expect(
         within(screen.getByRole('main')).getByRole('heading', { level: 1, name: ar.nav.team }),
       ).toBeTruthy();
-      expect(screen.getByRole('searchbox', { name: ar.header.search.label })).toBeTruthy();
+      // The page is the team's, so the box asks about the team, in Arabic.
+      expect(screen.getByRole('searchbox', { name: ar.header.search.team.label })).toBeTruthy();
       expect(root.lang).toBe('ar');
       expect(root.dir).toBe('rtl');
       expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ar');

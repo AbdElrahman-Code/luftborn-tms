@@ -20,13 +20,14 @@ import { Icon } from '@shared/ui/icon/icon';
 import { ICONS } from '@shared/ui/icon/icons';
 import { SvgIcon } from '@shared/ui/icon/svg-icon';
 import { injectActiveLang } from '@shared/utils/active-lang';
+import { DEFAULT_SEARCH_SCOPE, SearchScope } from '../search-scope';
 
 /**
  * The bar at the top (DESIGN 3.1 to 3.4): the logo, the search box, the bell and the account menu,
  * with the hamburger in front of them while the sidebar is a drawer.
  *
  * It only shows what it is given and says what the user did. The shell connects it to the search
- * store, the language and the drawers.
+ * store, the language, the drawers and the page that is open.
  *
  * On a phone the search box does not fit next to the rest, so it becomes an icon that expands
  * over the whole bar (8.7). The widths are chosen with CSS alone; the one thing that CSS cannot
@@ -50,6 +51,8 @@ export class Header {
   readonly unreadActivity = input(0);
   /** The text of the search box. */
   readonly searchQuery = input('');
+  /** What the box looks through on this page; it decides the words in the box and its name. */
+  readonly searchScope = input<SearchScope>(DEFAULT_SEARCH_SCOPE);
   readonly language = input.required<LanguageCode>();
   /** The letters in the avatar. */
   readonly initials = input.required<string>();
@@ -69,6 +72,14 @@ export class Header {
   protected readonly unreadKey = computed(
     () => `header.unread.${new Intl.PluralRules(this.activeLang()).select(this.unreadActivity())}`,
   );
+
+  /** `header.search.<scope>.placeholder`, e.g. "Search team..." on the team page. */
+  protected readonly searchPlaceholderKey = computed(
+    () => `header.search.${this.searchScope()}.placeholder`,
+  );
+
+  /** `header.search.<scope>.label`, the name of the box for a screen reader. */
+  protected readonly searchLabelKey = computed(() => `header.search.${this.searchScope()}.label`);
 
   /** What the badge shows; more than 9 does not fit the circle. */
   protected readonly unreadBadge = computed(() =>

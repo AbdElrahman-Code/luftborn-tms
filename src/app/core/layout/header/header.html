@@ -51,8 +51,8 @@
           type="search"
           autocomplete="off"
           [value]="searchQuery()"
-          [placeholder]="icons.search + ' ' + ('header.search.placeholder' | transloco)"
-          [attr.aria-label]="'header.search.label' | transloco"
+          [placeholder]="icons.search + ' ' + (searchPlaceholderKey() | transloco)"
+          [attr.aria-label]="searchLabelKey() | transloco"
           (input)="onSearchInput($event)"
           (keydown.escape)="onSearchEscape($event)"
         />

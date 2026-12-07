@@ -30,8 +30,14 @@
     "logo": "Task Manager",
     "menu": "Menu",
     "search": {
-      "label": "Search tasks",
-      "placeholder": "Search tasks...",
+      "tasks": {
+        "label": "Search tasks",
+        "placeholder": "Search tasks..."
+      },
+      "team": {
+        "label": "Search team",
+        "placeholder": "Search team..."
+      },
       "open": "Open search",
       "close": "Close search"
     },

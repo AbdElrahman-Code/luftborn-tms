@@ -85,7 +85,8 @@
 }
 
 // Search (3.2): 400 x 33, a 1px #E0E0E0 border, the placeholder "(search icon) Search tasks..." in muted
-// Regular 12.4px. The focus ring is the global one.
+// Regular 12.4px. The focus ring is the global one. The words follow the page (not in Figma): the
+// team page says "Search team...", because that is what the box narrows there.
 .search-area {
   flex: none;
   inline-size: var(--search-width);
