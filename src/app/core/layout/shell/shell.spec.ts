@@ -567,7 +567,7 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
 
   describe('language', () => {
     async function chooseArabic(user: ReturnType<typeof userEvent.setup>) {
-      await user.click(screen.getByRole('button', { name: 'Account menu (JD)' }));
+      await user.click(screen.getByRole('button', { name: 'JD, account menu' }));
       await user.click(await screen.findByRole('menuitemradio', { name: 'العربية' }));
     }
 

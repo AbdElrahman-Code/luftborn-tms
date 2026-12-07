@@ -44,7 +44,7 @@
       "close": "Close search"
     },
     "activity": "Recent activity",
-    "accountMenu": "Account menu ({{ initials }})",
+    "accountMenu": "{{ initials }}, account menu",
     "language": "Language",
     "unread": {
       "one": "{{count}} new activity",

@@ -44,7 +44,7 @@
       "close": "إغلاق البحث"
     },
     "activity": "النشاط الأخير",
-    "accountMenu": "قائمة الحساب ({{ initials }})",
+    "accountMenu": "{{ initials }}، قائمة الحساب",
     "language": "اللغة",
     "unread": {
       "zero": "لا توجد أنشطة جديدة",

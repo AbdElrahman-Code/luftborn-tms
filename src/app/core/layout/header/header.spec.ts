@@ -247,16 +247,27 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     it('is named after the initials that it shows, so that speech input can say them', async () => {
       await setUp();
 
-      const avatar = screen.getByRole('button', { name: 'Account menu (JD)' });
+      const avatar = screen.getByRole('button', { name: 'JD, account menu' });
 
       expect(avatar.textContent?.trim()).toBe('JD');
       expect(avatar.getAttribute('aria-haspopup')).toBe('menu');
     });
 
+    it('starts its name with the visible initials, in Arabic too (WCAG 2.5.3 Label in Name)', async () => {
+      await setUp();
+      await switchTestLanguage('ar');
+
+      const avatar = await screen.findByRole('button', { name: /^JD/ });
+
+      expect(avatar.getAttribute('aria-label')).toBe(
+        ar.header.accountMenu.replace('{{ initials }}', 'JD'),
+      );
+    });
+
     it('offers both languages by their own names, and marks the active one', async () => {
       const { user } = await setUp();
 
-      await user.click(screen.getByRole('button', { name: 'Account menu (JD)' }));
+      await user.click(screen.getByRole('button', { name: 'JD, account menu' }));
 
       const group = await screen.findByRole('group', { name: en.header.language });
       const english = within(group).getByRole('menuitemradio', { name: 'English' });
@@ -270,7 +281,7 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     it('marks Arabic as the active one when it is', async () => {
       const { user } = await setUp({ language: 'ar' });
 
-      await user.click(screen.getByRole('button', { name: 'Account menu (JD)' }));
+      await user.click(screen.getByRole('button', { name: 'JD, account menu' }));
 
       expect(
         (await screen.findByRole('menuitemradio', { name: 'العربية' })).getAttribute(
@@ -284,7 +295,7 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
 
     it('says which language was chosen, and closes', async () => {
       const { user, languageChange } = await setUp();
-      await user.click(screen.getByRole('button', { name: 'Account menu (JD)' }));
+      await user.click(screen.getByRole('button', { name: 'JD, account menu' }));
 
       await user.click(await screen.findByRole('menuitemradio', { name: 'العربية' }));
 
@@ -294,7 +305,7 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
 
     it('closes on Escape and gives focus back to the avatar', async () => {
       const { user } = await setUp();
-      const avatar = screen.getByRole('button', { name: 'Account menu (JD)' });
+      const avatar = screen.getByRole('button', { name: 'JD, account menu' });
       await user.click(avatar);
       await screen.findByRole('menu');
 
@@ -314,7 +325,7 @@ describe('Header', { timeout: UI_TEST_TIMEOUT_MS }, () => {
     expect(screen.getByRole('link', { name: ar.header.logo })).toBeTruthy();
     expect(screen.getByRole('searchbox', { name: ar.header.search.tasks.label })).toBeTruthy();
     expect(screen.getByRole('button', { name: ar.header.activity })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'قائمة الحساب (JD)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'JD، قائمة الحساب' })).toBeTruthy();
   });
 
   it('says in Arabic too what the box looks through on the team page', async () => {
