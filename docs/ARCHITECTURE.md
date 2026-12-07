@@ -25,11 +25,11 @@ A layered, feature-first Angular architecture that applies Clean Architecture's 
      └─────────────────────────────────────────────────────────────┘
 ```
 
-**Rule: dependencies point inward, towards `domain/`.** `domain` imports nothing. `ui` sees only `domain` types. Only `pages` touch the store. The store knows the `TaskGateway` *abstraction*, never `HttpClient`.
+**Rule: dependencies point inward, towards `domain/`.** `domain` imports nothing but the pure `shared/kernel`. `ui` sees only `domain` types. Only `pages` touch the store. The store knows the `TaskGateway` *abstraction*, never `HttpClient`.
 
 | Layer | Knows about | Must not know about | Tested with |
 |---|---|---|---|
-| `domain/` | nothing | Angular, HTTP, UI | plain unit tests (fastest, no TestBed) |
+| `domain/` | `shared/kernel` only | Angular, HTTP, UI | plain unit tests (fastest, no TestBed) |
 | `data/` | domain, HttpClient | UI, store | `HttpTestingController` |
 | `state/` | domain, `TaskGateway` (port) | HTTP, components | `FakeTaskGateway` |
 | `ui/` | domain types | store, gateway, HTTP | component tests, Material harnesses |
@@ -52,6 +52,7 @@ src/
 │   │   └── theme/              design tokens, Material defaults
 │   ├── mock-backend/           DEMO-ONLY: in-memory API, localStorage, seed, DemoDataService
 │   ├── shared/                 generic, feature-agnostic; imports neither core nor features
+│   │   ├── kernel/             pure TypeScript shared with every domain/ (pluralKey); no Angular
 │   │   ├── styles/             SCSS tokens and mixins
 │   │   ├── ui/                 avatar, skeleton, empty state, error banner, confirm dialog
 │   │   └── utils/              clock (NOW), active language, delayed flag, phone breakpoint
@@ -109,7 +110,8 @@ Alternatives rejected: moving "New Task" handling into `app.ts` would make the r
 ## 4. Enforcement
 
 - **ESLint `eslint-plugin-boundaries`** (v7, `boundaries/dependencies` in `eslint.config.js`) encodes the table in §1. A wrong-way import fails `npm run lint` and the pre-commit hook:
-  - `domain` imports only `domain`, and no package at all (its specs may use `@testing`);
+  - `domain` imports only `domain` and `shared/kernel`, and no package at all (its specs may use `@testing`);
+  - `shared/kernel` (pure TypeScript shared by every layer, e.g. `pluralKey`) imports only `shared/kernel`, and no package or Angular at all;
   - `ui` may not import `state`, `data` or `pages`;
   - `state` may not import `ui`, `pages` or `@angular/common/http`;
   - `data` may not import `ui`, `state` or `pages`;

@@ -64,6 +64,8 @@ module.exports = defineConfig([
         { type: 'testing', pattern: 'src/testing', partialMatch: false },
         { type: 'mock-backend', pattern: 'src/app/mock-backend', partialMatch: false },
         { type: 'core', pattern: 'src/app/core/*', capture: ['area'], partialMatch: false },
+        // Before `shared`, so a kernel file is typed `kernel`, not `shared` (the first match wins).
+        { type: 'kernel', pattern: 'src/app/shared/kernel', partialMatch: false },
         { type: 'shared', pattern: 'src/app/shared/*', capture: ['area'], partialMatch: false },
         ...['domain', 'data', 'state', 'ui', 'forms', 'pages'].map((layer) => ({
           type: layer,
@@ -95,13 +97,24 @@ module.exports = defineConfig([
             // Specs of the domain may use the shared test fixtures; the domain itself may not.
             {
               from: { element: { type: 'domain' }, file: { categories: 'source' } },
-              disallow: { to: { element: { type: '!domain' } } },
-              message: 'domain/ is pure TypeScript: it imports only other domain files',
+              disallow: { to: { element: { type: '!{domain,kernel}' } } },
+              message: 'domain/ is pure TypeScript: it imports only domain files and shared/kernel',
             },
             {
               from: { element: { type: 'domain' }, file: { categories: 'source' } },
               disallow: { to: { module: { origin: 'external' } } },
               message: 'domain/ is pure TypeScript: no Angular or other packages',
+            },
+            // The shared kernel: pure TypeScript that domain/ of every feature may share.
+            {
+              from: { element: { type: 'kernel' }, file: { categories: 'source' } },
+              disallow: { to: { element: { type: '!kernel' } } },
+              message: 'shared/kernel/ is pure TypeScript: it imports only other kernel files',
+            },
+            {
+              from: { element: { type: 'kernel' }, file: { categories: 'source' } },
+              disallow: { to: { module: { origin: 'external' } } },
+              message: 'shared/kernel/ is pure TypeScript: no Angular or other packages',
             },
             {
               from: { element: { type: 'ui' } },

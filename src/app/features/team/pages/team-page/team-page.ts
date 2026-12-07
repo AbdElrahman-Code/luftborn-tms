@@ -13,7 +13,7 @@ import { ErrorBanner } from '@shared/ui/error-banner/error-banner';
 import type { EmojiIconName } from '@shared/ui/icon/icons';
 import { Panel } from '@shared/ui/panel/panel';
 import { injectActiveLang } from '@shared/utils/active-lang';
-import { pluralKey } from '@shared/utils/plural-key';
+import { pluralKey } from '@shared/kernel/plural-key';
 import { filterMembers } from '../../domain/filter-members';
 import { teamMembers } from '../../domain/team-members';
 import type { TeamMember } from '../../domain/team-members';

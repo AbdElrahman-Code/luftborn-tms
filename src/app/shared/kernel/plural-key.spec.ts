@@ -4,9 +4,9 @@ describe('pluralKey', () => {
   const category = (count: number, lang: string): string =>
     pluralKey('base', count, lang).replace('base.', '');
 
-  it('appends the CLDR plural category to the base key', () => {
-    expect(pluralKey('tasks.due.overdue', 1, 'en')).toBe('tasks.due.overdue.one');
-    expect(pluralKey('tasks.due.overdue', 2, 'en')).toBe('tasks.due.overdue.other');
+  it('appends the plural category of the language to the base key', () => {
+    expect(pluralKey('team.open', 1, 'en')).toBe('team.open.one');
+    expect(pluralKey('team.open', 5, 'en')).toBe('team.open.other');
   });
 
   it.each([
@@ -33,9 +33,9 @@ describe('pluralKey', () => {
     expect(category(count, 'ar')).toBe(expected);
   });
 
-  it('answers the same on repeated calls, with the rules cached per language', () => {
-    expect(pluralKey('x', 2, 'ar')).toBe('x.two');
-    expect(pluralKey('x', 2, 'ar')).toBe('x.two');
-    expect(pluralKey('x', 2, 'en')).toBe('x.other');
+  it('gives the same answer when asked again for a language it has already seen', () => {
+    expect(pluralKey('base', 2, 'ar')).toBe('base.two');
+    expect(pluralKey('base', 2, 'ar')).toBe('base.two');
+    expect(pluralKey('base', 2, 'en')).toBe('base.other');
   });
 });

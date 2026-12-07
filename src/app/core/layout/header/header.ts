@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LANGUAGES, LanguageCode } from '@core/i18n/language.service';
+import { pluralKey } from '@shared/kernel/plural-key';
 import { Icon } from '@shared/ui/icon/icon';
 import { ICONS } from '@shared/ui/icon/icons';
 import { SvgIcon } from '@shared/ui/icon/svg-icon';
@@ -69,8 +70,8 @@ export class Header {
   private readonly activeLang = injectActiveLang();
 
   /** `header.unread.<plural category>` for the badge's spoken text, e.g. "3 new activities". */
-  protected readonly unreadKey = computed(
-    () => `header.unread.${new Intl.PluralRules(this.activeLang()).select(this.unreadActivity())}`,
+  protected readonly unreadKey = computed(() =>
+    pluralKey('header.unread', this.unreadActivity(), this.activeLang()),
   );
 
   /** `header.search.<scope>.placeholder`, e.g. "Search team..." on the team page. */
