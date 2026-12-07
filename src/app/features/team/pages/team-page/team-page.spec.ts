@@ -321,6 +321,48 @@ describe('TeamPage', () => {
     });
   });
 
+  describe('while the people are still on their way after the tasks have arrived', () => {
+    // The tasks and the users are two requests, and the users can be the slower one. Then the page
+    // has every task and nobody to count them for, which is not the same as nobody on the team.
+    beforeEach(async () => {
+      gateway.tasks.startLoading();
+      gateway.users.startLoading();
+      await render();
+
+      gateway.tasks.succeed(tasks());
+      await fixture.whenStable();
+    });
+
+    it('keeps the skeleton cards, and does not say that there is nobody on the team', () => {
+      expect(host.querySelectorAll('app-member-card-skeleton')).toHaveLength(6);
+      expect(host.querySelector('app-member-card')).toBeNull();
+      expect(host.querySelector('app-empty-state')).toBeNull();
+      expect(host.querySelector('app-error-banner')).toBeNull();
+    });
+
+    it('still marks the grid busy, and shows no count that is not there yet', () => {
+      expect(host.querySelector('.members')?.getAttribute('aria-busy')).toBe('true');
+      expect(host.querySelector('app-panel .count')).toBeNull();
+    });
+
+    it('shows the cards, with what each person has, once the people arrive', async () => {
+      gateway.users.succeed(USERS);
+      await fixture.whenStable();
+
+      expect(host.querySelector('app-member-card-skeleton')).toBeNull();
+      expect(names()).toEqual(['John Doe', 'Mike Johnson', 'Sarah Smith']);
+      expect(host.querySelector('.members')?.getAttribute('aria-busy')).toBeNull();
+    });
+
+    it('says that nobody is on the team only once the people have arrived and there are none', async () => {
+      gateway.users.succeed([]);
+      await fixture.whenStable();
+
+      expect(host.querySelector('app-member-card-skeleton')).toBeNull();
+      expect(text(host.querySelector('app-empty-state .heading'))).toBe('No team members yet');
+    });
+  });
+
   describe('when the tasks cannot be loaded', () => {
     beforeEach(async () => {
       gateway.tasks.fail(networkError);

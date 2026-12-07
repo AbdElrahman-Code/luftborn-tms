@@ -24,11 +24,8 @@
     </button>
   </app-empty-state>
 } @else {
-  <app-panel
-    [heading]="'team.panel.title' | transloco"
-    [count]="store.loading() ? undefined : count()"
-  >
-    @if (store.loading()) {
+  <app-panel [heading]="'team.panel.title' | transloco" [count]="loading() ? undefined : count()">
+    @if (loading()) {
       <div class="members" aria-busy="true">
         @for (placeholder of skeletons; track placeholder) {
           <app-member-card-skeleton />

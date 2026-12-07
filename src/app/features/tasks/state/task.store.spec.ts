@@ -85,6 +85,34 @@ describe('TaskStore', () => {
       expect(store.loading()).toBe(false);
     });
 
+    it('has the people loading apart from the tasks, in the same way', () => {
+      expect(store.usersLoading()).toBe(false);
+
+      gateway.users.startLoading();
+      expect(store.usersLoading()).toBe(true);
+
+      gateway.users.succeed(USERS);
+      expect(store.usersLoading()).toBe(false);
+
+      // A background refresh keeps the people on screen, so it is not "loading" either.
+      gateway.users.isLoading.set(true);
+      expect(store.usersLoading()).toBe(false);
+
+      // A retry after a failure has nothing to show yet, so it is.
+      gateway.users.fail(new Error('offline'));
+      gateway.users.isLoading.set(true);
+      expect(store.usersLoading()).toBe(true);
+    });
+
+    it('does not make the board wait for the people, nor the people for the tasks', () => {
+      gateway.users.startLoading();
+      expect(store.loading()).toBe(false);
+
+      gateway.users.succeed(USERS);
+      gateway.tasks.startLoading();
+      expect(store.usersLoading()).toBe(false);
+    });
+
     it.each(['tasks', 'users'] as const)('surfaces a failure of the %s request', (which) => {
       const error = new Error('offline');
 

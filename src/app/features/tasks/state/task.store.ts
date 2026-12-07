@@ -94,6 +94,15 @@ export class TaskStore {
   /** True while there is nothing to show yet: the first load, or a retry after a failure. */
   readonly loading = computed(() => this.gateway.tasks.isLoading() && !this.gateway.tasks.loaded());
 
+  /**
+   * The same for the people: nothing to show yet, on the first load or a retry after a failure.
+   * It is apart from {@link loading} because the board and the dashboard need only the tasks and
+   * must not wait for the people; a page that lists people waits for both.
+   */
+  readonly usersLoading = computed(
+    () => this.gateway.users.isLoading() && !this.gateway.users.loaded(),
+  );
+
   /** Why the data could not be loaded; hidden while a retry is under way. */
   readonly error: Signal<Error | undefined> = computed(() =>
     this.loading() ? undefined : (this.gateway.tasks.error() ?? this.gateway.users.error()),

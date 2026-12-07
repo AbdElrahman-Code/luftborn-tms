@@ -29,8 +29,9 @@ const SKELETON_CARDS: readonly number[] = [0, 1, 2, 3, 4, 5];
  * of the header narrows the cards by name, through the same {@link SearchStore} that narrows the
  * tasks. Choosing a person goes to `/tasks` with that person as the only filter. The numbers come
  * from the pure functions of `domain/`; this page only chooses words and layout. While the tasks
- * load, grey cards stand where the cards will be; a failed load is an alert with "Try again"; no
- * people, or no one who matches the search, say so instead of showing an empty panel.
+ * or the people load, grey cards stand where the cards will be; a failed load is an alert with
+ * "Try again"; no people, or no one who matches the search, say so instead of showing an empty
+ * panel.
  */
 @Component({
   selector: 'app-team-page',
@@ -79,12 +80,19 @@ export class TeamPage {
     return error ? `team.errors.${error instanceof AppError ? error.kind : 'unknown'}` : undefined;
   });
 
+  /**
+   * Something is still on its way: the tasks or the people, which are two requests. Until both
+   * have arrived the page does not know who is on the team or what they have, so it shows grey
+   * cards and not an empty state.
+   */
+  protected readonly loading = computed(() => this.store.loading() || this.store.usersLoading());
+
   /** Loaded, and there is nobody on the team. */
-  protected readonly nobody = computed(() => !this.store.loading() && this.members().length === 0);
+  protected readonly nobody = computed(() => !this.loading() && this.members().length === 0);
 
   /** Loaded, there are people, and the search leaves none of them. */
   protected readonly noMatches = computed(
-    () => !this.store.loading() && this.members().length > 0 && this.visible().length === 0,
+    () => !this.loading() && this.members().length > 0 && this.visible().length === 0,
   );
 
   protected readonly skeletons = SKELETON_CARDS;
