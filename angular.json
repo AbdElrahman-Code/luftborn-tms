@@ -42,15 +42,22 @@
           },
           "configurations": {
             "production": {
+              // Measured, not aspirational: the initial bundle is 588 kB raw (155 kB over the wire)
+              // (656 kB before Material's snack-bar and tooltip left the first load). What is left
+              // is the framework (core, router, common, platform-browser, rxjs: about 300 kB),
+              // the sidenav and menu of the shell, and the in-memory API that the Pages demo ships
+              // on purpose. The warning sits about 5% above that and the error about 15%, so any
+              // real growth shows up. A component style may reach 5 kB: the header and the filter
+              // bar each hold a whole responsive toolbar (about 4.6 kB).
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "620kB",
+                  "maximumError": "680kB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
+                  "maximumWarning": "5kB",
                   "maximumError": "8kB"
                 }
               ],
