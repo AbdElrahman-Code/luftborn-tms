@@ -1,0 +1,73 @@
+<div class="plot" role="img" [attr.aria-label]="summary()">
+  <svg class="ring" [attr.viewBox]="viewBox" focusable="false" aria-hidden="true">
+    @if (segments().length === 0) {
+      <circle
+        class="track"
+        [attr.cx]="geometry.center"
+        [attr.cy]="geometry.center"
+        [attr.r]="geometry.radius"
+        [attr.stroke-width]="geometry.stroke"
+      />
+    }
+    @for (segment of segments(); track $index) {
+      <circle
+        class="segment"
+        [attr.cx]="geometry.center"
+        [attr.cy]="geometry.center"
+        [attr.r]="geometry.radius"
+        [attr.stroke]="segment.color"
+        [attr.stroke-width]="geometry.stroke"
+        [attr.stroke-dasharray]="segment.dashArray"
+        [attr.stroke-dashoffset]="segment.dashOffset"
+      >
+        <title>{{ segment.title }}</title>
+      </circle>
+    }
+  </svg>
+  <p class="center">
+    <span class="total">{{ totalText() }}</span>
+    <span class="caption">{{ totalLabel() }}</span>
+  </p>
+</div>
+
+<ul class="legend" aria-hidden="true">
+  @for (row of rows(); track $index) {
+    <li class="item">
+      <span class="swatch" [style.--swatch]="row.color"></span>
+      <span class="name">{{ row.label }}</span>
+      <span class="count">{{ row.count }}</span>
+      <span class="share">{{ row.percent }}</span>
+    </li>
+  }
+</ul>
+
+<table class="table">
+  <caption>
+    {{
+      label()
+    }}
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">{{ headers().label }}</th>
+      <th scope="col">{{ headers().value }}</th>
+      <th scope="col">{{ headers().share }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track $index) {
+      <tr>
+        <th scope="row">{{ row.label }}</th>
+        <td>{{ row.count }}</td>
+        <td>{{ row.percent }}</td>
+      </tr>
+    }
+  </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row">{{ totalLabel() }}</th>
+      <td>{{ totalText() }}</td>
+      <td>{{ totalShare() }}</td>
+    </tr>
+  </tfoot>
+</table>

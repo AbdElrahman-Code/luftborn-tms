@@ -1,0 +1,50 @@
+<h1 class="tms-visually-hidden">{{ 'team.heading' | transloco }}</h1>
+
+@if (reasonKey(); as reason) {
+  <app-error-banner
+    [message]="'team.load.failed' | transloco: { reason: reason | transloco }"
+    [retryLabel]="'team.load.retry' | transloco"
+    (retry)="store.reload()"
+  />
+} @else if (nobody()) {
+  <app-empty-state
+    icon="team"
+    [heading]="'team.empty.heading' | transloco"
+    [hint]="'team.empty.hint' | transloco"
+  />
+} @else if (noMatches()) {
+  <app-empty-state
+    icon="search"
+    [live]="true"
+    [heading]="'team.noMatches.heading' | transloco: { query: search.debouncedQuery() }"
+    [hint]="'team.noMatches.hint' | transloco"
+  >
+    <button mat-button type="button" (click)="search.clear()">
+      {{ 'team.noMatches.clear' | transloco }}
+    </button>
+  </app-empty-state>
+} @else {
+  <app-panel
+    [heading]="'team.panel.title' | transloco"
+    [count]="store.loading() ? undefined : count()"
+  >
+    @if (store.loading()) {
+      <div class="members" aria-busy="true">
+        @for (placeholder of skeletons; track placeholder) {
+          <app-member-card-skeleton />
+        }
+      </div>
+    } @else {
+      <p class="summary tms-visually-hidden" role="status">
+        {{ summaryKey() | transloco: { count: count() } }}
+      </p>
+      <ul class="members" role="list">
+        @for (member of visible(); track member.id) {
+          <li class="member">
+            <app-member-card [member]="member" (show)="open(member)" />
+          </li>
+        }
+      </ul>
+    }
+  </app-panel>
+}

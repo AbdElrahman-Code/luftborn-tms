@@ -1,0 +1,136 @@
+@use '../../styles/tokens' as t;
+
+// Bar chart. The bars are SVG and carry no words; the names and the numbers are HTML, so they
+// follow the language, the reading direction and the text size. The text wears the card's: the
+// name is the card's name, the number its bold title size. The axis is the 1px divider the card
+// draws between its parts.
+:host {
+  // Marks stay thin (one 16px step; at most 24px). A number needs room past the longest bar, and
+  // a column needs a height to grow into, with headroom above it for its number.
+  --bar-thickness: var(--tms-space-16);
+  --bar-value-room: calc(var(--tms-space-16) * 3);
+  --bar-plot-height: calc(var(--tms-space-16) * 8);
+  --bar-value-height: calc(var(--tms-card-title-line-height) + var(--tms-space-4));
+
+  // The visually hidden table is absolutely positioned: anchor it here, so it cannot scroll the page.
+  position: relative;
+  display: block;
+}
+
+// Rows: a column of names, then a column of bars. Every row shares the grid, so the bars start
+// where the longest name ends, and the names never take more than a share of the width.
+.bars {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: var(--tms-space-16) var(--tms-space-8);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.name {
+  color: var(--tms-color-text);
+  font-size: var(--tms-card-name-size);
+  line-height: var(--tms-card-meta-line-height);
+  overflow-wrap: anywhere;
+}
+
+// The box the bar and its number are placed in, with the axis the bars start from. The number is
+// placed by `--share`, so it sits just past the end of the bar, wherever that is.
+.track {
+  position: relative;
+  block-size: var(--bar-thickness);
+  margin-inline-end: var(--bar-value-room);
+  border-inline-start: var(--tms-border-width) solid var(--tms-color-border);
+}
+
+.mark {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  // Only opacity, and the duration token drops to nearly zero under prefers-reduced-motion.
+  animation: bar-enter var(--tms-duration-enter) var(--tms-ease-out);
+}
+
+@keyframes bar-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.shape {
+  rx: var(--tms-radius-sm);
+}
+
+.value {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--share) + var(--tms-space-8));
+  display: flex;
+  align-items: center;
+  color: var(--tms-color-text);
+  font-size: var(--tms-card-title-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-card-title-line-height);
+  white-space: nowrap;
+}
+
+// Columns: one per value, standing on the bottom edge, the name under each and the number on top.
+.vertical {
+  .bars {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: var(--tms-space-8);
+    align-items: end;
+    padding-block-start: var(--bar-value-height);
+  }
+
+  // Each column takes its own cell: the row layout above spans a bar over every grid column.
+  .bar {
+    display: flex;
+    grid-column: auto;
+    flex-direction: column-reverse;
+    gap: var(--tms-space-8);
+  }
+
+  // A name stays on one line, centred on its column: a long one (an Arabic weekday on a phone)
+  // reaches into the gaps beside it, instead of breaking mid-word and lifting its column.
+  .name {
+    align-self: center;
+    white-space: nowrap;
+  }
+
+  // The axis is under the column, not beside it.
+  .track {
+    block-size: var(--bar-plot-height);
+    margin-inline-end: 0;
+    border-inline-start: 0;
+    border-block-end: var(--tms-border-width) solid var(--tms-color-border);
+  }
+
+  .mark {
+    inline-size: min(100%, var(--bar-thickness));
+    margin-inline: auto;
+  }
+
+  .value {
+    inset-block: auto var(--share);
+    inset-inline: 0;
+    justify-content: center;
+    padding-block-end: var(--tms-space-4);
+  }
+}
+
+.table {
+  @include t.visually-hidden;
+}

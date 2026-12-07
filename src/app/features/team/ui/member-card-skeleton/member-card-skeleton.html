@@ -1,0 +1,33 @@
+<div class="card">
+  <div class="title">
+    <app-skeleton
+      width="60%"
+      height="var(--tms-card-title-line-height)"
+      radius="var(--tms-radius-sm)"
+    />
+  </div>
+
+  <div class="pills">
+    @for (width of pillWidths; track $index) {
+      <app-skeleton [width]="width" height="var(--pill-height)" radius="var(--tms-radius-sm)" />
+    }
+  </div>
+
+  <div class="progress">
+    <app-skeleton height="var(--tms-card-meta-line-height)" radius="var(--tms-radius-sm)" />
+    <app-skeleton height="var(--tms-border-width-header)" radius="var(--tms-radius-pill)" />
+  </div>
+
+  <div class="assignee">
+    <app-skeleton
+      width="var(--tms-avatar-size-sm)"
+      height="var(--tms-avatar-size-sm)"
+      radius="var(--tms-radius-circle)"
+    />
+    <app-skeleton
+      width="calc(var(--tms-space-16) * 4)"
+      height="var(--tms-card-meta-line-height)"
+      radius="var(--tms-radius-sm)"
+    />
+  </div>
+</div>

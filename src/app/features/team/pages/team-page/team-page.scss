@@ -1,0 +1,31 @@
+@use '../../../../shared/styles/tokens' as t;
+
+// Main (DESIGN 2), as the dashboard's: the page's padding and background come from the shell, and
+// the content is the one panel of the team, like a column of the board.
+:host {
+  display: block;
+}
+
+// The cards 16px apart, as the cards of a column are, three across from a small desktop (as the
+// board has three columns), two on a tablet and one on a phone.
+.members {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tms-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include t.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include t.phone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// A card is as tall as the tallest in its row, so the feet of neighbours line up.
+.member {
+  display: grid;
+}

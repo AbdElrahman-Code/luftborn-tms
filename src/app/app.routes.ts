@@ -17,11 +17,14 @@ export const routes: Routes = [
   },
   {
     path: 'analytics',
-    loadComponent: () => import('@features/analytics/analytics').then((m) => m.Analytics),
+    loadComponent: () =>
+      import('@features/analytics/pages/analytics-page/analytics-page').then(
+        (m) => m.AnalyticsPage,
+      ),
   },
   {
     path: 'team',
-    loadComponent: () => import('@features/team/team').then((m) => m.Team),
+    loadComponent: () => import('@features/team/pages/team-page/team-page').then((m) => m.TeamPage),
   },
   {
     path: 'settings',

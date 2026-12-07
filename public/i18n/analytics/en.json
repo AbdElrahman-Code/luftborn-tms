@@ -1,0 +1,64 @@
+{
+  "heading": "Analytics",
+  "summary": {
+    "label": "Task summary",
+    "total": "Total Tasks",
+    "completed": "Completed",
+    "inProgress": "In Progress",
+    "overdue": "Overdue",
+    "open": {
+      "one": "{{count}} open task",
+      "other": "{{count}} open tasks"
+    },
+    "waiting": {
+      "one": "{{count}} task waiting to start",
+      "other": "{{count}} tasks waiting to start"
+    },
+    "completionRate": "{{rate}} completion rate",
+    "overdueShare": "{{share}} of open tasks"
+  },
+  "status": {
+    "title": "Tasks by status",
+    "column": "Status",
+    "todo": "To Do",
+    "in_progress": "In Progress",
+    "done": "Done"
+  },
+  "priority": {
+    "title": "Tasks by priority",
+    "column": "Priority",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "daily": {
+    "title": "Completed per day",
+    "hint": "Last {{days}} days",
+    "label": "Tasks completed per day, last {{days}} days",
+    "column": "Day",
+    "value": "Completed"
+  },
+  "chart": {
+    "tasks": "Tasks",
+    "total": "Total",
+    "share": "Share"
+  },
+  "empty": {
+    "heading": "No tasks to chart yet",
+    "hint": "Create a task and its numbers will show up here."
+  },
+  "load": {
+    "failed": "We could not load the analytics. {{reason}}",
+    "retry": "Try again"
+  },
+  "errors": {
+    "network": "The server could not be reached. Check your connection.",
+    "bad_request": "The server rejected the request.",
+    "unauthorized": "You are not signed in.",
+    "forbidden": "You do not have permission to do that.",
+    "not_found": "The tasks could not be found.",
+    "conflict": "The tasks were changed somewhere else.",
+    "server": "The server had a problem. Try again in a moment.",
+    "unknown": "Something went wrong."
+  }
+}
