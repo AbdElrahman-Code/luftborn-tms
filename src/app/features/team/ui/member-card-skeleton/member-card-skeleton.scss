@@ -1,10 +1,6 @@
 // A member card in grey: the card's own border, radius, padding and rows, so the cards that replace
 // it land where it stood (DESIGN 8.5).
 :host {
-  --pill-height: calc(
-    var(--tms-priority-badge-line-height) + 2 * var(--tms-priority-badge-padding-block)
-  );
-
   display: block;
   min-inline-size: 0;
 }
@@ -21,11 +17,19 @@
   background-color: var(--tms-color-surface);
 }
 
-.pills {
-  display: flex;
-  flex-wrap: wrap;
+// The counts of the card: two to a row, each as tall as a row of the real ones.
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--tms-space-8);
   margin-block-start: var(--tms-card-meta-gap);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: var(--tms-space-8);
+  min-block-size: var(--tms-stat-label-line-height);
 }
 
 .progress {
