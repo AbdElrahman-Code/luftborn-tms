@@ -47,8 +47,14 @@ describe('TaskStore', () => {
     gateway = TestBed.inject(TaskGateway) as FakeTaskGateway;
     gateway.tasks.succeed(makeTasks());
     gateway.users.succeed(USERS);
-    store = TestBed.inject(TaskStore);
+    // The log starts with the history of the loaded tasks. These tests are about what the store
+    // records, so let that arrive and put it aside; it does not come back. It happens before the
+    // store exists on purpose: the tick would also flush the search box's debounce, which a test
+    // below wants to schedule on its own fake timers.
     events = TestBed.inject(TaskEventsService);
+    TestBed.tick();
+    events.clear();
+    store = TestBed.inject(TaskStore);
   }
 
   const ids = (tasks: readonly Task[]): string[] => tasks.map((task) => task.id);
@@ -695,7 +701,8 @@ describe('TaskStore', () => {
 
       expect(ids(store.byStatus().todo)).toEqual(['task-1', 'task-2']);
       expect(storedOrder()).toEqual({ todo: [], in_progress: [], done: [] });
-      expect(gateway.tasks.reloads).toBe(reloads + 1);
+      // The activity log asks for the restored list too: a refresh already under way ignores it.
+      expect(gateway.tasks.reloads).toBeGreaterThan(reloads);
       expect(gateway.users.reloads).toBeGreaterThan(0);
     });
   });
