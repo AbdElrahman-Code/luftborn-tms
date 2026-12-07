@@ -23,7 +23,7 @@ tmp
 *.log
 
 # Documentation and the assignment brief are not needed to build the app.
-# The one exception: src/app/core/mock-api/seed-data.ts imports the two seed JSON files, so those
+# The one exception: src/app/mock-backend/seed-data.ts imports the two seed JSON files, so those
 # exact paths must stay in the build context. The ordering matters: the last matching rule wins.
 docs
 *.md

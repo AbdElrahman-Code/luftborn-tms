@@ -19,7 +19,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 # .dockerignore keeps node_modules, .git, docs and the assignment brief out of the build context,
-# apart from the two seed JSON files that src/app/core/mock-api/seed-data.ts imports.
+# apart from the two seed JSON files that src/app/mock-backend/seed-data.ts imports.
 COPY . .
 RUN npx ng build
 
