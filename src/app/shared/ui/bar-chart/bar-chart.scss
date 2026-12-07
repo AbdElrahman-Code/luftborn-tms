@@ -95,14 +95,19 @@
     padding-block-start: var(--bar-value-height);
   }
 
+  // Each column takes its own cell: the row layout above spans a bar over every grid column.
   .bar {
     display: flex;
+    grid-column: auto;
     flex-direction: column-reverse;
     gap: var(--tms-space-8);
   }
 
+  // A name stays on one line, centred on its column: a long one (an Arabic weekday on a phone)
+  // reaches into the gaps beside it, instead of breaking mid-word and lifting its column.
   .name {
-    text-align: center;
+    align-self: center;
+    white-space: nowrap;
   }
 
   // The axis is under the column, not beside it.
