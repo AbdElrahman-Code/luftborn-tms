@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
@@ -20,6 +19,7 @@ import { LanguageCode, LanguageService } from '@core/i18n/language.service';
 import { logger } from '@core/logging/logger';
 import { ActivityFeed } from '@core/state/activity-feed';
 import { SearchStore } from '@core/state/search.store';
+import { injectOpenSnackBar } from '@shared/ui/snack-bar/open-snack-bar';
 import { ACTIVITY_DRAWER_TITLE_ID, ActivityDrawer } from '../activity-drawer/activity-drawer';
 import { countUnread } from '../activity-drawer/activity-time';
 import { Header } from '../header/header';
@@ -51,7 +51,7 @@ export class Shell {
   /** Provided by the tasks feature; the shell itself knows no feature (see NEW_TASK_ACTION). */
   protected readonly newTaskAction = inject(NEW_TASK_ACTION, { optional: true });
   private readonly activityFeed = inject(ActivityFeed, { optional: true });
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly openSnackBar = injectOpenSnackBar();
   private readonly transloco = inject(TranslocoService);
   protected readonly language = inject(LanguageService);
   protected readonly search = inject(SearchStore);
@@ -153,7 +153,7 @@ export class Shell {
       await this.language.use(code);
     } catch (error) {
       logger.warn('[shell] could not switch the language', error);
-      this.snackBar.open(this.transloco.translate('settings.language.failed'));
+      void this.openSnackBar(this.transloco.translate('settings.language.failed'));
     }
   }
 }

@@ -10,7 +10,6 @@ import { retryInterceptor } from '@core/http/retry.interceptor';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '@core/i18n/language.service';
 import { provideLanguage } from '@core/i18n/provide-language';
 import { TranslocoHttpLoader } from '@core/i18n/transloco-http-loader';
-import { provideMaterialDefaults } from '@core/theme/provide-material-defaults';
 import { provideTasks } from '@features/tasks/provide-tasks';
 import { provideMockApi } from '@mock-backend/provide-mock-api';
 
@@ -30,7 +29,6 @@ export const appConfig: ApplicationConfig = {
     // The tasks feature's adapter and its implementations of core's ports (activity feed, the
     // shell's "New Task", reacting to a demo reset). The shell itself imports no feature.
     provideTasks(),
-    provideMaterialDefaults(),
     provideTransloco({
       config: {
         availableLangs: LANGUAGES.map((language) => language.code),

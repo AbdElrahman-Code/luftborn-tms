@@ -4,7 +4,8 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { provideTestTransloco } from '@testing/transloco';
 import { AppError } from '@core/http/app-error';
-import { SNACKBAR_DURATION_MS, TaskNotifier } from './task-notifier';
+import { SNACK_BAR_DURATION_MS, SNACK_BAR_PANEL_CLASS } from '@shared/ui/snack-bar/open-snack-bar';
+import { TaskNotifier } from './task-notifier';
 
 describe('TaskNotifier', () => {
   let notifier: TaskNotifier;
@@ -49,13 +50,10 @@ describe('TaskNotifier', () => {
       await notifier.show('snackbar.deleted', { title: 'Write tests' });
 
       expect(open).toHaveBeenCalledExactlyOnceWith('Deleted “Write tests”', 'Dismiss', {
-        duration: SNACKBAR_DURATION_MS,
+        duration: SNACK_BAR_DURATION_MS,
         politeness: 'polite',
+        panelClass: SNACK_BAR_PANEL_CLASS,
       });
-    });
-
-    it('stays on screen for four seconds', () => {
-      expect(SNACKBAR_DURATION_MS).toBe(4000);
     });
   });
 

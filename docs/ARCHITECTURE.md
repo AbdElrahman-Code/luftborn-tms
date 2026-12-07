@@ -49,12 +49,12 @@ src/
 │   │   ├── i18n/               Transloco loader, LanguageService (lang/dir sync)
 │   │   ├── layout/             shell, header, sidebar, activity drawer, NEW_TASK_ACTION port
 │   │   ├── state/              SearchStore, ports: ActivityFeed, DemoData
-│   │   └── theme/              design tokens, Material defaults
+│   │   └── theme/              design tokens
 │   ├── mock-backend/           DEMO-ONLY: in-memory API, localStorage, seed, DemoDataService
 │   ├── shared/                 generic, feature-agnostic; imports neither core nor features
 │   │   ├── kernel/             pure TypeScript shared with every domain/ (pluralKey); no Angular
 │   │   ├── styles/             SCSS tokens and mixins
-│   │   ├── ui/                 avatar, skeleton, empty state, error banner, confirm dialog, stat card, charts
+│   │   ├── ui/                 avatar, skeleton, empty state, error banner, confirm dialog, stat card, charts, lazy snackbar
 │   │   └── utils/              clock (NOW), active language, delayed flag, phone breakpoint
 │   └── features/
 │       ├── tasks/              the core feature (layers in section 1)

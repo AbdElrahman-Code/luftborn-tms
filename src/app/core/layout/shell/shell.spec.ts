@@ -20,7 +20,6 @@ import { LANGUAGE_STORAGE_KEY, LanguageService } from '@core/i18n/language.servi
 import { ActivityEntry, ActivityFeed } from '@core/state/activity-feed';
 import { SearchStore } from '@core/state/search.store';
 import { NEW_TASK_ACTION } from '../new-task-action';
-import { provideMaterialDefaults } from '@core/theme/provide-material-defaults';
 import { Shell } from './shell';
 
 describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
@@ -39,7 +38,6 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
         provideRouter(routes),
         provideTestTransloco(),
         provideMaterialTesting(),
-        provideMaterialDefaults(),
         provideFakeBreakpoints(viewport),
         provideFakeTaskGateway(),
         withTasks

@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
+import { injectOpenSnackBar } from '@shared/ui/snack-bar/open-snack-bar';
 import { errorMessageKey } from './task-errors';
 
 /** Values interpolated into a translated message, e.g. `{ title }` for `{{title}}`. */
@@ -10,9 +10,6 @@ export type MessageParams = Readonly<Record<string, number | string>>;
 
 /** Transloco scope that holds every string of the tasks feature. */
 export const TASKS_SCOPE = 'tasks';
-
-/** How long a snackbar stays on screen. */
-export const SNACKBAR_DURATION_MS = 4000;
 
 /**
  * Shows the feature's snackbars, so the store and the dialog service word and time them the same.
@@ -22,7 +19,7 @@ export const SNACKBAR_DURATION_MS = 4000;
  */
 @Injectable({ providedIn: 'root' })
 export class TaskNotifier {
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly openSnackBar = injectOpenSnackBar();
   private readonly transloco = inject(TranslocoService);
 
   /**
@@ -42,10 +39,7 @@ export class TaskNotifier {
       this.translate(key, params),
       this.translate('snackbar.dismiss'),
     ]);
-    this.snackBar.open(message, dismiss, {
-      duration: SNACKBAR_DURATION_MS,
-      politeness: 'polite',
-    });
+    await this.openSnackBar(message, dismiss);
   }
 
   /** Shows `key`, with the human-readable cause of `error` available to it as `{{reason}}`. */

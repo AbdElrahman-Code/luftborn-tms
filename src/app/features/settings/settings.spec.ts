@@ -15,7 +15,6 @@ import { DemoData } from '@core/state/demo-data';
 import { DemoDataService } from '@mock-backend/demo-data.service';
 import { InMemoryDataService, MockDb } from '@mock-backend/in-memory-data.service';
 import { createSeedTasks } from '@mock-backend/seed-data';
-import { provideMaterialDefaults } from '@core/theme/provide-material-defaults';
 import { Settings } from './settings';
 
 describe('Settings', { timeout: UI_TEST_TIMEOUT_MS }, () => {
@@ -29,7 +28,6 @@ describe('Settings', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       providers: [
         provideTestTransloco(),
         provideMaterialTesting(),
-        provideMaterialDefaults(),
         { provide: InMemoryDbService, useValue: backend },
         demoBackend ? [{ provide: DemoData, useExisting: DemoDataService }] : [],
       ],

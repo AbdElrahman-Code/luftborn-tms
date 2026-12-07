@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { isLanguageCode, LanguageService } from '@core/i18n/language.service';
@@ -9,6 +8,7 @@ import { logger } from '@core/logging/logger';
 import { DemoData } from '@core/state/demo-data';
 import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 import { SvgIcon } from '@shared/ui/icon/svg-icon';
+import { injectOpenSnackBar } from '@shared/ui/snack-bar/open-snack-bar';
 
 /** Language of the interface, and the way back to the sample data of the demo. */
 @Component({
@@ -23,7 +23,7 @@ export class Settings {
   /** Only the demo backend can reset its data; with a real API the section is not shown. */
   protected readonly demoData = inject(DemoData, { optional: true });
   private readonly confirmDialog = inject(ConfirmDialogService);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly openSnackBar = injectOpenSnackBar();
   private readonly transloco = inject(TranslocoService);
   private readonly languageSelect = viewChild.required(MatSelect);
 
@@ -38,7 +38,7 @@ export class Settings {
       logger.warn('[settings] could not switch the language', error);
       // The select already shows the new choice. Make it show the language that is still active.
       this.languageSelect().value = this.language.current();
-      this.snackBar.open(this.transloco.translate('settings.language.failed'));
+      void this.openSnackBar(this.transloco.translate('settings.language.failed'));
     }
   }
 
@@ -54,6 +54,6 @@ export class Settings {
       return;
     }
     this.demoData?.reset();
-    this.snackBar.open(this.transloco.translate('settings.demoData.done'));
+    await this.openSnackBar(this.transloco.translate('settings.demoData.done'));
   }
 }
