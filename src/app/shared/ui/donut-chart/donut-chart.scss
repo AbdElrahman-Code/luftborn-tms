@@ -23,6 +23,9 @@
   flex: none;
   inline-size: var(--donut-size);
   block-size: var(--donut-size);
+  // Alone on its line (a narrow card), the ring is centred over the legend. Beside the legend, which
+  // takes the rest of the line, there is no room left for the margins.
+  margin-inline: auto;
 }
 
 // Circles start at three o'clock; turned a quarter back, the first arc starts at twelve. A clock
