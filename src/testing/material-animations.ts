@@ -1,15 +1,8 @@
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
+import { provideMaterialTesting } from './material';
 
 /**
- * Turns Angular Material's animations off in a test.
- *
- * Some components finish closing only when the browser reports that an exit animation ended, and
- * jsdom never does. A bottom sheet, for one, would stay open and never emit `afterDismissed`.
- * With animations off, Material completes the transition itself.
+ * @deprecated Use `provideMaterialTesting()` from `@testing/material`, which also turns the
+ * animations off. Kept only so that a branch written before the merge still compiles; delete it
+ * once nothing imports it.
  */
-export function provideNoMaterialAnimations(): {
-  provide: typeof MATERIAL_ANIMATIONS;
-  useValue: { animationsDisabled: true };
-} {
-  return { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } };
-}
+export const provideNoMaterialAnimations = provideMaterialTesting;

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { TaskPriority } from '../../domain/task';
 import { PriorityBadge } from './priority-badge';
 
@@ -10,7 +10,7 @@ describe('PriorityBadge', () => {
   let host: HTMLElement;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideTasksTestTransloco()] });
+    TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
     fixture = TestBed.createComponent(PriorityBadge);
     host = fixture.nativeElement;
   });

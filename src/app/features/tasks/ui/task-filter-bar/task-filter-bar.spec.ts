@@ -8,9 +8,9 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { ICONS } from '@shared/ui/icon/icons';
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { USERS } from '@testing/task-fixtures';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { StatusFilter, TaskPriority } from '../../domain/task';
 import { TaskFilterBar } from './task-filter-bar';
 
@@ -36,7 +36,7 @@ describe('TaskFilterBar', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideTasksTestTransloco(), provideNoMaterialAnimations()],
+      providers: [provideTestTransloco(), provideMaterialTesting()],
     });
     fixture = TestBed.createComponent(TaskFilterBar);
     host = fixture.nativeElement;

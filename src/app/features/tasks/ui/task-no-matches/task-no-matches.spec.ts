@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import tasksAr from '../../../../../../public/i18n/tasks/ar.json';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { TaskNoMatches } from './task-no-matches';
 
 describe('TaskNoMatches', () => {
@@ -9,7 +9,7 @@ describe('TaskNoMatches', () => {
   let host: HTMLElement;
 
   async function render(query?: string, lang = 'en'): Promise<void> {
-    TestBed.configureTestingModule({ providers: [provideTasksTestTransloco(lang)] });
+    TestBed.configureTestingModule({ providers: [provideTestTransloco(lang)] });
     fixture = TestBed.createComponent(TaskNoMatches);
     if (query !== undefined) {
       fixture.componentRef.setInput('query', query);

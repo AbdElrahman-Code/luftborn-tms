@@ -12,9 +12,9 @@ import { BehaviorSubject } from 'rxjs';
 
 import tasksAr from '../../../../../../public/i18n/tasks/ar.json';
 import { FakeTaskGateway, provideFakeTaskGateway } from '@testing/fake-task-gateway';
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { makeTask, makeTasks, USERS } from '@testing/task-fixtures';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { AppError } from '@core/http/app-error';
 import { NOW } from '@shared/utils/clock';
 import { Task } from '../../domain/task';
@@ -64,8 +64,8 @@ describe('TaskListPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideFakeTaskGateway(),
-        provideTasksTestTransloco(lang),
-        provideNoMaterialAnimations(),
+        provideTestTransloco(lang),
+        provideMaterialTesting(),
         { provide: NOW, useValue: () => TODAY },
         { provide: TaskDialogService, useValue: dialogs },
         { provide: BreakpointObserver, useValue: { observe: () => phone } },

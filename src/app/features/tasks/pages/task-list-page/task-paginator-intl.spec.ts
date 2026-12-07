@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
 import tasksAr from '../../../../../../public/i18n/tasks/ar.json';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { TaskPaginatorIntl } from './task-paginator-intl';
 
 describe('TaskPaginatorIntl', () => {
@@ -10,7 +10,7 @@ describe('TaskPaginatorIntl', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideTasksTestTransloco(), TaskPaginatorIntl],
+      providers: [provideTestTransloco(), TaskPaginatorIntl],
     });
     intl = TestBed.inject(TaskPaginatorIntl);
     await vi.waitFor(() => expect(intl.itemsPerPageLabel).toBe('Tasks per page'));

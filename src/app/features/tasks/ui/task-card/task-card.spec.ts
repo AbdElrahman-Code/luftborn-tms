@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { ICONS } from '@shared/ui/icon/icons';
 import { makeTask, SARAH } from '@testing/task-fixtures';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { NOW } from '@shared/utils/clock';
 import { Task } from '../../domain/task';
 import { TaskCard } from './task-card';
@@ -22,7 +22,7 @@ describe('TaskCard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideTasksTestTransloco(), { provide: NOW, useValue: () => TODAY }],
+      providers: [provideTestTransloco(), { provide: NOW, useValue: () => TODAY }],
     });
     fixture = TestBed.createComponent(TaskCard);
     host = fixture.nativeElement;

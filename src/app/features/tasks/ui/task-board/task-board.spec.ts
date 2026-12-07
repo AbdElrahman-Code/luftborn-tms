@@ -5,7 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { dropEvent, DropOptions } from '@testing/drop-events';
 import { makeTask } from '@testing/task-fixtures';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { NOW } from '@shared/utils/clock';
 import { Task, TaskStatus } from '../../domain/task';
 import { TasksByStatus } from '../../domain/task-order';
@@ -33,7 +33,7 @@ describe('TaskBoard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideTasksTestTransloco(), { provide: NOW, useValue: () => TODAY }],
+      providers: [provideTestTransloco(), { provide: NOW, useValue: () => TODAY }],
     });
     announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();
     fixture = TestBed.createComponent(TaskBoard);

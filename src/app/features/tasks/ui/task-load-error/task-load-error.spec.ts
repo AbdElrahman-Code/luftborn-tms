@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import tasksAr from '../../../../../../public/i18n/tasks/ar.json';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { TaskLoadError } from './task-load-error';
 
 describe('TaskLoadError', () => {
@@ -9,7 +9,7 @@ describe('TaskLoadError', () => {
   let host: HTMLElement;
 
   async function render(reasonKey: string, lang = 'en'): Promise<void> {
-    TestBed.configureTestingModule({ providers: [provideTasksTestTransloco(lang)] });
+    TestBed.configureTestingModule({ providers: [provideTestTransloco(lang)] });
     fixture = TestBed.createComponent(TaskLoadError);
     fixture.componentRef.setInput('reasonKey', reasonKey);
     host = fixture.nativeElement;

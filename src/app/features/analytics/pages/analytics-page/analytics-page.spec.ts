@@ -17,7 +17,7 @@ import {
   injectFakeTaskGateway,
   provideFakeTaskGateway,
 } from '@testing/fake-task-gateway';
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { makeTask, USERS } from '@testing/task-fixtures';
 import { provideTestTransloco, switchTestLanguage } from '@testing/transloco';
 import { NOW } from '@shared/utils/clock';
@@ -82,7 +82,7 @@ describe('AnalyticsPage', () => {
       providers: [
         provideFakeTaskGateway(),
         provideTestTransloco(),
-        provideNoMaterialAnimations(),
+        provideMaterialTesting(),
         { provide: NOW, useValue: () => TODAY },
       ],
     });

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { AppError } from '@core/http/app-error';
 import { SNACKBAR_DURATION_MS, TaskNotifier } from './task-notifier';
 
@@ -12,7 +12,7 @@ describe('TaskNotifier', () => {
   let open: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideTasksTestTransloco()] });
+    TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
     notifier = TestBed.inject(TaskNotifier);
     transloco = TestBed.inject(TranslocoService);
     open = vi.spyOn(TestBed.inject(MatSnackBar), 'open').mockReturnValue(undefined as never);

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ICONS } from '@shared/ui/icon/icons';
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { provideTestTransloco, switchTestLanguage } from '@testing/transloco';
 import type { TeamMember } from '../../domain/team-members';
 import { MemberCard } from './member-card';
@@ -41,7 +41,7 @@ describe('MemberCard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideTestTransloco(), provideNoMaterialAnimations()],
+      providers: [provideTestTransloco(), provideMaterialTesting()],
     });
   });
 

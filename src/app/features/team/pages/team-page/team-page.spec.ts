@@ -14,7 +14,7 @@ import {
   injectFakeTaskGateway,
   provideFakeTaskGateway,
 } from '@testing/fake-task-gateway';
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { ICONS } from '@shared/ui/icon/icons';
 import { JOHN, makeTask, makeTasks, MIKE, SARAH, USERS } from '@testing/task-fixtures';
 import { provideTestTransloco, switchTestLanguage } from '@testing/transloco';
@@ -59,7 +59,7 @@ describe('TeamPage', () => {
         provideRouter([{ path: 'tasks', children: [] }]),
         provideFakeTaskGateway(),
         provideTestTransloco(),
-        provideNoMaterialAnimations(),
+        provideMaterialTesting(),
       ],
     });
     gateway = injectFakeTaskGateway();

@@ -43,12 +43,19 @@ class InMemoryLoader implements TranslocoLoader {
   }
 }
 
-/** Transloco set up like `app.config.ts`, except that the translations come from memory. */
-export function provideTestTransloco(): EnvironmentProviders[] {
+/**
+ * Transloco set up like `app.config.ts`, except that the translations come from memory. Every
+ * scope is served; components load theirs (`provideTranslocoScope(...)`) exactly as in the app.
+ *
+ * @param defaultLang the language active when the test starts, e.g. `'ar'` for a right-to-left test
+ */
+export function provideTestTransloco(
+  defaultLang: string = DEFAULT_LANGUAGE,
+): EnvironmentProviders[] {
   return provideTransloco({
     config: {
       availableLangs: LANGUAGES.map((language) => language.code),
-      defaultLang: DEFAULT_LANGUAGE,
+      defaultLang,
       // Like the app: a label has to follow the language when it is switched at run time.
       reRenderOnLangChange: true,
       prodMode: true,

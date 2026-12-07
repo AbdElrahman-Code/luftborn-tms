@@ -8,7 +8,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { JOHN, makeTask, SARAH, USERS } from '@testing/task-fixtures';
 import {
   dateField,
@@ -18,7 +18,7 @@ import {
   tagsField,
   textField,
 } from '@testing/task-form-harness';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { clickPlainButton } from '@testing/plain-button-harness';
 import { NOW } from '@shared/utils/clock';
 import { Assignee, Task, TaskDraft } from '../../domain/task';
@@ -40,8 +40,8 @@ describe('TaskFormDialog', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideTasksTestTransloco(),
-        provideNoMaterialAnimations(),
+        provideTestTransloco(),
+        provideMaterialTesting(),
         { provide: NOW, useValue: () => TODAY },
       ],
     });

@@ -10,11 +10,11 @@ import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { throwError } from 'rxjs';
 
 import { FakeTaskGateway, provideFakeTaskGateway } from '@testing/fake-task-gateway';
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { clickPlainButton } from '@testing/plain-button-harness';
 import { makeTask, makeTasks, SARAH, USERS } from '@testing/task-fixtures';
 import { fillTaskForm, selectField, textField } from '@testing/task-form-harness';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { AppError } from '@core/http/app-error';
 import { NOW } from '@shared/utils/clock';
 import { TaskGateway } from './data/task-gateway';
@@ -52,8 +52,8 @@ describe('TaskDialogService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideFakeTaskGateway(),
-        provideTasksTestTransloco(),
-        provideNoMaterialAnimations(),
+        provideTestTransloco(),
+        provideMaterialTesting(),
         { provide: NOW, useValue: () => TODAY },
       ],
     });

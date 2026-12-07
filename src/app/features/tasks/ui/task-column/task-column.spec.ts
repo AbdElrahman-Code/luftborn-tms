@@ -5,7 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { dropEvent } from '@testing/drop-events';
 import { makeTask } from '@testing/task-fixtures';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { NOW } from '@shared/utils/clock';
 import { Task, TaskStatus } from '../../domain/task';
 import { TaskCard } from '../task-card/task-card';
@@ -23,7 +23,7 @@ describe('TaskColumn', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideTasksTestTransloco(), { provide: NOW, useValue: () => TODAY }],
+      providers: [provideTestTransloco(), { provide: NOW, useValue: () => TODAY }],
     });
     fixture = TestBed.createComponent(TaskColumn);
     host = fixture.nativeElement;

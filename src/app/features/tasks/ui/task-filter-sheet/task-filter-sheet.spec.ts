@@ -8,9 +8,9 @@ import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { provideNoMaterialAnimations } from '@testing/material-animations';
+import { provideMaterialTesting } from '@testing/material';
 import { USERS } from '@testing/task-fixtures';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { TaskFilterSelection, TaskFilterSheet, TaskFilterSheetData } from './task-filter-sheet';
 
 @Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
@@ -23,7 +23,7 @@ describe('TaskFilterSheet', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideTasksTestTransloco(), provideNoMaterialAnimations()],
+      providers: [provideTestTransloco(), provideMaterialTesting()],
     });
     fixture = TestBed.createComponent(Host);
     overlay = TestbedHarnessEnvironment.documentRootLoader(fixture);

@@ -7,7 +7,7 @@ import { MatSortHarness } from '@angular/material/sort/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { makeTask, SARAH } from '@testing/task-fixtures';
-import { provideTasksTestTransloco } from '@testing/tasks-transloco';
+import { provideTestTransloco } from '@testing/transloco';
 import { Task } from '../../domain/task';
 import { TaskSort } from '../../domain/task-sort';
 import { TaskMoveRequest } from '../task-column/task-column';
@@ -35,7 +35,7 @@ describe('TaskTable', () => {
   let host: HTMLElement;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideTasksTestTransloco()] });
+    TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
     fixture = TestBed.createComponent(TaskTable);
     host = fixture.nativeElement;
     loader = TestbedHarnessEnvironment.loader(fixture);
