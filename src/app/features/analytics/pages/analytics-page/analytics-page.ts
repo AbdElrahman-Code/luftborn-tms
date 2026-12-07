@@ -7,8 +7,8 @@ import {
 } from '@jsverse/transloco';
 
 import { AppError } from '@core/http/app-error';
-import { StatCard } from '@features/dashboard';
-import type { StatKind, StatTone } from '@features/dashboard';
+import { StatCard } from '@shared/ui/stat-card/stat-card';
+import type { StatKind, StatTone } from '@shared/ui/stat-card/stat-card';
 import { TaskStore } from '@features/tasks';
 import { BarChart } from '@shared/ui/bar-chart/bar-chart';
 import type { ChartDatum } from '@shared/ui/chart/chart-datum';

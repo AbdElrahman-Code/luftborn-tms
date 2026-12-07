@@ -12,7 +12,8 @@ export type StatTone = 'positive' | 'negative' | 'neutral';
 
 /**
  * One statistic card of the dashboard (DESIGN 3.7): a glyph and a label, the number, and a line
- * that says how it changed. It shows what it is given; the dashboard computes the numbers.
+ * that says how it changed. It shows what it is given and knows no store; the dashboard, analytics
+ * and team pages compute the numbers, so their stat rows look the same by construction.
  *
  * While the number is loading it is a skeleton, and when it is unknown a dash.
  */

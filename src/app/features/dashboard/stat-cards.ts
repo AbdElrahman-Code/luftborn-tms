@@ -1,6 +1,6 @@
 import type { Statistic, TaskStats } from '@features/tasks';
 import type { EmojiIconName } from '@shared/ui/icon/icons';
-import type { StatKind, StatTone } from './ui/stat-card/stat-card';
+import type { StatKind, StatTone } from '@shared/ui/stat-card/stat-card';
 
 /** What one stat card shows, before translation and number formatting. */
 export interface StatCardModel {

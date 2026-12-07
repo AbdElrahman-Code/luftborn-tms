@@ -54,7 +54,7 @@ src/
 │   ├── shared/                 generic, feature-agnostic; imports neither core nor features
 │   │   ├── kernel/             pure TypeScript shared with every domain/ (pluralKey); no Angular
 │   │   ├── styles/             SCSS tokens and mixins
-│   │   ├── ui/                 avatar, skeleton, empty state, error banner, confirm dialog
+│   │   ├── ui/                 avatar, skeleton, empty state, error banner, confirm dialog, stat card, charts
 │   │   └── utils/              clock (NOW), active language, delayed flag, phone breakpoint
 │   └── features/
 │       ├── tasks/              the core feature (layers in section 1)
@@ -67,7 +67,7 @@ src/
 │       │   ├── task-dialog.service.ts   opens the form and the delete question
 │       │   ├── provide-tasks.ts         binds the adapter and implements core's ports
 │       │   └── index.ts        PUBLIC API: the only file other features may import
-│       ├── dashboard/          embeds tasks' BoardPage (stat cards: later phase)
+│       ├── dashboard/          stat cards (shared/ui) above the tasks feature's BoardPage
 │       ├── analytics/          charts (placeholder)
 │       ├── team/               users and their workload (placeholder)
 │       └── settings/           language, reset demo data (through the DemoData port)

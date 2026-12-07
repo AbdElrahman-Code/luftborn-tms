@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { BoardPage, TaskStore } from '@features/tasks';
+import { StatCard } from '@shared/ui/stat-card/stat-card';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import { buildStatCards } from './stat-cards';
-import { StatCard } from './ui/stat-card/stat-card';
 
 /**
  * The dashboard (DESIGN 2): the row of four stat cards above the tasks feature's board and its

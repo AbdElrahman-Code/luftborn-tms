@@ -5,8 +5,8 @@ import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 import { AppError } from '@core/http/app-error';
 import { SearchStore } from '@core/state/search.store';
-import { StatCard } from '@features/dashboard';
-import type { StatKind, StatTone } from '@features/dashboard';
+import { StatCard } from '@shared/ui/stat-card/stat-card';
+import type { StatKind, StatTone } from '@shared/ui/stat-card/stat-card';
 import { TaskStore } from '@features/tasks';
 import { EmptyState } from '@shared/ui/empty-state/empty-state';
 import { ErrorBanner } from '@shared/ui/error-banner/error-banner';
