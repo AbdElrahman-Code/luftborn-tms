@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { DemoData } from '@core/state/demo-data';
 import { SearchStore } from '@core/state/search.store';
+import { NOW } from '@shared/utils/clock';
 
 import { TaskGateway } from '../data/task-gateway';
 import { completeDraft, hasContentChanges, withStatus } from '../domain/task-changes';
@@ -65,6 +66,8 @@ export class TaskStore {
   private readonly events = inject(TaskEventsService);
   private readonly notifier = inject(TaskNotifier);
   private readonly search = inject(SearchStore);
+  /** The moment `completedAt` is stamped with; a test provides a fixed one. */
+  private readonly now = inject(NOW);
 
   private readonly working = linkedSignal(() => this.gateway.tasks.value());
   /** The filters the store owns. The search text is the header's, see {@link SearchStore}. */
@@ -202,7 +205,7 @@ export class TaskStore {
    */
   async create(draft: TaskDraft): Promise<Task> {
     const created = await firstValueFrom(
-      this.gateway.create(completeDraft(draft, undefined, new Date())),
+      this.gateway.create(completeDraft(draft, undefined, this.now())),
     );
     this.working.update((tasks) => [...tasks, created]);
     this.events.record({ type: 'created', taskId: created.id, title: created.title });
@@ -218,7 +221,7 @@ export class TaskStore {
   async update(id: string, draft: TaskDraft): Promise<Task> {
     const previous = this.tasks().find((task) => task.id === id);
     const saved = await firstValueFrom(
-      this.gateway.update(id, completeDraft(draft, previous, new Date())),
+      this.gateway.update(id, completeDraft(draft, previous, this.now())),
     );
     this.working.update((tasks) => tasks.map((task) => (task.id === id ? saved : task)));
 
@@ -294,7 +297,7 @@ export class TaskStore {
       return false;
     }
     const previousOrder = this.order();
-    const moved = withStatus(task, status);
+    const moved = withStatus(task, status, this.now());
 
     if (moved !== task) {
       this.working.update((tasks) =>
