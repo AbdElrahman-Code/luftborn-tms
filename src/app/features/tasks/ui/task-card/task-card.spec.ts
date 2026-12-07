@@ -72,6 +72,12 @@ describe('TaskCard', () => {
       expect(host.querySelector('.name')?.getAttribute('aria-hidden')).toBe('true');
     });
 
+    it('sets the direction of "@FirstName" from the name, so "@Sarah" is not turned into "Sarah@" on an Arabic page', async () => {
+      await render(task);
+
+      expect(host.querySelector('footer .name')?.getAttribute('dir')).toBe('auto');
+    });
+
     it('leaves out the description and the tags when there are none', async () => {
       await render(makeTask({ description: '', tags: [] }));
 
