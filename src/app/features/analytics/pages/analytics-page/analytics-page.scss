@@ -1,0 +1,65 @@
+@use '../../../../shared/styles/tokens' as t;
+
+// Main (DESIGN 2), as the dashboard's: the stat row and then the panels, 32px apart, 16px on a
+// phone. The page's padding and background come from the shell, as on the dashboard.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-32);
+
+  @include t.phone {
+    gap: var(--tms-space-16);
+  }
+}
+
+// The stat row of the dashboard: four cards 24px apart, 2 x 2 below a small desktop (8.7).
+.stat-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tms-space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include t.below-desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include t.phone {
+    gap: var(--tms-space-16);
+  }
+}
+
+.stat-item {
+  display: grid;
+}
+
+// The panels, 24px apart like the board's columns (16px on a phone): one under another, and from a
+// small desktop the status and the priority side by side with the daily chart across both.
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tms-space-24);
+
+  @include t.phone {
+    gap: var(--tms-space-16);
+  }
+
+  @include t.from-desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.daily {
+  @include t.from-desktop {
+    grid-column: 1 / -1;
+  }
+}
+
+// What the daily chart counts, under the panel's heading, in the card's muted description.
+.hint {
+  margin: 0 0 var(--tms-space-16);
+  color: var(--tms-color-text-muted);
+  font-size: var(--tms-card-description-size);
+  line-height: var(--tms-card-description-line-height);
+}

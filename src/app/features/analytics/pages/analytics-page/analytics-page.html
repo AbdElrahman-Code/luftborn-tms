@@ -1,0 +1,111 @@
+<h1 class="tms-visually-hidden">{{ 'nav.analytics' | transloco }}</h1>
+
+@if (reasonKey(); as reason) {
+  <app-error-banner
+    [message]="'analytics.load.failed' | transloco: { reason: reason | transloco }"
+    [retryLabel]="'analytics.load.retry' | transloco"
+    (retry)="store.reload()"
+  />
+} @else if (empty()) {
+  <app-empty-state
+    icon="analytics"
+    [heading]="'analytics.empty.heading' | transloco"
+    [hint]="'analytics.empty.hint' | transloco"
+  />
+} @else {
+  <section class="stats" [attr.aria-label]="'analytics.summary.label' | transloco">
+    <ul class="stat-list" role="list">
+      @for (card of cards(); track card.kind) {
+        <li class="stat-item">
+          <app-stat-card
+            [kind]="card.kind"
+            [icon]="card.icon"
+            [label]="card.labelKey | transloco"
+            [value]="card.value"
+            [change]="card.changeKey | transloco: card.changeParams"
+            [tone]="card.tone"
+            [loading]="store.loading()"
+          />
+        </li>
+      }
+    </ul>
+  </section>
+
+  <div class="charts" [attr.aria-busy]="store.loading() ? 'true' : null">
+    <app-panel
+      class="status"
+      [heading]="'analytics.status.title' | transloco"
+      [count]="totalCount()"
+    >
+      @if (store.loading()) {
+        <app-chart-skeleton shape="donut" />
+      } @else {
+        @defer (on viewport; prefetch on idle) {
+          <app-donut-chart
+            [data]="statusData()"
+            [label]="'analytics.status.title' | transloco"
+            [totalLabel]="'analytics.chart.total' | transloco"
+            [headers]="{
+              label: ('analytics.status.column' | transloco),
+              value: ('analytics.chart.tasks' | transloco),
+              share: ('analytics.chart.share' | transloco),
+            }"
+            [locale]="lang()"
+          />
+        } @placeholder {
+          <app-chart-skeleton shape="donut" />
+        }
+      }
+    </app-panel>
+
+    <app-panel
+      class="priority"
+      [heading]="'analytics.priority.title' | transloco"
+      [count]="totalCount()"
+    >
+      @if (store.loading()) {
+        <app-chart-skeleton shape="rows" />
+      } @else {
+        @defer (on viewport; prefetch on idle) {
+          <app-bar-chart
+            [data]="priorityData()"
+            [label]="'analytics.priority.title' | transloco"
+            [headers]="{
+              label: ('analytics.priority.column' | transloco),
+              value: ('analytics.chart.tasks' | transloco),
+            }"
+            [locale]="lang()"
+          />
+        } @placeholder {
+          <app-chart-skeleton shape="rows" />
+        }
+      }
+    </app-panel>
+
+    <app-panel
+      class="daily"
+      [heading]="'analytics.daily.title' | transloco"
+      [count]="finishedCount()"
+    >
+      <p class="hint">{{ 'analytics.daily.hint' | transloco: { days: daysText() } }}</p>
+      @if (store.loading()) {
+        <app-chart-skeleton shape="columns" />
+      } @else {
+        @defer (on viewport; prefetch on idle) {
+          <app-bar-chart
+            orientation="vertical"
+            [data]="dailyData()"
+            [label]="'analytics.daily.label' | transloco: { days: daysText() }"
+            [headers]="{
+              label: ('analytics.daily.column' | transloco),
+              value: ('analytics.daily.value' | transloco),
+            }"
+            [locale]="lang()"
+          />
+        } @placeholder {
+          <app-chart-skeleton shape="columns" />
+        }
+      }
+    </app-panel>
+  </div>
+}
