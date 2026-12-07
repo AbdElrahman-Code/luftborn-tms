@@ -1,0 +1,37 @@
+@switch (shape()) {
+  @case ('donut') {
+    <div class="donut">
+      <app-skeleton
+        class="ring"
+        width="var(--ring-size)"
+        height="var(--ring-size)"
+        radius="var(--tms-radius-circle)"
+      />
+      <div class="legend">
+        @for (line of legend; track line) {
+          <app-skeleton height="var(--tms-card-meta-line-height)" radius="var(--tms-radius-sm)" />
+        }
+      </div>
+    </div>
+  }
+  @case ('rows') {
+    <div class="rows">
+      @for (width of rowWidths; track $index) {
+        <app-skeleton [width]="width" height="var(--tms-space-16)" radius="var(--tms-radius-sm)" />
+      }
+    </div>
+  }
+  @case ('columns') {
+    <div class="columns">
+      @for (height of columnHeights; track $index) {
+        <div class="column">
+          <app-skeleton
+            width="min(100%, var(--tms-space-16))"
+            [height]="height"
+            radius="var(--tms-radius-sm)"
+          />
+        </div>
+      }
+    </div>
+  }
+}

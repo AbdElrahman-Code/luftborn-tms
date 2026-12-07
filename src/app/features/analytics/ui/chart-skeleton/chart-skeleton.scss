@@ -1,0 +1,46 @@
+// A chart's footprint in grey: a ring ten 16px steps across with its legend beside it, rows 16px
+// apart, or columns standing in a plot eight steps high, as in the charts they stand in for.
+:host {
+  --ring-size: calc(var(--tms-space-16) * 10);
+  --plot-height: calc(var(--tms-space-16) * 8);
+
+  display: block;
+}
+
+.donut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tms-space-24);
+}
+
+.legend {
+  display: flex;
+  flex: 1 1 var(--ring-size);
+  flex-direction: column;
+  gap: var(--tms-space-8);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-16);
+}
+
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--tms-space-8);
+  align-items: end;
+  block-size: var(--plot-height);
+}
+
+// A column's own height is a share of the plot, so it needs a box of the plot's height to share.
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: 100%;
+}
