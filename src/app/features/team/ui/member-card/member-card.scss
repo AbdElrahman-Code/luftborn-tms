@@ -18,8 +18,8 @@
   display: flex;
   flex-direction: column;
   block-size: 100%;
-  min-block-size: var(--tms-card-min-height);
-  // The task card's insets, minus the border that Figma draws inside the frame.
+  // The task card's insets, minus the border that Figma draws inside the frame. Its minimum height
+  // is not copied: a member card has fewer rows, and the room would be an empty gap in the middle.
   padding-block: calc(var(--tms-card-inset) - var(--tms-border-width))
     calc(var(--tms-card-inset-block-end) - var(--tms-border-width));
   padding-inline: calc(var(--tms-card-inset) - var(--tms-border-width));
