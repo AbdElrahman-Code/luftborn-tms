@@ -1,0 +1,190 @@
+@use '../../../../shared/styles/tokens' as t;
+
+// A member of the team, drawn as the board draws a task (DESIGN 3.12 to 3.17, set 3): the same
+// white card with a 1px border, 8px radius and 16px of padding, the title in Bold 13.5px, the
+// footer under a 1px divider, and the same hover. The counts are the priority badge (DESIGN 3.13)
+// in the colours of the statuses, and the progress bar is the 2px line under a column's header.
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.card {
+  --accent: var(--tms-color-primary);
+  --accent-shadow: var(--tms-shadow-hover-primary);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: var(--tms-card-min-height);
+  // The task card's insets, minus the border that Figma draws inside the frame.
+  padding-block: calc(var(--tms-card-inset) - var(--tms-border-width))
+    calc(var(--tms-card-inset-block-end) - var(--tms-border-width));
+  padding-inline: calc(var(--tms-card-inset) - var(--tms-border-width));
+  border: var(--tms-border-width) solid var(--tms-color-border);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+  color: var(--tms-color-text);
+  cursor: pointer;
+
+  // Hover, as on a task card: only the border colour and a tinted shadow change. The shadow is on a
+  // pseudo-element that fades in, so only opacity is animated (8.8). A card takes the blue of
+  // the To Do column, since it belongs to no column.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--tms-border-width));
+    border-radius: inherit;
+    box-shadow: var(--accent-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--tms-duration-hover) var(--tms-ease-out);
+  }
+
+  @include t.hover {
+    border-color: var(--accent);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  // The ring goes around the card, which is what the keyboard user is on.
+  &:has(.title-button:focus-visible) {
+    @include t.focus-ring;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--tms-card-title-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-card-title-line-height);
+}
+
+// The name is the button; its `::after` stretches over the whole card, which is the positioned
+// ancestor, so a click anywhere on the card is a click on the name.
+.title-button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tms-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: 0;
+  }
+}
+
+// The counts: the priority badge, 4px 8px, 4px radius, Bold uppercase, wrapping onto a second line
+// when the card is narrow. The pairs are those of the badges and of the status colours, so no
+// colour is new: To Do is the blue of the card's hover on the blue tint of a drop target, In
+// Progress the orange of its column on the Medium badge's fill, Done the green of its column on
+// the Low badge's fill, and Overdue the High badge. A count of nothing is the grey of a column's
+// count badge.
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tms-space-8);
+  margin: var(--tms-card-meta-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pill {
+  padding: var(--tms-priority-badge-padding-block) var(--tms-priority-badge-padding-inline);
+  border-radius: var(--tms-radius-sm);
+  background-color: var(--pill-background);
+  color: var(--pill-color);
+  font-size: var(--tms-priority-high-size);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: var(--tms-priority-badge-line-height);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pill[data-kind='todo'] {
+  --pill-background: var(--tms-color-drop-placeholder);
+  --pill-color: var(--tms-color-primary);
+}
+
+.pill[data-kind='in_progress'] {
+  --pill-background: var(--tms-color-warning-bg);
+  --pill-color: var(--tms-color-orange-strong);
+}
+
+.pill[data-kind='done'] {
+  --pill-background: var(--tms-priority-low-bg);
+  --pill-color: var(--tms-priority-low-fg);
+}
+
+.pill[data-kind='overdue'] {
+  --pill-background: var(--tms-priority-high-bg);
+  --pill-color: var(--tms-priority-high-fg);
+}
+
+.pill[data-empty] {
+  --pill-background: var(--tms-color-border);
+  --pill-color: var(--tms-color-text);
+}
+
+// How much is done: muted text like a card's meta lines, over a line as thick as the divider under
+// a column's header, in the green of Done on the grey of that divider.
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-8);
+  margin-block: var(--tms-card-meta-gap) var(--tms-card-footer-gap);
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tms-space-8);
+  margin: 0;
+  color: var(--tms-color-text-muted);
+  font-size: var(--tms-card-tag-size);
+  line-height: var(--tms-card-meta-line-height);
+}
+
+.bar {
+  block-size: var(--tms-border-width-header);
+  border-radius: var(--tms-radius-pill);
+  background-color: var(--tms-color-border);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  background-color: var(--tms-color-success);
+}
+
+// The foot of a task card: under a 1px divider, the 24px avatar and the "@name", 4px apart. The
+// foot is at the bottom of the card, so that the feet of neighbours line up.
+.assignee {
+  display: flex;
+  align-items: center;
+  gap: var(--tms-space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--tms-card-footer-padding-block-start);
+  border-block-start: var(--tms-border-width) solid var(--tms-color-border);
+}
+
+.name {
+  font-size: var(--tms-card-name-size);
+  line-height: var(--tms-card-meta-line-height);
+}

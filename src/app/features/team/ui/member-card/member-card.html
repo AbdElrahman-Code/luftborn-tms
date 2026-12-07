@@ -1,0 +1,52 @@
+<article class="card">
+  <h3 class="title">
+    <button
+      type="button"
+      class="title-button"
+      [attr.aria-label]="'team.card.open' | transloco: { name: member().name }"
+      (click)="show.emit()"
+    >
+      {{ member().name }}
+    </button>
+  </h3>
+
+  <ul class="pills" role="list">
+    @for (pill of pills(); track pill.kind) {
+      <li
+        class="pill"
+        [attr.data-kind]="pill.kind"
+        [attr.data-empty]="pill.count === 0 ? '' : null"
+      >
+        {{ pill.key | transloco: { count: pill.text } }}
+      </li>
+    }
+  </ul>
+
+  <div class="progress">
+    @if (member().total > 0) {
+      <p class="progress-text">
+        <span>{{ 'team.card.progress.text' | transloco: progress() }}</span>
+        <span>{{ progress().percent }}</span>
+      </p>
+      <div
+        class="bar"
+        role="progressbar"
+        aria-valuemin="0"
+        [attr.aria-label]="'team.card.progress.label' | transloco"
+        [attr.aria-valuemax]="member().total"
+        [attr.aria-valuenow]="member().done"
+        [attr.aria-valuetext]="'team.card.progress.value' | transloco: progress()"
+      >
+        <span class="fill" [style.inline-size.%]="fill()"></span>
+      </div>
+    } @else {
+      <p class="progress-text">{{ 'team.card.progress.none' | transloco }}</p>
+      <div class="bar" aria-hidden="true"></div>
+    }
+  </div>
+
+  <footer class="assignee">
+    <app-avatar [initials]="member().initials" />
+    <span class="name" aria-hidden="true">&#64;{{ member().handle }}</span>
+  </footer>
+</article>
