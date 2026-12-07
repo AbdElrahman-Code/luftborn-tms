@@ -12,36 +12,60 @@
     [heading]="'team.empty.heading' | transloco"
     [hint]="'team.empty.hint' | transloco"
   />
-} @else if (noMatches()) {
-  <app-empty-state
-    icon="search"
-    [live]="true"
-    [heading]="'team.noMatches.heading' | transloco: { query: search.debouncedQuery() }"
-    [hint]="'team.noMatches.hint' | transloco"
-  >
-    <button mat-button type="button" (click)="search.clear()">
-      {{ 'team.noMatches.clear' | transloco }}
-    </button>
-  </app-empty-state>
 } @else {
-  <app-panel [heading]="'team.panel.title' | transloco" [count]="loading() ? undefined : count()">
-    @if (loading()) {
-      <div class="members" aria-busy="true">
-        @for (placeholder of skeletons; track placeholder) {
-          <app-member-card-skeleton />
-        }
-      </div>
-    } @else {
-      <p class="summary tms-visually-hidden" role="status">
-        {{ summaryKey() | transloco: { count: count() } }}
-      </p>
-      <ul class="members" role="list">
-        @for (member of visible(); track member.id) {
-          <li class="member">
-            <app-member-card [member]="member" (show)="open(member)" />
-          </li>
-        }
-      </ul>
-    }
-  </app-panel>
+  <section class="stats" [attr.aria-label]="'team.summary.label' | transloco">
+    <ul class="stat-list" role="list">
+      @for (card of cards(); track card.kind) {
+        <li class="stat-item">
+          <app-stat-card
+            [kind]="card.kind"
+            [icon]="card.icon"
+            [label]="card.labelKey | transloco"
+            [value]="card.value"
+            [change]="card.changeKey | transloco: card.changeParams"
+            [tone]="card.tone"
+            [loading]="loading()"
+          />
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (noMatches()) {
+    <app-empty-state
+      icon="search"
+      [live]="true"
+      [heading]="'team.noMatches.heading' | transloco: { query: search.debouncedQuery() }"
+      [hint]="'team.noMatches.hint' | transloco"
+    >
+      <button mat-button type="button" (click)="search.clear()">
+        {{ 'team.noMatches.clear' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else {
+    <app-panel
+      icon="team"
+      [heading]="'team.panel.title' | transloco"
+      [count]="loading() ? undefined : count()"
+    >
+      @if (loading()) {
+        <div class="members" aria-busy="true">
+          @for (placeholder of skeletons; track placeholder) {
+            <app-member-card-skeleton />
+          }
+        </div>
+      } @else {
+        <p class="summary tms-visually-hidden" role="status">
+          {{ summaryKey() | transloco: { count: count() } }}
+        </p>
+        <ul class="members" role="list">
+          @for (member of visible(); track member.id) {
+            <li class="member">
+              <app-member-card [member]="member" (show)="open(member)" />
+            </li>
+          }
+        </ul>
+      }
+    </app-panel>
+  }
 }

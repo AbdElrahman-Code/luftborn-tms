@@ -3,6 +3,8 @@ import { provideRouter, Router } from '@angular/router';
 
 import en from '../../../../../../public/i18n/en.json';
 import ar from '../../../../../../public/i18n/ar.json';
+import teamAr from '../../../../../../public/i18n/team/ar.json';
+import teamEn from '../../../../../../public/i18n/team/en.json';
 import { AppError } from '@core/http/app-error';
 import { SearchStore } from '@core/state/search.store';
 import { TaskStore } from '@features/tasks';
@@ -13,7 +15,8 @@ import {
   provideFakeTaskGateway,
 } from '@testing/fake-task-gateway';
 import { provideNoMaterialAnimations } from '@testing/material-animations';
-import { makeTask, makeTasks, MIKE, SARAH, USERS } from '@testing/task-fixtures';
+import { ICONS } from '@shared/ui/icon/icons';
+import { JOHN, makeTask, makeTasks, MIKE, SARAH, USERS } from '@testing/task-fixtures';
 import { provideTestTransloco, switchTestLanguage } from '@testing/transloco';
 import { TeamPage } from './team-page';
 
@@ -85,6 +88,24 @@ describe('TeamPage', () => {
 
   const names = (): string[] => cards().map((card) => card.name);
 
+  /** What each card of the stat row says, in the order of the row. */
+  const stats = (): {
+    kind: string | null;
+    icon: string | null | undefined;
+    label: string;
+    value: string;
+    change: string;
+    tone: string | null | undefined;
+  }[] =>
+    Array.from(host.querySelectorAll('app-stat-card'), (card) => ({
+      kind: card.getAttribute('data-kind'),
+      icon: card.querySelector('.glyph')?.getAttribute('data-icon'),
+      label: text(card.querySelector('.label > span')),
+      value: text(card.querySelector('.value')),
+      change: text(card.querySelector('.change')),
+      tone: card.querySelector('.change')?.getAttribute('data-tone'),
+    }));
+
   const status = (): string => text(host.querySelector('[role="status"].summary'));
 
   async function searchFor(query: string): Promise<void> {
@@ -107,6 +128,128 @@ describe('TeamPage', () => {
       const panel = host.querySelector('app-panel');
       expect(text(panel?.querySelector('h2'))).toBe('Team members');
       expect(text(panel?.querySelector('.count'))).toBe('3');
+    });
+
+    it('puts the icon of the Team item of the navigation before the title of the panel', async () => {
+      await render();
+
+      const icon = host.querySelector('app-panel .header app-icon');
+      expect(icon?.textContent).toBe(ICONS.team);
+      expect(icon?.getAttribute('data-icon')).toBe('team');
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expect(host.querySelector('app-panel h2 app-icon')).toBeNull();
+    });
+  });
+
+  describe('the stat row', () => {
+    it('has a card for the people, the open tasks, the done ones and the late ones, from the team', async () => {
+      await render();
+
+      expect(stats().map(({ kind, icon, label, value }) => [kind, icon, label, value])).toEqual([
+        ['in-progress', 'team', 'Team members', '3'],
+        ['total', 'dashboard', 'Open tasks', '4'],
+        ['completed', 'done', 'Completed', '2'],
+        ['overdue', 'warning', 'Overdue', '1'],
+      ]);
+    });
+
+    it('draws the icons of the registry, which are the ones of the dashboard cards', async () => {
+      await render();
+
+      const glyphs = Array.from(host.querySelectorAll('app-stat-card .glyph'), text);
+      expect(glyphs).toEqual([ICONS.team, ICONS.dashboard, ICONS.done, ICONS.warning]);
+      expect(
+        Array.from(host.querySelectorAll('app-stat-card .glyph'), (glyph) =>
+          glyph.getAttribute('aria-hidden'),
+        ),
+      ).toEqual(['true', 'true', 'true', 'true']);
+    });
+
+    it('says under each number what it means next to the others', async () => {
+      await render();
+
+      expect(stats().map((card) => card.change)).toEqual([
+        '3 have open tasks',
+        '2 in progress',
+        '33% of all tasks',
+        '25% of open tasks',
+      ]);
+    });
+
+    it('colours good news green and bad news red, and nothing else', async () => {
+      await render();
+
+      expect(stats().map((card) => card.tone)).toEqual([
+        'neutral',
+        'neutral',
+        'positive',
+        'negative',
+      ]);
+    });
+
+    it('has nothing to flag when nothing is done or overdue', async () => {
+      gateway.tasks.succeed([
+        makeTask({ id: 'task-1', status: 'todo', assignee: JOHN, dueDate: NEVER_DUE }),
+      ]);
+
+      await render();
+
+      expect(stats().map((card) => card.tone)).toEqual([
+        'neutral',
+        'neutral',
+        'neutral',
+        'neutral',
+      ]);
+    });
+
+    it('says "has" for one person with open tasks and "have" for more', async () => {
+      gateway.tasks.succeed([
+        makeTask({ id: 'task-1', status: 'todo', assignee: JOHN, dueDate: NEVER_DUE }),
+      ]);
+
+      await render();
+
+      expect(stats().map((card) => card.change)).toEqual([
+        '1 has open tasks',
+        '0 in progress',
+        '0% of all tasks',
+        '0% of open tasks',
+      ]);
+    });
+
+    it('is a labelled region', async () => {
+      await render();
+
+      expect(host.querySelector('.stats')?.getAttribute('aria-label')).toBe(teamEn.summary.label);
+    });
+
+    it('counts the whole team, not the people that a search leaves', async () => {
+      await render();
+
+      await searchFor('sarah');
+
+      expect(names()).toEqual(['Sarah Smith']);
+      expect(stats().map((card) => card.value)).toEqual(['3', '4', '2', '1']);
+    });
+
+    it('follows the tasks as they change', async () => {
+      await render();
+
+      gateway.tasks.succeed([
+        ...tasks(),
+        makeTask({ id: 'task-7', status: 'todo', assignee: SARAH, dueDate: NEVER_DUE }),
+      ]);
+      await fixture.whenStable();
+
+      expect(stats().map((card) => card.value)).toEqual(['3', '5', '2', '1']);
+    });
+
+    it('is above the panel', async () => {
+      await render();
+
+      const row = host.querySelector('.stats');
+      const panel = host.querySelector('app-panel');
+      expect(row?.compareDocumentPosition(panel as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
   });
 
@@ -243,6 +386,10 @@ describe('TeamPage', () => {
       expect(host.querySelector('app-panel')).toBeNull();
     });
 
+    it('keeps the stat row, which counts the whole team and not the search', () => {
+      expect(stats().map((card) => card.value)).toEqual(['3', '4', '2', '1']);
+    });
+
     it('offers to clear the search, which brings the people back', async () => {
       const clear = host.querySelector<HTMLButtonElement>('app-empty-state button');
       expect(text(clear)).toBe('Clear search');
@@ -311,6 +458,11 @@ describe('TeamPage', () => {
       expect(host.querySelector('app-error-banner')).toBeNull();
     });
 
+    it('shows the four stat cards busy, with a skeleton where each number will be', () => {
+      expect(host.querySelectorAll('app-stat-card[aria-busy="true"]')).toHaveLength(4);
+      expect(host.querySelectorAll('app-stat-card .value app-skeleton')).toHaveLength(4);
+    });
+
     it('shows the cards once the tasks arrive', async () => {
       gateway.tasks.succeed(tasks());
       await fixture.whenStable();
@@ -318,6 +470,8 @@ describe('TeamPage', () => {
       expect(host.querySelector('app-member-card-skeleton')).toBeNull();
       expect(names()).toHaveLength(3);
       expect(host.querySelector('.members')?.getAttribute('aria-busy')).toBeNull();
+      expect(host.querySelector('app-stat-card[aria-busy]')).toBeNull();
+      expect(stats().map((card) => card.value)).toEqual(['3', '4', '2', '1']);
     });
   });
 
@@ -343,6 +497,10 @@ describe('TeamPage', () => {
     it('still marks the grid busy, and shows no count that is not there yet', () => {
       expect(host.querySelector('.members')?.getAttribute('aria-busy')).toBe('true');
       expect(host.querySelector('app-panel .count')).toBeNull();
+    });
+
+    it('keeps the stat cards busy, since the people are not known yet', () => {
+      expect(host.querySelectorAll('app-stat-card[aria-busy="true"]')).toHaveLength(4);
     });
 
     it('shows the cards, with what each person has, once the people arrive', async () => {
@@ -387,9 +545,10 @@ describe('TeamPage', () => {
       );
     });
 
-    it('shows neither the cards nor the panel', () => {
+    it('shows neither the cards nor the panel, and no stat row of numbers that are not known', () => {
       expect(host.querySelector('app-member-card')).toBeNull();
       expect(host.querySelector('app-panel')).toBeNull();
+      expect(host.querySelector('app-stat-card')).toBeNull();
     });
 
     it('tries again when asked', async () => {
@@ -432,9 +591,10 @@ describe('TeamPage', () => {
       expect(host.querySelector('app-empty-state')?.getAttribute('role')).toBeNull();
     });
 
-    it('shows no card and no panel', () => {
+    it('shows no card, no panel and no stat row', () => {
       expect(host.querySelector('app-member-card')).toBeNull();
       expect(host.querySelector('app-panel')).toBeNull();
+      expect(host.querySelector('app-stat-card')).toBeNull();
     });
   });
 
@@ -467,6 +627,42 @@ describe('TeamPage', () => {
 
       await searchFor('mike');
       expect(status()).toBe('عضو واحد في الفريق');
+    });
+
+    it('names the cards of the stat row in Arabic, with the digits and the plural form of the language', async () => {
+      await render();
+
+      const percent = new Intl.NumberFormat('ar', { style: 'percent', maximumFractionDigits: 0 });
+      expect(stats().map((card) => card.label)).toEqual([
+        teamAr.summary.members,
+        teamAr.summary.open,
+        teamAr.summary.completed,
+        teamAr.summary.overdue,
+      ]);
+      expect(stats().map((card) => card.value)).toEqual([3, 4, 2, 1].map(digits));
+      // Three people is "few" in Arabic.
+      expect(stats().map((card) => card.change)).toEqual([
+        teamAr.summary.withOpen.few.replace('{{count}}', digits(3)),
+        teamAr.summary.inProgress.replace('{{count}}', digits(2)),
+        teamAr.summary.completionRate.replace('{{rate}}', percent.format(2 / 6)),
+        teamAr.summary.overdueShare.replace('{{share}}', percent.format(1 / 4)),
+      ]);
+      expect(host.querySelector('.stats')?.getAttribute('aria-label')).toBe(teamAr.summary.label);
+    });
+
+    it('says "one" and "two" people with open tasks in their own forms', async () => {
+      gateway.tasks.succeed([
+        makeTask({ id: 'task-1', status: 'todo', assignee: JOHN, dueDate: NEVER_DUE }),
+      ]);
+      await render();
+      expect(stats()[0].change).toBe(teamAr.summary.withOpen.one);
+
+      gateway.tasks.succeed([
+        makeTask({ id: 'task-1', status: 'todo', assignee: JOHN, dueDate: NEVER_DUE }),
+        makeTask({ id: 'task-2', status: 'todo', assignee: SARAH, dueDate: NEVER_DUE }),
+      ]);
+      await fixture.whenStable();
+      expect(stats()[0].change).toBe(teamAr.summary.withOpen.two);
     });
 
     it('names the counts of a person in Arabic', async () => {

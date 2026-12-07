@@ -1,9 +1,37 @@
 @use '../../../../shared/styles/tokens' as t;
 
-// Main (DESIGN 2), as the dashboard's: the page's padding and background come from the shell, and
-// the content is the one panel of the team, like a column of the board.
+// Main (DESIGN 2), as the dashboard's and the analytics': the stat row and then the panel of the
+// team, 32px apart, 16px on a phone. The page's padding and background come from the shell.
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-32);
+
+  @include t.phone {
+    gap: var(--tms-space-16);
+  }
+}
+
+// The stat row of the dashboard: four cards 24px apart, 2 x 2 below a small desktop (8.7).
+.stat-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tms-space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include t.below-desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include t.phone {
+    gap: var(--tms-space-16);
+  }
+}
+
+.stat-item {
+  display: grid;
 }
 
 // The cards 16px apart, as the cards of a column are, three across from a small desktop (as the
