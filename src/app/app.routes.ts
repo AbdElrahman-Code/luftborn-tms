@@ -17,7 +17,10 @@ export const routes: Routes = [
   },
   {
     path: 'analytics',
-    loadComponent: () => import('@features/analytics/analytics').then((m) => m.Analytics),
+    loadComponent: () =>
+      import('@features/analytics/pages/analytics-page/analytics-page').then(
+        (m) => m.AnalyticsPage,
+      ),
   },
   {
     path: 'team',
