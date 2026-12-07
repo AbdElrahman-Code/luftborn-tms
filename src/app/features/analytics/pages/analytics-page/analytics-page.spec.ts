@@ -359,6 +359,15 @@ describe('AnalyticsPage', () => {
       );
     });
 
+    it('gives a plain reason for a failure that is not an HTTP error', async () => {
+      gateway.tasks.fail(new Error('boom'));
+      await render();
+
+      expect(text(host.querySelector('app-error-banner .message'))).toBe(
+        analyticsEn.load.failed.replace('{{reason}}', analyticsEn.errors.unknown),
+      );
+    });
+
     it('shows neither the numbers nor the charts, which would be zeros that are not true', async () => {
       await render();
 

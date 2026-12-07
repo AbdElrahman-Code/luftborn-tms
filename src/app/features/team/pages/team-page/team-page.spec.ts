@@ -336,6 +336,15 @@ describe('TeamPage', () => {
       );
     });
 
+    it('gives a plain reason for a failure that is not an HTTP error', async () => {
+      gateway.tasks.fail(new Error('boom'));
+      await fixture.whenStable();
+
+      expect(text(host.querySelector('app-error-banner .message'))).toBe(
+        'We could not load the team. Something went wrong.',
+      );
+    });
+
     it('shows neither the cards nor the panel', () => {
       expect(host.querySelector('app-member-card')).toBeNull();
       expect(host.querySelector('app-panel')).toBeNull();
