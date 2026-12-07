@@ -1,0 +1,46 @@
+// A member card in grey: the card's own border, radius, padding and rows, so the cards that replace
+// it land where it stood (DESIGN 8.5).
+:host {
+  --pill-height: calc(
+    var(--tms-priority-badge-line-height) + 2 * var(--tms-priority-badge-padding-block)
+  );
+
+  display: block;
+  min-inline-size: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: var(--tms-card-min-height);
+  padding-block: calc(var(--tms-card-inset) - var(--tms-border-width))
+    calc(var(--tms-card-inset-block-end) - var(--tms-border-width));
+  padding-inline: calc(var(--tms-card-inset) - var(--tms-border-width));
+  border: var(--tms-border-width) solid var(--tms-color-border);
+  border-radius: var(--tms-radius-md);
+  background-color: var(--tms-color-surface);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tms-space-8);
+  margin-block-start: var(--tms-card-meta-gap);
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tms-space-8);
+  margin-block: var(--tms-card-meta-gap) var(--tms-card-footer-gap);
+}
+
+.assignee {
+  display: flex;
+  align-items: center;
+  gap: var(--tms-space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--tms-card-footer-padding-block-start);
+  border-block-start: var(--tms-border-width) solid var(--tms-color-border);
+}
