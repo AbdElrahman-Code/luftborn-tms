@@ -186,6 +186,12 @@ describe('MemberCard', () => {
       expect(text(footer?.querySelector('.name'))).toBe('@John');
     });
 
+    it('sets its direction from the name, so "@John" is not turned into "John@" on an Arabic page', async () => {
+      await render();
+
+      expect(host.querySelector('footer .name')?.getAttribute('dir')).toBe('auto');
+    });
+
     it('is left out of what a screen reader reads, since the title says the name', async () => {
       await render();
 
