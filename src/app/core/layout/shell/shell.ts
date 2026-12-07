@@ -1,10 +1,13 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
   inject,
+  Injector,
   linkedSignal,
   signal,
   viewChild,
@@ -13,7 +16,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { filter, map } from 'rxjs';
+import { filter, map, skip } from 'rxjs';
 
 import { LanguageCode, LanguageService } from '@core/i18n/language.service';
 import { ActivityFeed } from '@core/state/activity-feed';
@@ -46,6 +49,8 @@ const SIDEBAR_COLUMN_QUERY = '(min-width: 960px)';
 export class Shell {
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly announcer = inject(LiveAnnouncer);
   /** Provided by the tasks feature; the shell itself knows no feature (see NEW_TASK_ACTION). */
   protected readonly newTaskAction = inject(NEW_TASK_ACTION, { optional: true });
   private readonly activityFeed = inject(ActivityFeed, { optional: true });
@@ -109,6 +114,22 @@ export class Shell {
     this.navigationEnd$
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.content().scrollTo({ top: 0 }));
+
+    // After a page change (not on the first page of the visit, where focus belongs at the top of
+    // the document), keyboard and screen reader users would stay on the link they pressed, with no
+    // sign that anything changed. Focus moves to the page and its heading is announced.
+    this.navigationEnd$
+      .pipe(skip(1), takeUntilDestroyed())
+      .subscribe(() => afterNextRender(() => this.focusPage(), { injector: this.injector }));
+  }
+
+  private focusPage(): void {
+    const main = this.main().nativeElement;
+    main.focus({ preventScroll: true });
+    const heading = main.querySelector('h1')?.textContent?.trim();
+    if (heading) {
+      void this.announcer.announce(heading, 'polite');
+    }
   }
 
   /**

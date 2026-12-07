@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -308,6 +309,35 @@ describe('Shell', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       await user.click(screen.getByRole('button', { name: en.nav.newTask }));
 
       expect(newTask).toHaveBeenCalledOnce();
+    });
+
+    it('leaves focus where it is on the first page of the visit', async () => {
+      const view = await setUp();
+
+      await goTo('/dashboard', view);
+
+      expect(document.activeElement).not.toBe(screen.getByRole('main'));
+    });
+
+    it('moves focus to the main region after a later navigation, so the keyboard starts at the new page', async () => {
+      const view = await setUp();
+      await goTo('/dashboard', view);
+
+      await view.user.click(screen.getByRole('link', { name: en.nav.team }));
+      await view.fixture.whenStable();
+
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('main')));
+    });
+
+    it('announces the heading of the new page to a screen reader', async () => {
+      const view = await setUp();
+      const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+      await goTo('/dashboard', view);
+      expect(announce).not.toHaveBeenCalled();
+
+      await goTo('/settings', view);
+
+      await waitFor(() => expect(announce).toHaveBeenCalledWith(en.nav.settings, 'polite'));
     });
 
     it('scrolls the content area back to the top for the new page', async () => {
