@@ -14,6 +14,8 @@ import ar from '../../public/i18n/ar.json';
 import en from '../../public/i18n/en.json';
 import tasksAr from '../../public/i18n/tasks/ar.json';
 import tasksEn from '../../public/i18n/tasks/en.json';
+import teamAr from '../../public/i18n/team/ar.json';
+import teamEn from '../../public/i18n/team/en.json';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '@core/i18n/language.service';
 
 /** The root files, and the scopes under the names Transloco asks for (`<scope>/<lang>`). */
@@ -24,6 +26,8 @@ const TRANSLATIONS: Record<string, Translation> = {
   'analytics/ar': analyticsAr,
   'tasks/en': tasksEn,
   'tasks/ar': tasksAr,
+  'team/en': teamEn,
+  'team/ar': teamAr,
 };
 
 /**

@@ -1,0 +1,48 @@
+{
+  "heading": "Team",
+  "panel": {
+    "title": "Team members",
+    "summary": {
+      "one": "{{count}} team member",
+      "other": "{{count}} team members"
+    }
+  },
+  "card": {
+    "open": "Show the tasks of {{name}}",
+    "counts": {
+      "todo": "{{count}} To Do",
+      "inProgress": "{{count}} In Progress",
+      "done": "{{count}} Done",
+      "overdue": "{{count}} Overdue"
+    },
+    "progress": {
+      "label": "Progress",
+      "text": "{{done}} of {{total}} done",
+      "value": "{{done}} of {{total}} done, {{percent}}",
+      "none": "No tasks yet"
+    }
+  },
+  "empty": {
+    "heading": "No team members yet",
+    "hint": "People show up here as soon as they are added."
+  },
+  "noMatches": {
+    "heading": "No team member matches “{{query}}”",
+    "hint": "Check the spelling or try another name.",
+    "clear": "Clear search"
+  },
+  "load": {
+    "failed": "We could not load the team. {{reason}}",
+    "retry": "Try again"
+  },
+  "errors": {
+    "network": "The server could not be reached. Check your connection.",
+    "bad_request": "The server rejected the request.",
+    "unauthorized": "You are not signed in.",
+    "forbidden": "You do not have permission to do that.",
+    "not_found": "The team could not be found.",
+    "conflict": "The team was changed somewhere else.",
+    "server": "The server had a problem. Try again in a moment.",
+    "unknown": "Something went wrong."
+  }
+}
