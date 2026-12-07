@@ -7,6 +7,20 @@
       "other": "{{count}} team members"
     }
   },
+  "summary": {
+    "label": "Team summary",
+    "members": "Team members",
+    "open": "Open tasks",
+    "completed": "Completed",
+    "overdue": "Overdue",
+    "withOpen": {
+      "one": "{{count}} has open tasks",
+      "other": "{{count}} have open tasks"
+    },
+    "inProgress": "{{count}} in progress",
+    "completionRate": "{{rate}} of all tasks",
+    "overdueShare": "{{share}} of open tasks"
+  },
   "card": {
     "open": "Show the tasks of {{name}}",
     "counts": {

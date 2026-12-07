@@ -36,8 +36,8 @@ describe('team translations', () => {
     expect(teamAr.heading).toBe(rootAr.nav.team);
   });
 
-  it('counts the members shown with a message per plural form', () => {
-    expect(pluralBases(flat.en)).toEqual(['panel.summary']);
+  it('counts the members shown, and the people with open tasks, with a message per plural form', () => {
+    expect(pluralBases(flat.en)).toEqual(['panel.summary', 'summary.withOpen']);
   });
 
   it.each(['en', 'ar'] as const)(
@@ -71,6 +71,24 @@ describe('team translations', () => {
       expect(flat[lang][`card.counts.${count}`], `card.counts.${count}`).toBeTruthy();
     }
   });
+
+  it.each(['en', 'ar'] as const)(
+    'names the label of the summary and each of its four cards in %s',
+    (lang) => {
+      for (const name of ['label', 'members', 'open', 'completed', 'overdue']) {
+        expect(flat[lang][`summary.${name}`], `summary.${name}`).toBeTruthy();
+      }
+    },
+  );
+
+  it.each(['en', 'ar'] as const)(
+    'gives the change line under each card of the summary the number it shows in %s',
+    (lang) => {
+      expect(placeholders(flat[lang]['summary.inProgress'])).toEqual(['count']);
+      expect(placeholders(flat[lang]['summary.completionRate'])).toEqual(['rate']);
+      expect(placeholders(flat[lang]['summary.overdueShare'])).toEqual(['share']);
+    },
+  );
 
   it.each(['en', 'ar'] as const)('explains every kind of HTTP failure in %s', (lang) => {
     const kinds: Record<AppErrorKind, true> = {
