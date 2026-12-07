@@ -1,10 +1,12 @@
 import { Directionality } from '@angular/cdk/bidi';
 import { TestBed } from '@angular/core/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, of, Subject, throwError } from 'rxjs';
 
 import ar from '../../../../public/i18n/ar.json';
 import en from '../../../../public/i18n/en.json';
+import { provideMaterialTesting } from '@testing/material';
 import { provideTestTransloco } from '@testing/transloco';
 import {
   DEFAULT_LANGUAGE,
@@ -21,7 +23,9 @@ describe('LanguageService', () => {
   let directionality: Directionality;
 
   function setUp(): void {
-    TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
+    TestBed.configureTestingModule({
+      providers: [provideTestTransloco(), provideMaterialTesting()],
+    });
     transloco = TestBed.inject(TranslocoService);
     directionality = TestBed.inject(Directionality);
     service = TestBed.inject(LanguageService);
@@ -170,6 +174,33 @@ describe('LanguageService', () => {
       expect(service.current()).toBe('ar');
       expect(root.dir).toBe('rtl');
       expect(warn).toHaveBeenCalledWith('[i18n] could not save the language', expect.any(Error));
+    });
+  });
+
+  describe('switchTo', () => {
+    it('switches and resolves to true', async () => {
+      setUp();
+
+      await expect(service.switchTo('ar')).resolves.toBe(true);
+
+      expect(service.current()).toBe('ar');
+      expect(document.querySelector('mat-snack-bar-container')).toBeNull();
+    });
+
+    it('tells the user in a snackbar, logs why, and resolves to false when it fails', async () => {
+      setUp();
+      await service.use('en');
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      vi.spyOn(transloco, 'load').mockReturnValue(throwError(() => new Error('offline')));
+
+      await expect(service.switchTo('ar')).resolves.toBe(false);
+
+      expect(service.current()).toBe('en');
+      expect(document.querySelector('mat-snack-bar-container')?.textContent).toContain(
+        en.settings.language.failed,
+      );
+      expect(warn).toHaveBeenCalledWith('[i18n] could not switch to "ar"', expect.any(Error));
+      TestBed.inject(MatSnackBar).dismiss();
     });
   });
 

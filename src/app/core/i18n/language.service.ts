@@ -5,6 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { logger } from '@core/logging/logger';
+import { injectOpenSnackBar } from '@shared/ui/snack-bar/open-snack-bar';
 
 export type LanguageCode = 'en' | 'ar';
 export type TextDirection = 'ltr' | 'rtl';
@@ -58,6 +59,7 @@ export class LanguageService {
   private readonly transloco = inject(TranslocoService);
   private readonly document = inject(DOCUMENT);
   private readonly directionality = inject(Directionality);
+  private readonly openSnackBar = injectOpenSnackBar();
 
   private readonly active = signal<LanguageCode>(toLanguageCode(this.transloco.getActiveLang()));
 
@@ -92,6 +94,23 @@ export class LanguageService {
   async use(code: LanguageCode): Promise<void> {
     if (await this.activate(code)) {
       this.save(code);
+    }
+  }
+
+  /**
+   * The user's own switch, from the header or from settings: like {@link use}, but a failure is
+   * told to the user in a snackbar (and logged) instead of rejecting.
+   *
+   * @returns whether the language changed; `false` lets a caller put its control back.
+   */
+  async switchTo(code: LanguageCode): Promise<boolean> {
+    try {
+      await this.use(code);
+      return true;
+    } catch (error) {
+      logger.warn(`[i18n] could not switch to "${code}"`, error);
+      await this.openSnackBar(this.transloco.translate('settings.language.failed'));
+      return false;
     }
   }
 
