@@ -10,14 +10,17 @@
     </button>
   </h3>
 
-  <ul class="pills" role="list">
-    @for (pill of pills(); track pill.kind) {
+  <ul class="counts" role="list">
+    @for (count of counts(); track count.kind) {
       <li
-        class="pill"
-        [attr.data-kind]="pill.kind"
-        [attr.data-empty]="pill.count === 0 ? '' : null"
+        class="count"
+        [attr.data-kind]="count.kind"
+        [attr.data-empty]="count.count === 0 ? '' : null"
       >
-        {{ pill.key | transloco: { count: pill.text } }}
+        <app-icon class="glyph" [name]="count.icon" />
+        <span class="text"
+          ><span class="number">{{ count.text }}</span> {{ count.key | transloco }}</span
+        >
       </li>
     }
   </ul>

@@ -24,10 +24,10 @@
   "card": {
     "open": "Show the tasks of {{name}}",
     "counts": {
-      "todo": "{{count}} To Do",
-      "inProgress": "{{count}} In Progress",
-      "done": "{{count}} Done",
-      "overdue": "{{count}} Overdue"
+      "todo": "To Do",
+      "inProgress": "In Progress",
+      "done": "Done",
+      "overdue": "Overdue"
     },
     "progress": {
       "label": "Progress",

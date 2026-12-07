@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ICONS } from '@shared/ui/icon/icons';
 import { provideNoMaterialAnimations } from '@testing/material-animations';
 import { provideTestTransloco, switchTestLanguage } from '@testing/transloco';
 import type { TeamMember } from '../../domain/team-members';
@@ -54,11 +55,20 @@ describe('MemberCard', () => {
   const text = (element: Element | null | undefined): string =>
     element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 
-  const pills = (): { kind: string | null; text: string; empty: boolean }[] =>
-    Array.from(host.querySelectorAll('.pill'), (pill) => ({
-      kind: pill.getAttribute('data-kind'),
-      text: text(pill),
-      empty: pill.hasAttribute('data-empty'),
+  /** What each row of counts says: its glyph, the number, and the number with its label. */
+  const counts = (): {
+    kind: string | null;
+    icon: string | null | undefined;
+    number: string;
+    text: string;
+    empty: boolean;
+  }[] =>
+    Array.from(host.querySelectorAll('.count'), (count) => ({
+      kind: count.getAttribute('data-kind'),
+      icon: count.querySelector('.glyph')?.getAttribute('data-icon'),
+      number: text(count.querySelector('.number')),
+      text: text(count.querySelector('.text')),
+      empty: count.hasAttribute('data-empty'),
     }));
 
   const bar = (): HTMLElement | null => host.querySelector<HTMLElement>('[role="progressbar"]');
@@ -90,29 +100,62 @@ describe('MemberCard', () => {
   });
 
   describe('the counts', () => {
-    it('are a pill each for To Do, In Progress, Done and Overdue, in that order', async () => {
+    it('are a row each for To Do, In Progress, Done and Overdue, in that order', async () => {
       await render();
 
-      expect(pills()).toEqual([
-        { kind: 'todo', text: '2 To Do', empty: false },
-        { kind: 'in_progress', text: '1 In Progress', empty: false },
-        { kind: 'done', text: '1 Done', empty: false },
-        { kind: 'overdue', text: '1 Overdue', empty: false },
+      expect(counts()).toEqual([
+        { kind: 'todo', icon: 'dashboard', number: '2', text: '2 To Do', empty: false },
+        {
+          kind: 'in_progress',
+          icon: 'inProgress',
+          number: '1',
+          text: '1 In Progress',
+          empty: false,
+        },
+        { kind: 'done', icon: 'done', number: '1', text: '1 Done', empty: false },
+        { kind: 'overdue', icon: 'warning', number: '1', text: '1 Overdue', empty: false },
       ]);
+    });
+
+    it('draw the glyphs of the stat cards before the numbers, out of what a screen reader reads', async () => {
+      await render();
+
+      const glyphs = Array.from(host.querySelectorAll('.count > .glyph'));
+      expect(glyphs.map((glyph) => glyph.textContent)).toEqual([
+        ICONS.dashboard,
+        ICONS.inProgress,
+        ICONS.done,
+        ICONS.warning,
+      ]);
+      expect(glyphs.map((glyph) => glyph.getAttribute('aria-hidden'))).toEqual([
+        'true',
+        'true',
+        'true',
+        'true',
+      ]);
+      expect(host.querySelectorAll('.count > .glyph + .text')).toHaveLength(4);
+    });
+
+    it('put the number in front of its label, with a space between them to read out', async () => {
+      await render();
+
+      const row = host.querySelector('.count .text');
+      expect(row?.firstElementChild?.classList.contains('number')).toBe(true);
+      expect(row?.textContent).toBe('2 To Do');
     });
 
     it('are a list, so a screen reader says how many there are', async () => {
       await render();
 
-      const list = host.querySelector('ul.pills');
+      const list = host.querySelector('ul.counts');
       expect(list?.getAttribute('role')).toBe('list');
-      expect(list?.querySelectorAll('li.pill')).toHaveLength(4);
+      expect(list?.querySelectorAll('li.count')).toHaveLength(4);
     });
 
-    it('mark a count of nothing, which the card shows in grey', async () => {
+    it('mark a count of nothing, which the card shows as muted as the label', async () => {
       await render({ ...JOHN, done: 0, overdue: 0 });
 
-      expect(pills().map((pill) => [pill.kind, pill.empty])).toEqual([
+      expect(counts().map((count) => [count.kind, count.empty])).toEqual([
         ['todo', false],
         ['in_progress', false],
         ['done', true],
@@ -126,7 +169,7 @@ describe('MemberCard', () => {
       fixture.componentRef.setInput('member', { ...JOHN, todo: 5 });
       await fixture.whenStable();
 
-      expect(pills()[0].text).toBe('5 To Do');
+      expect(counts()[0].text).toBe('5 To Do');
     });
   });
 
@@ -173,7 +216,8 @@ describe('MemberCard', () => {
     it('shows every count of someone with no tasks as nothing', async () => {
       await render(IDLE);
 
-      expect(pills().every((pill) => pill.empty)).toBe(true);
+      expect(counts().every((count) => count.empty)).toBe(true);
+      expect(counts().map((count) => count.number)).toEqual(['0', '0', '0', '0']);
     });
   });
 
@@ -211,7 +255,7 @@ describe('MemberCard', () => {
     it('names the counts in Arabic, with the digits of the language', async () => {
       await render();
 
-      expect(pills().map((pill) => pill.text)).toEqual([
+      expect(counts().map((count) => count.text)).toEqual([
         `${digits.format(2)} قيد الانتظار`,
         `${digits.format(1)} قيد التنفيذ`,
         `${digits.format(1)} مكتملة`,

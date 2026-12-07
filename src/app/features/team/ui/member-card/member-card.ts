@@ -2,16 +2,22 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { provideTranslocoScope, TranslocoPipe } from '@jsverse/transloco';
 
 import { Avatar } from '@shared/ui/avatar/avatar';
+import { Icon } from '@shared/ui/icon/icon';
+import type { EmojiIconName } from '@shared/ui/icon/icons';
 import { injectActiveLang } from '@shared/utils/active-lang';
 import type { TeamMember } from '../../domain/team-members';
 
-/** Which count a pill shows. The first three are the board's columns, in their order. */
-type PillKind = 'todo' | 'in_progress' | 'done' | 'overdue';
+/** Which count a row shows. The first three are the board's columns, in their order. */
+type CountKind = 'todo' | 'in_progress' | 'done' | 'overdue';
+
+/** The field of the member a row counts, which is also the last part of the key of its label. */
+type CountField = 'todo' | 'inProgress' | 'done' | 'overdue';
 
 /** One count of the member, ready to show. */
-interface Pill {
-  readonly kind: PillKind;
-  /** Translation key of the message, scope included. It takes the number as `count`. */
+interface Count {
+  readonly kind: CountKind;
+  readonly icon: EmojiIconName;
+  /** Translation key of the label, scope included. */
   readonly key: string;
   readonly count: number;
   /** The number, written in the digits of the language on screen. */
@@ -19,9 +25,22 @@ interface Pill {
 }
 
 /**
+ * The four counts, drawn like the header of the four stat cards: the glyph of the card, then the
+ * number and the label. In Progress, Done and Overdue are the cards of the same names, and To Do
+ * has no card of its own, so it takes the glyph of Total Tasks, like the Open tasks card of the
+ * page.
+ */
+const COUNTS: readonly { kind: CountKind; field: CountField; icon: EmojiIconName }[] = [
+  { kind: 'todo', field: 'todo', icon: 'dashboard' },
+  { kind: 'in_progress', field: 'inProgress', icon: 'inProgress' },
+  { kind: 'done', field: 'done', icon: 'done' },
+  { kind: 'overdue', field: 'overdue', icon: 'warning' },
+];
+
+/**
  * A person of the team, drawn like a task card: the name for a title, the counts of their tasks as
- * badges like the priority badges, a thin progress bar of how much is done, and under a divider
- * the avatar with the name after an @, as at the foot of a task card.
+ * the glyph, the number and the label of a stat card's header, a thin progress bar of how much is
+ * done, and under a divider the avatar with the name after an @, as at the foot of a task card.
  *
  * The whole card is the button that shows the person's tasks: the name is the button, and its hit
  * area is stretched over the card, so the card still reads as one article with a heading. Like a
@@ -29,7 +48,7 @@ interface Pill {
  */
 @Component({
   selector: 'app-member-card',
-  imports: [Avatar, TranslocoPipe],
+  imports: [Avatar, Icon, TranslocoPipe],
   providers: [provideTranslocoScope('team')],
   templateUrl: './member-card.html',
   styleUrl: './member-card.scss',
@@ -47,21 +66,16 @@ export class MemberCard {
     () => new Intl.NumberFormat(this.lang(), { style: 'percent', maximumFractionDigits: 0 }),
   );
 
-  protected readonly pills = computed<readonly Pill[]>(() => {
+  protected readonly counts = computed<readonly Count[]>(() => {
     const member = this.member();
     const numbers = this.numbers();
-    const pill = (kind: PillKind, key: string, count: number): Pill => ({
+    return COUNTS.map(({ kind, field, icon }) => ({
       kind,
-      key: `team.card.counts.${key}`,
-      count,
-      text: numbers.format(count),
-    });
-    return [
-      pill('todo', 'todo', member.todo),
-      pill('in_progress', 'inProgress', member.inProgress),
-      pill('done', 'done', member.done),
-      pill('overdue', 'overdue', member.overdue),
-    ];
+      icon,
+      key: `team.card.counts.${field}`,
+      count: member[field],
+      text: numbers.format(member[field]),
+    }));
   });
 
   /** The values of the progress messages, in the digits of the language on screen. */

@@ -73,6 +73,17 @@ describe('team translations', () => {
   });
 
   it.each(['en', 'ar'] as const)(
+    'writes the counts of a member as labels with no number, which the card draws before them, in %s',
+    (lang) => {
+      for (const count of ['todo', 'inProgress', 'done', 'overdue']) {
+        expect(placeholders(flat[lang][`card.counts.${count}`]), `card.counts.${count}`).toEqual(
+          [],
+        );
+      }
+    },
+  );
+
+  it.each(['en', 'ar'] as const)(
     'names the label of the summary and each of its four cards in %s',
     (lang) => {
       for (const name of ['label', 'members', 'open', 'completed', 'overdue']) {

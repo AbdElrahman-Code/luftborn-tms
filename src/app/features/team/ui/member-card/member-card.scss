@@ -2,8 +2,8 @@
 
 // A member of the team, drawn as the board draws a task (DESIGN 3.12 to 3.17, set 3): the same
 // white card with a 1px border, 8px radius and 16px of padding, the title in Bold 13.5px, the
-// footer under a 1px divider, and the same hover. The counts are the priority badge (DESIGN 3.13)
-// in the colours of the statuses, and the progress bar is the 2px line under a column's header.
+// footer under a 1px divider, and the same hover. The counts are the header of a stat card
+// (DESIGN 3.7), and the progress bar is the 2px line under a column's header.
 
 :host {
   display: block;
@@ -89,56 +89,73 @@
   }
 }
 
-// The counts: the priority badge, 4px 8px, 4px radius, Bold uppercase, wrapping onto a second line
-// when the card is narrow. The pairs are those of the badges and of the status colours, so no
-// colour is new: To Do is the blue of the card's hover on the blue tint of a drop target, In
-// Progress the orange of its column on the Medium badge's fill, Done the green of its column on
-// the Low badge's fill, and Overdue the High badge. A count of nothing is the grey of a column's
-// count badge.
-.pills {
-  display: flex;
-  flex-wrap: wrap;
+// The counts: the header of a stat card (set 2 variants 6 to 9), one for each count, two to a row.
+// A row is the glyph and the text 8px apart, at the sizes of the card of the same name in the stat
+// row (To Do has none, so it takes those of Total Tasks, whose glyph it wears). The label is muted
+// Regular and the number before it is Bold, in the colour of the status: To Do is the blue of the
+// card's hover, In Progress the orange of its column, Done the green of its column and Overdue the
+// red of the High badge. A count of nothing is as muted as the label. The grid has a glyph and a
+// text track for each count, and a row is a subgrid of them, so the glyphs sit in a column as wide
+// as the widest one and the texts line up whatever the sizes of the glyphs. A text track does not
+// shrink below its text, which does not wrap, so that on the narrowest phones a label is never
+// drawn over the glyph that follows it.
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, max-content 1fr);
   gap: var(--tms-space-8);
   margin: var(--tms-card-meta-gap) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.pill {
-  padding: var(--tms-priority-badge-padding-block) var(--tms-priority-badge-padding-inline);
-  border-radius: var(--tms-radius-sm);
-  background-color: var(--pill-background);
-  color: var(--pill-color);
-  font-size: var(--tms-priority-high-size);
-  font-weight: var(--tms-font-weight-bold);
-  line-height: var(--tms-priority-badge-line-height);
-  text-transform: uppercase;
+.count {
+  --glyph-size: var(--tms-stat-total-glyph-size);
+  --label-size: var(--tms-stat-total-label-size);
+  --number-color: var(--tms-color-primary);
+
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: subgrid;
+  align-items: center;
+  color: var(--tms-color-text-muted);
+  font-size: var(--label-size);
+  line-height: var(--tms-stat-label-line-height);
   white-space: nowrap;
 }
 
-.pill[data-kind='todo'] {
-  --pill-background: var(--tms-color-drop-placeholder);
-  --pill-color: var(--tms-color-primary);
+.count[data-kind='in_progress'] {
+  --glyph-size: var(--tms-stat-in-progress-glyph-size);
+  --label-size: var(--tms-stat-in-progress-label-size);
+  --number-color: var(--tms-color-orange-strong);
 }
 
-.pill[data-kind='in_progress'] {
-  --pill-background: var(--tms-color-warning-bg);
-  --pill-color: var(--tms-color-orange-strong);
+.count[data-kind='done'] {
+  --glyph-size: var(--tms-stat-completed-glyph-size);
+  --label-size: var(--tms-stat-completed-label-size);
+  --number-color: var(--tms-priority-low-fg);
 }
 
-.pill[data-kind='done'] {
-  --pill-background: var(--tms-priority-low-bg);
-  --pill-color: var(--tms-priority-low-fg);
+.count[data-kind='overdue'] {
+  --glyph-size: var(--tms-stat-overdue-glyph-size);
+  --label-size: var(--tms-stat-overdue-label-size);
+  --number-color: var(--tms-priority-high-fg);
 }
 
-.pill[data-kind='overdue'] {
-  --pill-background: var(--tms-priority-high-bg);
-  --pill-color: var(--tms-priority-high-fg);
+.count[data-empty] {
+  --number-color: var(--tms-color-text-muted);
 }
 
-.pill[data-empty] {
-  --pill-background: var(--tms-color-border);
-  --pill-color: var(--tms-color-text);
+// The glyph takes the row's line height and not the stat card's 38.4px, which would make a row of
+// the card as tall as a whole stat header.
+.glyph {
+  justify-self: center;
+  font-size: var(--glyph-size);
+  line-height: var(--tms-stat-label-line-height);
+}
+
+.number {
+  color: var(--number-color);
+  font-weight: var(--tms-font-weight-bold);
 }
 
 // How much is done: muted text like a card's meta lines, over a line as thick as the divider under

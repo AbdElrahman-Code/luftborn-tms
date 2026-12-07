@@ -80,10 +80,10 @@ describe('TeamPage', () => {
     element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 
   /** What each card of the grid says, in the order of the grid. */
-  const cards = (): { name: string; pills: string[] }[] =>
+  const cards = (): { name: string; counts: string[] }[] =>
     Array.from(host.querySelectorAll('app-member-card'), (card) => ({
       name: text(card.querySelector('.title-button')),
-      pills: Array.from(card.querySelectorAll('.pill'), text),
+      counts: Array.from(card.querySelectorAll('.count .text'), text),
     }));
 
   const names = (): string[] => cards().map((card) => card.name);
@@ -127,7 +127,7 @@ describe('TeamPage', () => {
 
       const panel = host.querySelector('app-panel');
       expect(text(panel?.querySelector('h2'))).toBe('Team members');
-      expect(text(panel?.querySelector('.count'))).toBe('3');
+      expect(text(panel?.querySelector('.header .count'))).toBe('3');
     });
 
     it('puts the icon of the Team item of the navigation before the title of the panel', async () => {
@@ -264,9 +264,9 @@ describe('TeamPage', () => {
       await render();
 
       expect(cards()).toEqual([
-        { name: 'John Doe', pills: ['1 To Do', '1 In Progress', '0 Done', '0 Overdue'] },
-        { name: 'Mike Johnson', pills: ['0 To Do', '1 In Progress', '1 Done', '0 Overdue'] },
-        { name: 'Sarah Smith', pills: ['1 To Do', '0 In Progress', '1 Done', '1 Overdue'] },
+        { name: 'John Doe', counts: ['1 To Do', '1 In Progress', '0 Done', '0 Overdue'] },
+        { name: 'Mike Johnson', counts: ['0 To Do', '1 In Progress', '1 Done', '0 Overdue'] },
+        { name: 'Sarah Smith', counts: ['1 To Do', '0 In Progress', '1 Done', '1 Overdue'] },
       ]);
     });
 
@@ -288,7 +288,7 @@ describe('TeamPage', () => {
       await render();
 
       expect(names()).toEqual(['John Doe', 'Mike Johnson', 'Sarah Smith', 'Zoe Idle']);
-      expect(cards()[3].pills).toEqual(['0 To Do', '0 In Progress', '0 Done', '0 Overdue']);
+      expect(cards()[3].counts).toEqual(['0 To Do', '0 In Progress', '0 Done', '0 Overdue']);
     });
 
     it('count every task, whatever the board is filtered by', async () => {
@@ -296,7 +296,7 @@ describe('TeamPage', () => {
       store.setPriority('low');
       await render();
 
-      expect(cards()[0].pills[0]).toBe('1 To Do');
+      expect(cards()[0].counts[0]).toBe('1 To Do');
     });
 
     it('follow the tasks as they change', async () => {
@@ -310,10 +310,10 @@ describe('TeamPage', () => {
 
       expect(cards()[0]).toEqual({
         name: 'John Doe',
-        pills: ['1 To Do', '1 In Progress', '0 Done', '0 Overdue'],
+        counts: ['1 To Do', '1 In Progress', '0 Done', '0 Overdue'],
       });
       expect(names()).toEqual(['John Doe', 'Sarah Smith', 'Mike Johnson']);
-      expect(cards()[1].pills[0]).toBe('2 To Do');
+      expect(cards()[1].counts[0]).toBe('2 To Do');
     });
   });
 
@@ -339,7 +339,7 @@ describe('TeamPage', () => {
 
       await searchFor('joh');
 
-      expect(text(host.querySelector('app-panel .count'))).toBe('2');
+      expect(text(host.querySelector('app-panel .header .count'))).toBe('2');
       expect(status()).toBe('2 team members');
     });
 
@@ -450,7 +450,7 @@ describe('TeamPage', () => {
     it('marks the grid busy, and shows the panel without a count that is not there yet', () => {
       expect(host.querySelector('.members')?.getAttribute('aria-busy')).toBe('true');
       expect(text(host.querySelector('app-panel h2'))).toBe('Team members');
-      expect(host.querySelector('app-panel .count')).toBeNull();
+      expect(host.querySelector('app-panel .header .count')).toBeNull();
     });
 
     it('shows neither an empty state nor an error', () => {
@@ -496,7 +496,7 @@ describe('TeamPage', () => {
 
     it('still marks the grid busy, and shows no count that is not there yet', () => {
       expect(host.querySelector('.members')?.getAttribute('aria-busy')).toBe('true');
-      expect(host.querySelector('app-panel .count')).toBeNull();
+      expect(host.querySelector('app-panel .header .count')).toBeNull();
     });
 
     it('keeps the stat cards busy, since the people are not known yet', () => {
@@ -615,7 +615,7 @@ describe('TeamPage', () => {
     it('writes the count of the panel in the digits of the language', async () => {
       await render();
 
-      expect(text(host.querySelector('app-panel .count'))).toBe(digits(3));
+      expect(text(host.querySelector('app-panel .header .count'))).toBe(digits(3));
     });
 
     it('counts the people with the plural form of the number', async () => {
@@ -668,7 +668,7 @@ describe('TeamPage', () => {
     it('names the counts of a person in Arabic', async () => {
       await render();
 
-      expect(cards()[0].pills).toEqual([
+      expect(cards()[0].counts).toEqual([
         `${digits(1)} قيد الانتظار`,
         `${digits(1)} قيد التنفيذ`,
         `${digits(0)} مكتملة`,

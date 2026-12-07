@@ -32,10 +32,10 @@
   "card": {
     "open": "عرض مهام {{name}}",
     "counts": {
-      "todo": "{{count}} قيد الانتظار",
-      "inProgress": "{{count}} قيد التنفيذ",
-      "done": "{{count}} مكتملة",
-      "overdue": "{{count}} متأخرة"
+      "todo": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "done": "مكتملة",
+      "overdue": "متأخرة"
     },
     "progress": {
       "label": "التقدم",
