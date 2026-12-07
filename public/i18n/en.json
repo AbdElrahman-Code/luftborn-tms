@@ -1,5 +1,7 @@
 {
   "app": {
+    "name": "Task Manager",
+    "documentTitle": "{{ page }} · Task Manager",
     "title": "Task Management Dashboard",
     "skipToContent": "Skip to main content"
   },
