@@ -17,11 +17,12 @@
 }
 
 // Header (3.11): the uppercase title and the count badge, over a 2px #E0E0E0 line 10px below them
-// (the line is drawn inside Figma's 10px).
+// (the line is drawn inside Figma's 10px). An icon goes before the title, 8px away like the glyph of
+// a stat card's header; the badge stays at the end whether or not there is one.
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--tms-space-8);
   min-block-size: calc(
     var(--tms-column-header-content-height) + var(--tms-column-header-padding-block-end)
   );
@@ -29,6 +30,12 @@
     var(--tms-column-header-padding-block-end) - var(--tms-border-width-header)
   );
   border-block-end: var(--tms-border-width-header) solid var(--tms-color-border);
+}
+
+// The glyph takes the size and the line of the title, so that it sits on the title's line.
+.glyph {
+  font-size: var(--tms-column-title-size);
+  line-height: var(--tms-column-title-line-height);
 }
 
 .title {
@@ -44,6 +51,7 @@
 // Count badge: a #E0E0E0 pill, 30px wide, Bold, at the size of the To Do column's.
 .count {
   min-inline-size: var(--tms-count-badge-min-width);
+  margin-inline-start: auto;
   padding-block: var(--tms-count-badge-padding-block-start) var(--tms-count-badge-padding-block-end);
   padding-inline: var(--tms-space-8);
   border-radius: var(--tms-radius-pill);

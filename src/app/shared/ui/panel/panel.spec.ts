@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ICONS } from '../icon/icons';
 import { Panel } from './panel';
 
 @Component({
@@ -12,6 +13,9 @@ import { Panel } from './panel';
     </app-panel>
     <app-panel heading="Tasks by priority">
       <p class="content">Another chart</p>
+    </app-panel>
+    <app-panel heading="Team members" icon="team" count="3">
+      <p class="content">The people</p>
     </app-panel>
   `,
 })
@@ -76,6 +80,38 @@ describe('Panel', () => {
     await fixture.whenStable();
 
     expect(panels()[0].querySelector('.count')).toBeNull();
+  });
+
+  describe('with an icon', () => {
+    const header = (): HTMLElement => panels()[2].querySelector<HTMLElement>('.header')!;
+
+    it('draws the icon of the registry before the heading, hidden from assistive technology', () => {
+      const icon = header().querySelector('app-icon');
+      const heading = header().querySelector('h2')!;
+
+      expect(icon?.textContent).toBe(ICONS.team);
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expect(icon?.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('keeps it out of the heading, so the name of the section is the text of the heading', () => {
+      const heading = header().querySelector('h2')!;
+      const section = panels()[2].querySelector('section');
+
+      expect(heading.querySelector('app-icon')).toBeNull();
+      expect(text(heading)).toBe('Team members');
+      expect(section?.getAttribute('aria-labelledby')).toBe(heading.id);
+    });
+
+    it('keeps the badge last in the header', () => {
+      expect(header().lastElementChild?.classList.contains('count')).toBe(true);
+      expect(text(header().querySelector('.count'))).toBe('3');
+    });
+
+    it('is not drawn by a panel without one', () => {
+      expect(panels()[0].querySelector('app-icon')).toBeNull();
+      expect(panels()[1].querySelector('app-icon')).toBeNull();
+    });
   });
 
   it('shows what it is given under the heading', () => {
