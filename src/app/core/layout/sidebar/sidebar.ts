@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -12,7 +11,7 @@ import { NAV_ITEMS } from '../nav-items';
  */
 @Component({
   selector: 'app-sidebar',
-  imports: [Icon, MatTooltipModule, RouterLink, RouterLinkActive, TranslocoPipe],
+  imports: [Icon, RouterLink, RouterLinkActive, TranslocoPipe],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,4 +27,10 @@ export class Sidebar {
 
   /** "New Task" was pressed. */
   readonly newTask = output<void>();
+
+  /**
+   * Escape put the "Coming soon" hint away (WCAG 1.4.13: content shown on hover or focus can be
+   * dismissed without moving the pointer or focus). It comes back once focus or the pointer leaves.
+   */
+  protected readonly hintDismissed = signal(false);
 }

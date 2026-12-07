@@ -137,17 +137,33 @@ describe('Sidebar', { timeout: UI_TEST_TIMEOUT_MS }, () => {
       const calendar = screen.getByRole('button', { name: en.nav.calendar });
       const description = document.getElementById(calendar.getAttribute('aria-describedby') ?? '');
 
-      expect(description?.textContent).toBe(en.nav.comingSoon);
+      expect(description?.textContent?.trim()).toBe(en.nav.comingSoon);
     });
 
-    it('shows "Coming soon" in a tooltip when the pointer rests on it', async () => {
+    it('shows "Coming soon" as its own visible hint next to it, without the Material tooltip', async () => {
+      await setUp();
+
+      const calendar = screen.getByRole('button', { name: en.nav.calendar });
+      const hint = screen.getByRole('tooltip', { hidden: true });
+
+      expect(hint.id).toBe(calendar.getAttribute('aria-describedby'));
+      expect(hint.textContent?.trim()).toBe(en.nav.comingSoon);
+      // The hint sits beside the button, not inside it, so it is not part of the button's name.
+      expect(calendar.contains(hint)).toBe(false);
+      expect(document.querySelector('.mat-mdc-tooltip-trigger')).toBeNull();
+    });
+
+    it('lets Escape put the hint away, and brings it back once focus has left (WCAG 1.4.13)', async () => {
       const { user } = await setUp();
+      const calendar = screen.getByRole('button', { name: en.nav.calendar });
+      const hint = screen.getByRole('tooltip', { hidden: true });
 
-      await user.hover(screen.getByRole('button', { name: en.nav.calendar }));
+      calendar.focus();
+      await user.keyboard('{Escape}');
+      expect(hint.classList).toContain('soon-hint--dismissed');
 
-      expect(
-        await screen.findByText(en.nav.comingSoon, { selector: '.mdc-tooltip__surface' }),
-      ).toBeTruthy();
+      await user.tab();
+      expect(hint.classList).not.toContain('soon-hint--dismissed');
     });
   });
 

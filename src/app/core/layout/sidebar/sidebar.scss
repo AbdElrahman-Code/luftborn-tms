@@ -81,9 +81,49 @@
 }
 
 // A page that is not there yet (Calendar) looks like every other item, as in Figma, and does
-// nothing: it is `aria-disabled` and its tooltip says "Coming soon".
+// nothing: it is `aria-disabled` and a hint says "Coming soon".
 .nav-item[aria-disabled='true'] {
   cursor: not-allowed;
+}
+
+li {
+  position: relative;
+}
+
+// "Coming soon": a small dark label, like Material's tooltip, at the inline end of the item's own
+// box, where the short label leaves room and the drawer cannot clip it. It shows while the item is
+// hovered or has keyboard focus. It is a CSS-only replacement for MatTooltip, which would put
+// ~17 kB of overlay code on the first load for this one hint.
+.soon-hint {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--tms-space-8);
+  padding: var(--tms-space-4) var(--tms-space-8);
+  border-radius: var(--tms-radius-sm);
+  background-color: var(--tms-color-text);
+  color: var(--tms-color-surface);
+  font-size: var(--tms-font-size-small);
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 150ms ease;
+}
+
+.nav-item:hover + .soon-hint,
+.nav-item:focus-visible + .soon-hint {
+  opacity: 1;
+}
+
+.nav-item + .soon-hint--dismissed {
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soon-hint {
+    transition: none;
+  }
 }
 
 @media (hover: hover) {

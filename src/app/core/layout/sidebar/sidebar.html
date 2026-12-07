@@ -17,18 +17,30 @@
         } @else {
           <!--
             A page that does not exist yet. A button that is aria-disabled, not disabled, so that it
-            stays in the tab order and its tooltip can be reached with the keyboard.
+            stays in the tab order and its hint can be reached with the keyboard. The hint is a
+            sibling, not a child, so it describes the button without becoming part of its name.
           -->
           <button
             type="button"
             class="nav-item"
             aria-disabled="true"
             [attr.data-nav]="item.id"
-            [matTooltip]="'nav.comingSoon' | transloco"
+            [attr.aria-describedby]="'nav-hint-' + item.id"
+            (keydown.escape)="hintDismissed.set(true)"
+            (blur)="hintDismissed.set(false)"
+            (mouseleave)="hintDismissed.set(false)"
           >
             <app-icon class="nav-glyph" [name]="item.icon" />
             <span class="nav-label">{{ item.labelKey | transloco }}</span>
           </button>
+          <span
+            class="soon-hint"
+            role="tooltip"
+            [id]="'nav-hint-' + item.id"
+            [class.soon-hint--dismissed]="hintDismissed()"
+          >
+            {{ 'nav.comingSoon' | transloco }}
+          </span>
         }
       </li>
     }
