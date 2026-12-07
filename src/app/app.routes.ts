@@ -24,7 +24,7 @@ export const routes: Routes = [
   },
   {
     path: 'team',
-    loadComponent: () => import('@features/team/team').then((m) => m.Team),
+    loadComponent: () => import('@features/team/pages/team-page/team-page').then((m) => m.TeamPage),
   },
   {
     path: 'settings',
