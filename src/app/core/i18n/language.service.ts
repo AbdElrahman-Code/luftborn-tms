@@ -4,6 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
+import { logger } from '@core/logging/logger';
+
 export type LanguageCode = 'en' | 'ar';
 export type TextDirection = 'ltr' | 'rtl';
 
@@ -106,7 +108,7 @@ export class LanguageService {
     try {
       await this.activate(code);
     } catch (error) {
-      console.warn(`[i18n] could not load "${code}", staying on "${this.active()}"`, error);
+      logger.warn(`[i18n] could not load "${code}", staying on "${this.active()}"`, error);
     }
   }
 
@@ -137,7 +139,7 @@ export class LanguageService {
       const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
       return isLanguageCode(saved) ? saved : undefined;
     } catch (error) {
-      console.warn('[i18n] could not read the saved language', error);
+      logger.warn('[i18n] could not read the saved language', error);
       return undefined;
     }
   }
@@ -147,7 +149,7 @@ export class LanguageService {
     try {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
     } catch (error) {
-      console.warn('[i18n] could not save the language', error);
+      logger.warn('[i18n] could not save the language', error);
     }
   }
 }

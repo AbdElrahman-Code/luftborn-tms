@@ -1,3 +1,4 @@
+import { logger } from '@core/logging/logger';
 import { EMPTY_ORDER, parseOrder, TaskOrder } from '../domain/task-order';
 
 /** localStorage key holding the card order. Bump the suffix when the stored shape changes. */
@@ -9,7 +10,7 @@ export function readOrder(): TaskOrder {
     const raw = localStorage.getItem(ORDER_STORAGE_KEY);
     return raw === null ? EMPTY_ORDER : parseOrder(JSON.parse(raw));
   } catch (error) {
-    console.warn('[tasks] ignoring unreadable card order', error);
+    logger.warn('[tasks] ignoring unreadable card order', error);
     return EMPTY_ORDER;
   }
 }
@@ -19,6 +20,6 @@ export function writeOrder(order: TaskOrder): void {
   try {
     localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(order));
   } catch (error) {
-    console.warn('[tasks] could not persist the card order', error);
+    logger.warn('[tasks] could not persist the card order', error);
   }
 }

@@ -11,6 +11,7 @@ import {
 } from 'angular-in-memory-web-api';
 import { Observable } from 'rxjs';
 
+import { logger } from '@core/logging/logger';
 import type { Assignee, Statistic, Task, TaskDraft } from '@features/tasks';
 import { createSeedTasks, STATISTICS_SEED, USERS_SEED } from './seed-data';
 
@@ -92,7 +93,7 @@ export class InMemoryDataService implements InMemoryDbService {
     try {
       localStorage.removeItem(MOCK_DB_STORAGE_KEY);
     } catch (error) {
-      console.warn('[mock-api] could not clear the persisted database', error);
+      logger.warn('[mock-api] could not clear the persisted database', error);
     }
     if (this.db) {
       this.db.tasks.splice(0, this.db.tasks.length, ...createSeedTasks());
@@ -241,9 +242,9 @@ export class InMemoryDataService implements InMemoryDbService {
       if (isRecord(stored) && isTaskList(stored['tasks'])) {
         return stored['tasks'];
       }
-      console.warn('[mock-api] ignoring persisted database with an unexpected shape');
+      logger.warn('[mock-api] ignoring persisted database with an unexpected shape');
     } catch (error) {
-      console.warn('[mock-api] ignoring unreadable persisted database', error);
+      logger.warn('[mock-api] ignoring unreadable persisted database', error);
     }
     return undefined;
   }
@@ -257,7 +258,7 @@ export class InMemoryDataService implements InMemoryDbService {
       const persisted: PersistedDb = { tasks: this.db.tasks };
       localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify(persisted));
     } catch (error) {
-      console.warn('[mock-api] could not persist the database', error);
+      logger.warn('[mock-api] could not persist the database', error);
     }
   }
 }

@@ -1,5 +1,7 @@
 import { DestroyRef, inject, signal } from '@angular/core';
 
+import { logger } from '@core/logging/logger';
+
 /**
  * The port behind "Reset demo data": puts the app's data back where a first visit finds it.
  *
@@ -27,7 +29,7 @@ export abstract class DemoData {
       try {
         listener();
       } catch (error) {
-        console.error('[demo-data] a reset listener failed', error);
+        logger.error('[demo-data] a reset listener failed', error);
       }
     }
   }

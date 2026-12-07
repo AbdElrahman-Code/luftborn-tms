@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 
 import { NEW_TASK_ACTION } from '@core/layout/new-task-action';
+import { logger } from '@core/logging/logger';
 import { ActivityFeed } from '@core/state/activity-feed';
 import { DemoData } from '@core/state/demo-data';
 import { provideTasksData } from './data/provide-tasks-data';
@@ -44,6 +45,6 @@ function newTaskAction(): () => void {
   return () => {
     import('./task-dialog.service')
       .then(({ TaskDialogService }) => injector.get(TaskDialogService).open())
-      .catch((error: unknown) => console.error('[tasks] could not open the task form', error));
+      .catch((error: unknown) => logger.error('[tasks] could not open the task form', error));
   };
 }

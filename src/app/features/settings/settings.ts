@@ -5,6 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { isLanguageCode, LanguageService } from '@core/i18n/language.service';
+import { logger } from '@core/logging/logger';
 import { DemoData } from '@core/state/demo-data';
 import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 import { SvgIcon } from '@shared/ui/icon/svg-icon';
@@ -34,7 +35,7 @@ export class Settings {
     try {
       await this.language.use(code);
     } catch (error) {
-      console.warn('[settings] could not switch the language', error);
+      logger.warn('[settings] could not switch the language', error);
       // The select already shows the new choice. Make it show the language that is still active.
       this.languageSelect().value = this.language.current();
       this.snackBar.open(this.transloco.translate('settings.language.failed'));

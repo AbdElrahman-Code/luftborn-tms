@@ -17,6 +17,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 
 import { LanguageCode, LanguageService } from '@core/i18n/language.service';
+import { logger } from '@core/logging/logger';
 import { ActivityFeed } from '@core/state/activity-feed';
 import { SearchStore } from '@core/state/search.store';
 import { ACTIVITY_DRAWER_TITLE_ID, ActivityDrawer } from '../activity-drawer/activity-drawer';
@@ -151,7 +152,7 @@ export class Shell {
     try {
       await this.language.use(code);
     } catch (error) {
-      console.warn('[shell] could not switch the language', error);
+      logger.warn('[shell] could not switch the language', error);
       this.snackBar.open(this.transloco.translate('settings.language.failed'));
     }
   }

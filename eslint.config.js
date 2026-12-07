@@ -48,6 +48,13 @@ module.exports = defineConfig([
       '@angular-eslint/template/prefer-control-flow': 'error',
     },
   },
+  // The console is written in one place, core/logging/logger.ts, which keeps warnings out of
+  // production builds. Specs may spy on it.
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/**/*.spec.ts', 'src/app/core/logging/logger.ts'],
+    rules: { 'no-console': 'error' },
+  },
   // Architecture: docs/ARCHITECTURE.md section 1, as lint rules. A wrong-way import fails lint and
   // the pre-commit hook. Every file under src/app is one of these elements; the closest one wins.
   {
