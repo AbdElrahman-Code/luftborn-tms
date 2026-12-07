@@ -463,6 +463,19 @@ describe('TeamPage', () => {
       expect(host.querySelectorAll('app-stat-card .value app-skeleton')).toHaveLength(4);
     });
 
+    it('says nothing under the numbers yet, as a line of zeros would claim that nobody has anything open', () => {
+      expect(stats().map((card) => card.change)).toEqual(['', '', '', '']);
+    });
+
+    it('keeps the line under each number, as a space that does not break, so the cards do not grow when the numbers arrive', () => {
+      const lines = Array.from(
+        host.querySelectorAll('app-stat-card .change'),
+        (line) => line.textContent,
+      );
+
+      expect(lines).toEqual(['\u00A0', '\u00A0', '\u00A0', '\u00A0']);
+    });
+
     it('shows the cards once the tasks arrive', async () => {
       gateway.tasks.succeed(tasks());
       await fixture.whenStable();
@@ -472,6 +485,12 @@ describe('TeamPage', () => {
       expect(host.querySelector('.members')?.getAttribute('aria-busy')).toBeNull();
       expect(host.querySelector('app-stat-card[aria-busy]')).toBeNull();
       expect(stats().map((card) => card.value)).toEqual(['3', '4', '2', '1']);
+      expect(stats().map((card) => card.change)).toEqual([
+        '3 have open tasks',
+        '2 in progress',
+        '33% of all tasks',
+        '25% of open tasks',
+      ]);
     });
   });
 
@@ -501,6 +520,7 @@ describe('TeamPage', () => {
 
     it('keeps the stat cards busy, since the people are not known yet', () => {
       expect(host.querySelectorAll('app-stat-card[aria-busy="true"]')).toHaveLength(4);
+      expect(stats().map((card) => card.change)).toEqual(['', '', '', '']);
     });
 
     it('shows the cards, with what each person has, once the people arrive', async () => {

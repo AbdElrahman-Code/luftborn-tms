@@ -178,6 +178,13 @@ export class TeamPage {
   protected readonly skeletons = SKELETON_CARDS;
 
   /**
+   * The line under a number while the number is on its way. A space that does not break keeps the
+   * height of the line, so the cards do not grow when the numbers arrive, and says nothing, where
+   * a line of zeros would claim that nobody has anything open.
+   */
+  protected readonly waiting = '\u00A0';
+
+  /**
    * Goes to the task list with `member` as the one filter: the status, the priority and the search
    * of the header are cleared first, since any of them could hide some of the person's tasks.
    */

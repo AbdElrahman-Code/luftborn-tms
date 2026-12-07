@@ -22,7 +22,7 @@
             [icon]="card.icon"
             [label]="card.labelKey | transloco"
             [value]="card.value"
-            [change]="card.changeKey | transloco: card.changeParams"
+            [change]="loading() ? waiting : (card.changeKey | transloco: card.changeParams)"
             [tone]="card.tone"
             [loading]="loading()"
           />
