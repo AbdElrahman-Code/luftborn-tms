@@ -233,6 +233,11 @@
   --tms-count-badge-padding-block-start: 1px;
   --tms-count-badge-padding-block-end: 2.19px;
   --tms-count-badge-line-height: #{rem(19.2)};
+  // Figma's box height (inset + line + inset); the badge centres its number inside it.
+  --tms-count-badge-height: calc(
+    var(--tms-count-badge-padding-block-start) + var(--tms-count-badge-line-height) +
+      var(--tms-count-badge-padding-block-end)
+  );
   --tms-count-badge-todo-size: #{rem(10.3)};
   --tms-count-badge-in-progress-size: #{rem(10.5)};
   --tms-count-badge-done-size: #{rem(10.1)};

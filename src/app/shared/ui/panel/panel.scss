@@ -1,3 +1,5 @@
+@use '../../styles/tokens' as t;
+
 :host {
   display: block;
   min-inline-size: 0;
@@ -50,17 +52,10 @@
 
 // Count badge: a #E0E0E0 pill, 30px wide, Bold, at the size of the To Do column's.
 .count {
-  min-inline-size: var(--tms-count-badge-min-width);
+  @include t.count-badge;
+
   margin-inline-start: auto;
-  padding-block: var(--tms-count-badge-padding-block-start) var(--tms-count-badge-padding-block-end);
-  padding-inline: var(--tms-space-8);
-  border-radius: var(--tms-radius-pill);
-  background-color: var(--tms-color-border);
-  color: var(--tms-color-text);
   font-size: var(--tms-count-badge-todo-size);
-  font-weight: var(--tms-font-weight-bold);
-  line-height: var(--tms-count-badge-line-height);
-  text-align: center;
 }
 
 .body {

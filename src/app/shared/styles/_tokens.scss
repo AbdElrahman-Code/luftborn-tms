@@ -111,3 +111,24 @@
   white-space: nowrap;
   border: 0;
 }
+
+/// The count badge of a column or panel header: Figma's #E0E0E0 pill, 30px wide and as tall as
+/// Figma's box (1px + 19.2px + 2.19px). The number is centred both ways: flex centres the trimmed
+/// line, and `text-box` trims the font's empty space above the digits and below the baseline, so
+/// the digit itself sits in the middle rather than its line box (browsers without `text-box` still
+/// centre the line box). The font size is the caller's, because each column has its own.
+@mixin count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--tms-count-badge-min-width);
+  block-size: var(--tms-count-badge-height);
+  padding-inline: var(--tms-space-8);
+  border-radius: var(--tms-radius-pill);
+  background-color: var(--tms-color-border);
+  color: var(--tms-color-text);
+  font-weight: var(--tms-font-weight-bold);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
