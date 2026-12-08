@@ -13,3 +13,4 @@ package-lock.json
 
 # Planning and design documents are authored outside this toolchain and kept exactly as written.
 /docs
+.claude/

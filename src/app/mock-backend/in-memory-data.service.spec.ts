@@ -24,6 +24,15 @@ function daysAfterSeedDay(days: number): Date {
   return new Date(seededOn.getFullYear(), seededOn.getMonth(), seededOn.getDate() + days, 12);
 }
 
+/**
+ * A seeded `YYYY-MM-DD` date moved by `days` calendar days. Computed in UTC from the string's parts,
+ * so the expectation follows whatever `generate-data.js` last wrote and never depends on time zone.
+ */
+function shiftedSeedDate(isoDate: string, days: number): string {
+  const [year, month, day] = isoDate.slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
 function seededTask(id: string): Task {
   const task = TASKS_SEED.tasks.find((candidate) => candidate.id === id);
   if (!task) {
@@ -84,8 +93,10 @@ describe('InMemoryDataService', () => {
 
       const { tasks } = new InMemoryDataService().createDb();
 
-      // task-001 is seeded as due 2026-12-06, two days after the seed was generated on 12-04.
-      expect(tasks.find((task) => task.id === 'task-001')?.dueDate).toBe('2026-12-12');
+      // Six days after the seeding day, every seeded date has moved six days forward.
+      expect(tasks.find((task) => task.id === 'task-001')?.dueDate).toBe(
+        shiftedSeedDate(seededTask('task-001').dueDate, 6),
+      );
     });
 
     it('keeps the seeded distances: overdue tasks stay overdue and done tasks stay completed', () => {
@@ -95,7 +106,7 @@ describe('InMemoryDataService', () => {
 
       const overdue = tasks.find((task) => task.id === 'task-015');
       const completed = tasks.find((task) => task.id === 'task-009');
-      expect(overdue?.dueDate).toBe('2027-01-01');
+      expect(overdue?.dueDate).toBe(shiftedSeedDate(seededTask('task-015').dueDate, 30));
       expect(new Date(completed?.completedAt as string).getTime()).toBeGreaterThan(
         new Date(seededTask('task-009').completedAt as string).getTime(),
       );
@@ -136,7 +147,9 @@ describe('InMemoryDataService', () => {
       vi.setSystemTime(daysAfterSeedDay(6));
       service.resetDb();
 
-      expect(tasks.find((task) => task.id === 'task-001')?.dueDate).toBe('2026-12-12');
+      expect(tasks.find((task) => task.id === 'task-001')?.dueDate).toBe(
+        shiftedSeedDate(seededTask('task-001').dueDate, 6),
+      );
     });
   });
 
