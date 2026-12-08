@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Injectable } from '@angular/core';
+import { Injectable, Provider } from '@angular/core';
 import { Subject, throwError } from 'rxjs';
 
 import { FakeTaskGateway, provideFakeTaskGateway } from '@testing/fake-task-gateway';
@@ -7,6 +7,7 @@ import { draftOf, JOHN, makeTask, makeTasks, MIKE, SARAH, USERS } from '@testing
 import { AppError } from '@core/http/app-error';
 import { DemoData } from '@core/state/demo-data';
 import { SEARCH_DEBOUNCE_MS, SearchStore } from '@core/state/search.store';
+import { NOW } from '@shared/utils/clock';
 import { isOverdue } from '../domain/task-rules';
 import { TaskGateway } from '../data/task-gateway';
 import { Task, TaskDraft } from '../domain/task';
@@ -36,19 +37,30 @@ describe('TaskStore', () => {
   let store: TaskStore;
   let events: TaskEventsService;
 
-  function setup(): void {
+  function configure(providers: Provider[] = []): void {
     TestBed.configureTestingModule({
       providers: [
         provideFakeTaskGateway(),
         { provide: TaskNotifier, useValue: notifier },
         { provide: DemoData, useClass: FakeDemoData },
+        ...providers,
       ],
     });
     gateway = TestBed.inject(TaskGateway) as FakeTaskGateway;
     gateway.tasks.succeed(makeTasks());
     gateway.users.succeed(USERS);
-    store = TestBed.inject(TaskStore);
+    // The log starts with the history of the loaded tasks. These tests are about what the store
+    // records, so let that arrive and put it aside; it does not come back. It happens before the
+    // store exists on purpose: the tick would also flush the search box's debounce, which a test
+    // below wants to schedule on its own fake timers.
     events = TestBed.inject(TaskEventsService);
+    TestBed.tick();
+    events.clear();
+    store = TestBed.inject(TaskStore);
+  }
+
+  function setup(): void {
+    configure();
   }
 
   const ids = (tasks: readonly Task[]): string[] => tasks.map((task) => task.id);
@@ -695,8 +707,34 @@ describe('TaskStore', () => {
 
       expect(ids(store.byStatus().todo)).toEqual(['task-1', 'task-2']);
       expect(storedOrder()).toEqual({ todo: [], in_progress: [], done: [] });
-      expect(gateway.tasks.reloads).toBe(reloads + 1);
+      // The activity log asks for the restored list too: a refresh already under way ignores it.
+      expect(gateway.tasks.reloads).toBeGreaterThan(reloads);
       expect(gateway.users.reloads).toBeGreaterThan(0);
+    });
+  });
+
+  describe('the clock', () => {
+    const FIXED = '2026-12-04T08:00:00.000Z';
+
+    beforeEach(() => configure([{ provide: NOW, useValue: () => new Date(FIXED) }]));
+
+    it('stamps completedAt on a task created as done from the NOW clock', async () => {
+      await store.create(draftOf(makeTasks()[0], { status: 'done' }));
+
+      expect(gateway.calls.create[0].completedAt).toBe(FIXED);
+    });
+
+    it('stamps completedAt on a task saved into done from the NOW clock', async () => {
+      await store.update('task-1', draftOf(makeTasks()[0], { status: 'done' }));
+
+      expect(gateway.calls.update[0].draft.completedAt).toBe(FIXED);
+    });
+
+    it('stamps completedAt on a card moved to done from the NOW clock', async () => {
+      await store.moveTo('task-1', 'done');
+
+      expect(taskById('task-1')?.completedAt).toBe(FIXED);
+      expect(gateway.calls.patchStatus[0].patch.completedAt).toBe(FIXED);
     });
   });
 
