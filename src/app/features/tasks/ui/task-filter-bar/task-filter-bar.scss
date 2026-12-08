@@ -102,7 +102,10 @@
   display: inline-block;
   min-inline-size: var(--tms-dropdown-width);
   block-size: var(--tms-dropdown-height);
-  padding-block: calc(var(--tms-dropdown-padding-block) - var(--tms-border-width));
+  // The line is exactly as tall as the inside of the box, so the label and the caret are centred
+  // whatever the font: with `normal` line height, Noto Sans Arabic's taller line pushed the Arabic
+  // label and caret 6px below the middle.
+  padding-block: 0;
   padding-inline: calc(var(--tms-dropdown-padding-inline) - var(--tms-border-width));
   border: var(--tms-border-width) solid var(--tms-color-border);
   border-radius: var(--tms-radius-sm);
@@ -110,7 +113,7 @@
   color: var(--tms-color-black);
   font-size: var(--tms-dropdown-font-size);
   font-weight: var(--tms-font-weight-regular);
-  line-height: var(--tms-line-height-normal);
+  line-height: calc(var(--tms-dropdown-height) - 2 * var(--tms-border-width));
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
