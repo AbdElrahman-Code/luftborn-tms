@@ -95,7 +95,11 @@
 .search input {
   inline-size: 100%;
   block-size: var(--tms-search-height);
-  padding-block: calc(var(--tms-search-padding-block) - var(--tms-border-width));
+  // No block padding: a one-line input centres its text by itself, so the text sits where Figma
+  // puts it, and the 🔍 at the start of the placeholder gets the whole height. With Figma's 8px
+  // inset the content box was 15px, one pixel shorter than the emoji line, and the browser clipped
+  // the top and bottom of the glyph at 100% zoom.
+  padding-block: 0;
   padding-inline: calc(var(--tms-search-padding-inline) - var(--tms-border-width));
   border: var(--tms-border-width) solid var(--tms-color-border);
   border-radius: var(--tms-radius-sm);
