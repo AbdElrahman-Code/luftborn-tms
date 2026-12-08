@@ -25,7 +25,11 @@ import { buildStatCards } from './stat-cards';
               [icon]="card.icon"
               [label]="card.labelKey | transloco"
               [value]="failed() ? undefined : numbers().format(card.value)"
-              [change]="card.change"
+              [change]="
+                card.changeKey
+                  ? (card.changeKey | transloco: { change: card.changeValue })
+                  : card.changeText
+              "
               [tone]="card.tone"
               [loading]="store.loading()"
             />

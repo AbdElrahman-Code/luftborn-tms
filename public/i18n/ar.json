@@ -25,7 +25,12 @@
       "total": "إجمالي المهام",
       "completed": "المكتملة",
       "inProgress": "قيد التنفيذ",
-      "overdue": "المتأخرة"
+      "overdue": "المتأخرة",
+      "change": {
+        "thisWeek": "⁦{{change}}⁩ هذا الأسبوع",
+        "today": "⁦{{change}}⁩ اليوم",
+        "sameAsYesterday": "كما في الأمس"
+      }
     }
   },
   "header": {

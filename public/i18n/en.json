@@ -25,7 +25,12 @@
       "total": "Total Tasks",
       "completed": "Completed",
       "inProgress": "In Progress",
-      "overdue": "Overdue"
+      "overdue": "Overdue",
+      "change": {
+        "thisWeek": "{{change}} this week",
+        "today": "{{change}} today",
+        "sameAsYesterday": "Same as yesterday"
+      }
     }
   },
   "header": {

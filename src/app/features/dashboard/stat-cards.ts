@@ -9,9 +9,23 @@ export interface StatCardModel {
   /** Transloco key of the label. */
   readonly labelKey: string;
   readonly value: number;
-  readonly change: string;
+  /**
+   * The change line. When the API's label is one the app translates, `changeKey` is its Transloco
+   * key and `changeValue` the signed amount it takes ("+12"); otherwise `changeKey` is null and
+   * `changeText` is the API's own words.
+   */
+  readonly changeKey: string | null;
+  readonly changeValue: string;
+  readonly changeText: string;
   readonly tone: StatTone;
 }
+
+/** The API labels the app translates (`statistics.json`'s `changeLabel`, compared lower-case). */
+const CHANGE_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'this week': 'dashboard.stats.change.thisWeek',
+  today: 'dashboard.stats.change.today',
+  'same as yesterday': 'dashboard.stats.change.sameAsYesterday',
+};
 
 /** Figma's four cards, in order: which number each shows and which API statistic gives its change. */
 const CARDS: readonly {
@@ -48,12 +62,23 @@ export function buildStatCards(
       icon,
       labelKey: `dashboard.stats.${stat}`,
       value: stats[stat],
-      change: statistic ? changeText(statistic) : '',
+      ...changeLine(statistic),
       tone: statistic ? TONES[statistic.changeType] : 'neutral',
     };
   });
 }
 
-function changeText({ change, changeLabel, changeType }: Statistic): string {
-  return changeType === 'neutral' ? changeLabel : `${change} ${changeLabel}`;
+function changeLine(
+  statistic: Statistic | undefined,
+): Pick<StatCardModel, 'changeKey' | 'changeValue' | 'changeText'> {
+  if (!statistic) {
+    return { changeKey: null, changeValue: '', changeText: '' };
+  }
+  const { change, changeLabel, changeType } = statistic;
+  const neutral = changeType === 'neutral';
+  return {
+    changeKey: CHANGE_LABEL_KEYS[changeLabel.trim().toLowerCase()] ?? null,
+    changeValue: neutral ? '' : change,
+    changeText: neutral ? changeLabel : `${change} ${changeLabel}`,
+  };
 }

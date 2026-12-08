@@ -35,8 +35,18 @@ describe('buildStatCards', () => {
       statistic('stat-001', { change: '+12', changeLabel: 'this week', value: 999 }),
     ]);
 
-    expect(cards[0]).toMatchObject({ value: 15, change: '+12 this week', tone: 'positive' });
-    expect(cards[3]).toMatchObject({ change: '+3 today', tone: 'negative' });
+    expect(cards[0]).toMatchObject({
+      value: 15,
+      changeKey: 'dashboard.stats.change.thisWeek',
+      changeValue: '+12',
+      changeText: '+12 this week',
+      tone: 'positive',
+    });
+    expect(cards[3]).toMatchObject({
+      changeKey: 'dashboard.stats.change.today',
+      changeValue: '+3',
+      tone: 'negative',
+    });
   });
 
   it('reads a change of nothing as its label alone', () => {
@@ -48,12 +58,30 @@ describe('buildStatCards', () => {
       }),
     ]);
 
-    expect(cards[2]).toMatchObject({ change: 'Same as yesterday', tone: 'neutral' });
+    expect(cards[2]).toMatchObject({
+      changeKey: 'dashboard.stats.change.sameAsYesterday',
+      changeValue: '',
+      changeText: 'Same as yesterday',
+      tone: 'neutral',
+    });
+  });
+
+  it('keeps the API words when the app has no translation for the label', () => {
+    const cards = buildStatCards(STATS, [
+      statistic('stat-001', { change: '+5', changeLabel: 'this sprint' }),
+    ]);
+
+    expect(cards[0]).toMatchObject({ changeKey: null, changeText: '+5 this sprint' });
   });
 
   it('leaves the change line empty and neutral when the API has no statistic for a card', () => {
     const cards = buildStatCards(STATS, []);
 
-    expect(cards.every(({ change, tone }) => change === '' && tone === 'neutral')).toBe(true);
+    expect(
+      cards.every(
+        ({ changeKey, changeText, tone }) =>
+          changeKey === null && changeText === '' && tone === 'neutral',
+      ),
+    ).toBe(true);
   });
 });
